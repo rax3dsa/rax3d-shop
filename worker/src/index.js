@@ -240,6 +240,21 @@ async function points(req, env, out) {
 const TRL = new Map();
 let TCACHE = { t: 0, d: null };
 let OCACHE = { t: 0, p: [], g: {} };
+// the orders of one mobile (tracking_private.json + the site inbox + live stages), newest first; throws if the data repo is unreachable
+async function ordersOf(env, ph) {
+  const now = Date.now();
+  if (now - TCACHE.t > 60000) {
+    try { const f = await ghRead(env, 'tracking_private.json'); TCACHE = { t: now, d: f ? f.data : null } }
+    catch (e) { if (!TCACHE.t) throw new Error('orders') }
+  }
+  const mine = TCACHE.d && TCACHE.d.v === 1 && TCACHE.d.o && Array.isArray(TCACHE.d.o[ph]) ? TCACHE.d.o[ph].map(x => ({ ...x })) : [];
+  // fresher sources: the shared inbox of site orders (an order appears at once, before the owner imports it) and the live stages written from the Orders tab
+  if (now - OCACHE.t > 60000) { try { const a = await ghRead(env, 'partner_log.json'), g = await ghRead(env, 'order_stages.json'); OCACHE = { t: now, p: a && Array.isArray(a.data) ? a.data : [], g: g && g.data && g.data.o ? g.data.o : {} } } catch (e) { if (!OCACHE.t) OCACHE = { t: now, p: [], g: {} } } }
+  const have = new Set(mine.map(x => String(x.n)));
+  for (const r of OCACHE.p) if (r && r.online && normPhone(r.phone) === ph && !have.has(String(r.num)) && !OCACHE.p.some(v => v && v.void != null && Number(v.void) === Number(r.num))) { mine.push({ n: r.num, d: r.date, st: 0, it: String(r.desc || '').split(' ، ').slice(0, 6) }); have.add(String(r.num)) }
+  for (const x of mine) { const o = OCACHE.g[String(x.n)]; if (o && o.st != null) x.st = +o.st }
+  return mine.sort((a, b) => b.n - a.n);
+}
 async function ordersPost(req, env, out) {
   { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
   const ip = req.headers.get('CF-Connecting-IP') || '', now = Date.now();
@@ -249,17 +264,7 @@ async function ordersPost(req, env, out) {
   if (!/^05\d{8}$/.test(ph)) return out({ ok: false, reason: 'bad' }, 400);
   if (!(await turnstileOk(env, b && b.ts, ip))) return out({ ok: false, reason: 'captcha' }, 403);
   if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, o: [] });
-  if (now - TCACHE.t > 60000) {
-    try { const f = await ghRead(env, 'tracking_private.json'); TCACHE = { t: now, d: f ? f.data : null } }
-    catch (e) { if (!TCACHE.t) return out({ ok: false, reason: 'error' }, 502) }
-  }
-  const mine = TCACHE.d && TCACHE.d.v === 1 && TCACHE.d.o && Array.isArray(TCACHE.d.o[ph]) ? TCACHE.d.o[ph].map(x => ({ ...x })) : [];
-  // fresher sources: the shared inbox of site orders (an order appears at once, before the owner imports it) and the live stages written from the Orders tab
-  if (now - OCACHE.t > 60000) { try { const a = await ghRead(env, 'partner_log.json'), g = await ghRead(env, 'order_stages.json'); OCACHE = { t: now, p: a && Array.isArray(a.data) ? a.data : [], g: g && g.data && g.data.o ? g.data.o : {} } } catch (e) { if (!OCACHE.t) OCACHE = { t: now, p: [], g: {} } } }
-  const have = new Set(mine.map(x => String(x.n)));
-  for (const r of OCACHE.p) if (r && r.online && normPhone(r.phone) === ph && !have.has(String(r.num)) && !OCACHE.p.some(v => v && v.void != null && Number(v.void) === Number(r.num))) { mine.push({ n: r.num, d: r.date, st: 0, it: String(r.desc || '').split(' ، ').slice(0, 6) }); have.add(String(r.num)) }
-  for (const x of mine) { const o = OCACHE.g[String(x.n)]; if (o && o.st != null) x.st = +o.st }
-  const list = mine.sort((a, b) => b.n - a.n);
+  let list; try { list = await ordersOf(env, ph) } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
   return out({ ok: true, o: list.slice(0, 15).map(r => ({ n: r.n, d: String(r.d || '').slice(0, 10), st: Math.max(0, Math.min(4, +r.st || 0)), it: (Array.isArray(r.it) ? r.it : []).slice(0, 6).map(x => String(x).slice(0, 60)) })) });
 }
 
@@ -349,6 +354,47 @@ async function reviewPost(req, env, out) {
   try { await mail(env, '⭐ تقييم جديد بانتظار موافقتك: ' + (it.n || id), `<div dir="rtl" style="font-family:sans-serif"><p><b>${esc(it.n || id)}</b> — ${'★'.repeat(s)}${'☆'.repeat(5 - s)}</p><p>${esc(fn)}${n !== fn ? ' (يظهر للزوار: ' + esc(n) + ')' : ''}${vb ? ' — عميل سابق' : ' — جواله غير موجود في العملاء'}</p><p>${esc(t) || '(بدون تعليق)'}</p><p><a href="${base}">راجع ووافق أو ارفض</a></p></div>`) } catch (_) {}
   return out({ ok: true });
 }
+// ---- review of a whole delivered order (owner 11-30): the link sent on WhatsApp opens rax3d.com/?rv=<order>; the customer types the order's mobile, rates EVERY piece
+// (site pieces and special-order pieces) and each review waits for the owner's email approval exactly like a product-page review (same reviews.json, same /review/act link).
+// Pieces not in the catalogue get the id "o<order>x<index>" (never shown on a product page: the owner copies the approved text).
+const ORVRL = new Map();
+async function orderReviewPost(req, env, out) {
+  { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
+  if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: false, reason: 'error' }, 503);
+  const ip = req.headers.get('CF-Connecting-IP') || '', now = Date.now();
+  if (ip) { const a = (ORVRL.get(ip) || []).filter(t => now - t < 3600000); if (a.length >= 5) return out({ ok: false, reason: 'limit' }, 429); a.push(now); ORVRL.set(ip, a); if (ORVRL.size > 5000) ORVRL.clear() }
+  let b; try { b = await req.json() } catch { return out({ ok: false, reason: 'bad' }, 400) }
+  const ph = normPhone(b && b.phone), num = String((b && b.n) || '').replace(/\D/g, '').slice(0, 8), fn = rvClean(b && b.nm, 40), n = (b && b.h) ? rvInit(fn) : fn;
+  const rs = Array.isArray(b && b.r) ? b.r.slice(0, 6).map(x => ({ i: Math.round(+(x && x.i)), s: Math.round(+(x && x.s)), t: rvClean(x && x.t, 300) })).filter(x => x.i >= 0 && x.s >= 1 && x.s <= 5) : [];
+  if (!/^05\d{8}$/.test(ph) || !num || fn.length < 2 || !rs.length) return out({ ok: false, reason: 'bad' }, 400);
+  if (rvLink.test(fn) || rs.some(x => rvLink.test(x.t))) return out({ ok: false, reason: 'link' }, 400);
+  if (!(await turnstileOk(env, b && b.ts, ip))) return out({ ok: false, reason: 'captcha' }, 403);
+  let order; try { order = (await ordersOf(env, ph)).find(o => String(o.n) === num) } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
+  if (!order) return out({ ok: false, reason: 'order' }, 404);
+  const its = (Array.isArray(order.it) ? order.it : []).map(x => String(x).replace(/\s*(×\s*\d+|\(\d+\))\s*$/, '').trim());
+  const cat = await names(), phh = (await sha('rvph|' + ph)).slice(0, 16);
+  let vb = false; try { const f = await ghRead(env, 'points_private.json'); vb = !!(f && f.data && f.data.p && Object.prototype.hasOwnProperty.call(f.data.p, ph)) } catch (_) {}
+  const made = []; let dup = 0, full = false;
+  await ghUpdate(env, 'reviews.json', { v: 1, list: [] }, d => {
+    d = d && Array.isArray(d.list) ? d : { v: 1, list: [] }; made.length = 0; dup = 0;
+    for (const x of rs) {
+      const pn = its[x.i]; if (!pn) continue;
+      const hit = Object.entries(cat).filter(([, v]) => v && v.n && pn.startsWith(v.n)).sort((p, q) => q[1].n.length - p[1].n.length)[0];
+      const id = hit ? hit[0] : 'o' + num + 'x' + x.i;
+      if (d.list.some(r => r.id === id && r.ph === phh)) { dup++; continue }
+      if (d.list.filter(r => r.st === 'p').length + made.length >= 100) { full = true; break }
+      const k = hex(crypto.getRandomValues(new Uint8Array(6)));
+      made.push({ k, id, s: x.s, n, fn, t: x.t, ph: phh, vb, at: new Date().toISOString(), st: 'p', pn, o: num });
+    }
+    if (!made.length) return undefined;
+    d.list.push(...made); return d;
+  }, 'تقييم طلب بانتظار الموافقة');
+  if (!made.length) return out({ ok: false, reason: full ? 'busy' : dup ? 'dup' : 'bad' }, full ? 429 : dup ? 409 : 400);
+  const origin = new URL(req.url).origin; let rows = '';
+  for (const r of made) rows += `<p><b>${esc(r.pn)}</b> — ${'★'.repeat(r.s)}${'☆'.repeat(5 - r.s)}<br>${esc(r.t) || '(بدون تعليق)'}<br><a href="${origin}/review/act?k=${r.k}&sig=${await rvSig(env, r.k)}">راجع ووافق أو ارفض</a></p>`;
+  try { await mail(env, '⭐ تقييم طلب ORD-' + num + ' بانتظار موافقتك', `<div dir="rtl" style="font-family:sans-serif"><p>طلب <b>ORD-${esc(num)}</b> — ${esc(fn)}${n !== fn ? ' (يظهر للزوار: ' + esc(n) + ')' : ''}${vb ? ' — عميل سابق' : ''}</p>${rows}</div>`) } catch (_) {}
+  return out({ ok: true, c: made.length });
+}
 let RVC = { t: 0, d: null };
 async function reviewsGet(env, out) {
   if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, d: {} });
@@ -367,7 +413,7 @@ async function reviewAct(req, env, url) {
   if (!/^[0-9a-f]{12}$/.test(k) || !safeEq(sig, await rvSig(env, k))) return rvPage('رابط غير صالح');
   const f = await ghRead(env, 'reviews.json'), r = f && f.data && Array.isArray(f.data.list) ? f.data.list.find(x => x.k === k) : null;
   if (!r) return rvPage('هذا التقييم لم يعد موجودًا (تمت معالجته).');
-  if (req.method !== 'POST') return rvPage(`<h2>${'★'.repeat(r.s)}${'☆'.repeat(5 - r.s)}</h2><p><b>${esc(r.fn || r.n)}</b>${r.fn && r.fn !== r.n ? ' (يظهر: ' + esc(r.n) + ')' : ''}${r.vb ? ' (عميل سابق)' : ''}</p><p>${esc(r.t) || '(بدون تعليق)'}</p><p>الحالة: ${r.st === 'a' ? 'معتمد' : 'بانتظار القرار'}</p><form method="post"><input type="hidden" name="k" value="${k}"><input type="hidden" name="sig" value="${sig}"><button name="a" value="ok" style="padding:12px 22px;font-size:16px">✅ موافقة ونشر</button> <button name="a" value="no" style="padding:12px 22px;font-size:16px">🗑️ رفض وحذف</button></form>`);
+  if (req.method !== 'POST') return rvPage(`<h2>${'★'.repeat(r.s)}${'☆'.repeat(5 - r.s)}</h2>${r.pn ? '<p>' + esc(r.pn) + (r.o ? ' (ORD-' + esc(r.o) + ')' : '') + '</p>' : ''}<p><b>${esc(r.fn || r.n)}</b>${r.fn && r.fn !== r.n ? ' (يظهر: ' + esc(r.n) + ')' : ''}${r.vb ? ' (عميل سابق)' : ''}</p><p>${esc(r.t) || '(بدون تعليق)'}</p><p>الحالة: ${r.st === 'a' ? 'معتمد' : 'بانتظار القرار'}</p><form method="post"><input type="hidden" name="k" value="${k}"><input type="hidden" name="sig" value="${sig}"><button name="a" value="ok" style="padding:12px 22px;font-size:16px">✅ موافقة ونشر</button> <button name="a" value="no" style="padding:12px 22px;font-size:16px">🗑️ رفض وحذف</button></form>`);
   if (a !== 'ok' && a !== 'no') return rvPage('طلب غير صالح');
   await ghUpdate(env, 'reviews.json', { v: 1, list: [] }, d => { const i = d.list.findIndex(x => x.k === k); if (i < 0) return undefined; if (a === 'ok') d.list[i].st = 'a'; else d.list.splice(i, 1); return d }, a === 'ok' ? 'تقييم معتمد' : 'تقييم مرفوض');
   RVC.t = 0;
@@ -659,6 +705,7 @@ async function handle(req, env, ctx) {
     if (req.method === 'GET' && path === '/poll') return pollGet(env, out);
     if (req.method === 'POST' && path === '/vote') return votePost(req, env, out);
     if (req.method === 'POST' && path === '/review') return reviewPost(req, env, out);
+    if (req.method === 'POST' && path === '/review/order') return orderReviewPost(req, env, out);
     if (req.method === 'GET' && path === '/reviews') return reviewsGet(env, out);
     if (path === '/review/act' && (req.method === 'GET' || req.method === 'POST')) return reviewAct(req, env, new URL(req.url));
     if (req.method === 'GET' && path === '/stock') { const sk = await stockOut(env); return out({ ok: true, out: sk ? sk.out : null, colors: sk ? sk.colors : [] }) }
