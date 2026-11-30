@@ -245,7 +245,9 @@ function itemView(id){   /* the piece page: photo + details only. Editing happen
    <div class="dims-row"><span>الوزن: ${it.g?`<span class="num">${it.g}</span> غرام`:"يُضاف قريباً"}</span><span>القسم: ${it.cat}</span></div></div>`}
   </div></div><section class="rev" id="rev" aria-label="${LANG==="en"?"Reviews":"التقييمات"}"></section>${suggestHtml(it)}`;
 
-  renderRev(lead(it).id)}
+  renderRev(lead(it).id);
+  /* ?rev=1 (link sent on WhatsApp after delivery): scroll once to the reviews box of this piece */
+  if(!window.__revGo&&/[?&]rev=1(&|$)/.test(location.search)){window.__revGo=1;setTimeout(()=>{const b=document.getElementById("rev");if(b)b.scrollIntoView({block:"start"})},900)}}
 function editView(id){   /* customise page: preview (3D when available) + colour, size, quantity, other, then confirm */
   const it=ITEMS.find(i=>i.id===id);cur={it,color:0,color2:2,pc:{},pt:-2,qty:1,mc:[],mcOpen:false,other:false,note:"",sizeOn:false,dim:null};$("#ttl").textContent=it.name;
   $("#main").innerHTML=`<div class="sechd"><h2>خصّص: ${it.name}${it.vl?` (${it.vl})`:""}</h2></div>
@@ -763,7 +765,7 @@ function saveAcc(){const n=$("#cn").value.trim().replace(/\s+/g," "),p=normPhone
  if(!n){m.className="dmsg err";m.textContent="اكتب اسمك.";return}
  if(!/^05\d{8}$/.test(p)){m.className="dmsg err";m.textContent="اكتب رقم جوال سعودي صحيح يبدأ بـ 05 (10 أرقام).";return}
  CUST={n:n.slice(0,40),p};try{localStorage.setItem("rax3d_cust",JSON.stringify(CUST))}catch(_){}
- $("#abg").hidden=true;render(false);loadPts();toastMsg("أهلاً "+CUST.n+"، تم التسجيل ✓");if(TRKPEND){TRKPEND=0;setTimeout(()=>openPol("track"),300)}if(VOTEPEND){const o=VOTEPEND;VOTEPEND=null;setTimeout(()=>castVote(o),400)}}
+ $("#abg").hidden=true;render(false);loadPts();toastMsg("أهلاً "+CUST.n+"، تم التسجيل ✓");if(TRKPEND){TRKPEND=0;setTimeout(()=>openPol("track"),300)}if(OREVPEND){OREVPEND=0;setTimeout(()=>openPol("orev"),300)}if(VOTEPEND){const o=VOTEPEND;VOTEPEND=null;setTimeout(()=>castVote(o),400)}}
 /* ---------- loyalty balance: read-only, published by the invoicing app as hashed mobiles in points.json ---------- */
 let PTS=null;
 /* loyalty tiers (owner's idea 6): by the customer's total purchases; SAME limits as TIERS in the invoicing app (change both). The worker returns tier and spend from the private data repo. */
@@ -850,6 +852,7 @@ const POL={
   <li><b>النظام المطبّق:</b> أنظمة المملكة العربية السعودية، والجهات القضائية المختصة فيها.</li></ul>`],
  quote:["احسب سعر ملفك",""],
  req:["جهّز طلبك",""],
+ orev:["قيّم طلبك",""],
  track:["متابعة الطلب",`<p>لما نعتمد طلبك ونصدر الفاتورة، يكون لطلبك <b>رقم طلب</b> مثل <span dir="ltr">ORD-125</span> مكتوب في الفاتورة.</p><ul>
   <li>أرسل رقم الطلب لنا بالخاص في أي وقت، ونرد عليك بحالة طلبك.</li>
   <li>مراحل الطلب: تم اعتماد الطلب ← قيد الطباعة ← التجميع والفحص ← جاهز للتسليم ← تم التسليم.</li><li>إذا سجّلت دخولك فوق، تظهر لك طلباتك ومرحلة كل طلب هنا مباشرة.</li>
@@ -908,6 +911,7 @@ const POL_EN={
   <li><b>Governing law:</b> the laws of the Kingdom of Saudi Arabia and its competent courts.</li></ul>`],
  quote:["Price your file",""],
  req:["Prepare your request",""],
+ orev:["Rate your order",""],
  track:["Track your order",`<p>Once we confirm your order and issue the invoice, your order gets an <b>order number</b> like ORD-125, printed on the invoice.</p><ul><li>Send us your order number by DM any time and we'll reply with your order status.</li><li>Stages: order confirmed → printing → assembly &amp; check → ready for delivery → delivered.</li><li>If you are signed in, your orders and the stage of each one show above.</li><li>On delivery you get an invoice showing your loyalty points balance.</li></ul>`],
  contact:["Contact us",`<ul><li>WhatsApp (fastest): <a href="https://wa.me/966555681402" target="_blank" rel="noopener">+966 55 568 1402</a></li><li>Instagram: <a href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener">@rax3d.sa</a></li><li>TikTok: <a href="https://www.tiktok.com/@rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Snapchat: <a href="https://www.snapchat.com/add/rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Email: <a href="mailto:rax3d.sa@hotmail.com">rax3d.sa@hotmail.com</a></li><li>Location: Saudi Arabia</li><li>Freelance licence: FL-255870895</li></ul><p class="muted">Price, payment and delivery are agreed with you by DM before printing.</p>`],
  faq:["FAQ",`<details open><summary><b>How do I order?</b></summary><p>Pick the piece, colour, size and quantity and add it to your order, then send the order by DM on WhatsApp (the message opens ready for you). We reply to confirm your order and the preparation date, and payment is after we agree.</p></details>
@@ -942,7 +946,7 @@ function reqUI(){const L=LANG==="en",box=$("#rq");if(!box)return;const S={k:"",d
   $("#rqM").value=text();$("#rqA").onclick=$("#rqB").onclick=s2;
   $("#rqSend").onclick=()=>{copyText(text());close();pickChannel(false);$("#cnote").textContent=T("طلبك ينفتح جاهزًا في واتساب (ونسخناه لك): أرفق صورتك أو ملفك في المحادثة.","Your request opens ready in WhatsApp (also copied): attach your picture or file in the chat.")}}
  box.addEventListener("click",e=>{if(e.target.id==="rqDirect"){close();pickChannel(false)}});s1()}
-function openPol(k){const p=(LANG==="en"?POL_EN:POL)[k];if(!p)return;$("#pt").textContent=p[0];$("#pbody").innerHTML=k==="quote"?quoteHtml():k==="req"?reqHtml():p[1];$("#pbg").hidden=false;if(k==="track")trackUI();if(k==="quote")quoteUI();if(k==="req")reqUI()}
+function openPol(k){const p=(LANG==="en"?POL_EN:POL)[k];if(!p)return;$("#pt").textContent=p[0];$("#pbody").innerHTML=k==="quote"?quoteHtml():k==="req"?reqHtml():p[1];$("#pbg").hidden=false;if(k==="track")trackUI();if(k==="orev")orevUI();if(k==="quote")quoteUI();if(k==="req")reqUI()}
 /* ---------- order tracking for the signed-in customer: no re-typing of details, he just picks the order (worker POST /orders) ---------- */
 const TSTEPS=[["تم اعتماد الطلب","Order confirmed"],["قيد الطباعة","Printing"],["التجميع والفحص","Assembly & check"],["جاهز للتسليم","Ready for delivery"],["تم التسليم","Delivered"]];
 function trkDetail(o){const L=LANG==="en",it=ITEMS.find(x=>o.it[0]&&o.it[0].startsWith(x.name));
@@ -964,6 +968,34 @@ async function trackUI(){const L=LANG==="en",box=document.createElement("div");b
   catch(_){box.textContent=L?"Could not fetch your orders now, try again.":"تعذّر جلب طلباتك الآن، جرّب مرة ثانية."}};
  let sv="";try{sv=localStorage.getItem("rax3d_trkph")||""}catch(_){}
  if(CUST&&CUST.p)run(normPhone(CUST.p));else if(/^05\d{8}$/.test(sv))run(sv);else ask("")}
+/* ?rv=<order> (link sent on WhatsApp at delivery): the customer types the order's mobile, rates every piece (site pieces and special orders); each review waits for the owner's approval */
+let RVO="",RVI=-1,OREVPEND=0;
+async function orevUI(){const L=LANG==="en",box=document.createElement("div");box.id="orv";box.className="trk";$("#pbody").prepend(box);
+ /* only a signed-in customer can rate: his account name and mobile are used, nothing to type */
+ const ask=(msg)=>{box.innerHTML=`${msg?`<p class="note">${msg}</p>`:`<p>${L?"Please sign in to rate your order":"سجّل دخولك عشان تقيّم طلبك"}${RVO?" (ORD-"+esc(RVO)+")":""}.</p>`}${CUST?"":`<button type="button" class="btn gold" id="orvLogin">${L?"Sign in":"تسجيل الدخول"}</button>`}`;
+  const lg=$("#orvLogin");if(lg)lg.onclick=()=>{OREVPEND=1;$("#pbg").hidden=true;openAcc()}};
+ const run=async(phone)=>{box.innerHTML=pldH(L?"Fetching your order…":"جاري جلب طلبك…",1);
+  let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){box.textContent=L?"Security check failed, try again.":"تعذّر التحقق الأمني، جرّب مرة ثانية.";return}}
+  let o;try{const r=await fetch(PAY.api+"/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,ts})}),j=await r.json();if(!j.ok)throw 0;o=j.o.find(x=>String(x.n)===RVO)}
+  catch(_){box.textContent=L?"Could not fetch your order now, try again.":"تعذّر جلب طلبك الآن، جرّب مرة ثانية.";return}
+  if(!o||!o.it.length||(RVI>=0&&!o.it[RVI])){box.innerHTML=`<p class="note">${L?"ORD-"+esc(RVO)+" is not on your account mobile.":"ORD-"+esc(RVO)+" مو على جوال حسابك."}</p>`;return}
+  const nm=CUST.n;
+  box.innerHTML=`<p><b>ORD-${esc(RVO)}</b> — ${L?"rate this piece (optional comment). Your review appears after we approve it.":"قيّم هذه القطعة (التعليق اختياري). يظهر تقييمك بعد موافقتنا عليه."}</p>
+  <p class="note">${L?"Rating as":"التقييم باسم:"} <b>${esc(nm)}</b></p>
+  ${o.it.map((t,i)=>RVI>=0&&i!==RVI?"":`<div class="orv-i" data-i="${i}"><p><b>${esc(t.replace(/\s*(×\s*\d+|\(\d+\))\s*$/,""))}</b></p><div class="rstars" role="radiogroup">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" data-os="${n}" aria-label="${n}/5">★</button>`).join("")}</div><textarea class="fin" maxlength="300" rows="2" placeholder="${L?"Comment (optional)":"تعليق (اختياري)"}"></textarea></div>`).join("")}
+  <label class="note"><input type="checkbox" id="orvH"> ${L?"Hide my name (initials only)":"إخفاء اسمي (الحروف الأولى فقط)"}</label>
+  <p class="note" id="orvE" role="alert" hidden></p><button type="button" class="btn gold" id="orvSend">${L?"Send review":"أرسل التقييم"}</button>`;
+  box.querySelectorAll(".orv-i").forEach(d=>d.addEventListener("click",e=>{const b=e.target.closest("[data-os]");if(!b)return;d.dataset.s=b.dataset.os;d.querySelectorAll("[data-os]").forEach(x=>{const on=+x.dataset.os<=+b.dataset.os;x.classList.toggle("on",on);x.setAttribute("aria-checked",+x.dataset.os===+b.dataset.os?"true":"false")})}));
+  $("#orvSend").onclick=async()=>{const e=$("#orvE"),g=$("#orvSend"),name=nm,r=[...box.querySelectorAll(".orv-i")].filter(d=>+d.dataset.s>0).map(d=>({i:+d.dataset.i,s:+d.dataset.s,t:d.querySelector("textarea").value.trim()}));
+   const bad=m=>{e.textContent=m;e.hidden=false};
+   if(!r.length)return bad(L?"Pick the stars first.":"اختر النجوم أولًا.");
+   g.disabled=true;e.hidden=true;let ts2=null;if(PAY.ts){try{ts2=await tsToken()}catch(_){g.disabled=false;return bad(L?"Security check failed, try again.":"تعذّر التحقق الأمني، جرّب مرة ثانية.")}}
+   try{const rr=await fetch(PAY.api+"/review/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,n:RVO,nm:name,h:$("#orvH").checked,r,ts:ts2})}),j=await rr.json();
+    if(j.ok){box.innerHTML=`<p>${L?"Thank you! 💛 Your review will appear once approved.":"شكراً لك 💛 تقييمك وصلنا ويظهر بعد الموافقة عليه."}</p>`;return}
+    g.disabled=false;bad(j.reason==="dup"?(L?"You already rated these pieces.":"سبق وقيّمت هذه القطع."):j.reason==="link"?(L?"Links are not allowed in reviews.":"ما نقبل روابط داخل التقييم."):j.reason==="limit"?(L?"Too many attempts, try later.":"محاولات كثيرة، جرّب لاحقاً."):(L?"Could not send, try again.":"تعذّر الإرسال، جرّب مرة ثانية."))}
+   catch(_){g.disabled=false;bad(L?"Could not send, try again.":"تعذّر الإرسال، جرّب مرة ثانية.")}}};
+ if(CUST&&CUST.p)run(normPhone(CUST.p));else ask("")}
+(()=>{try{const q=new URLSearchParams(location.search);if(q.get("rv")){RVO=(q.get("rv")||"").replace(/\D/g,"").slice(0,8);RVI=/^\d$/.test(q.get("i")||"")?+q.get("i"):-1;if(RVO)setTimeout(()=>openPol("orev"),500)}}catch(_){}})();
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.distask){const it=ITEMS.find(x=>x.id===t.dataset.distask),L=LANG==="en";copyText(L?`Hello RAX3D 👋\n\nI'd like to order giveaways:\n\n* Piece: ${tr(it.name)}\n${$("#dpanel")&&+$("#dpanel").dataset.n?`* Design no.: ${$("#dpanel").dataset.n}\n`:""}* Add-on: ${dAdd()[1]}\n* Quantity (50 or more): ${$("#dpanel")?$("#dpanel").dataset.q:""}\n* Occasion / date: `:`مرحبًا RAX3D 👋\n\nأرغب بطلب توزيعات:\n\n* القطعة: ${it.name}\n${$("#dpanel")&&+$("#dpanel").dataset.n?`* رقم التصميم: ${$("#dpanel").dataset.n}\n`:""}* الإضافة: ${dAdd()[2]}\n* العدد (50 حبة فأكثر): ${$("#dpanel")?$("#dpanel").dataset.q:""}\n* المناسبة وموعدها: `);pickChannel(false);return}
  if(t.dataset.edit){go({v:"edit",id:t.dataset.edit});return}
