@@ -245,7 +245,9 @@ function itemView(id){   /* the piece page: photo + details only. Editing happen
    <div class="dims-row"><span>الوزن: ${it.g?`<span class="num">${it.g}</span> غرام`:"يُضاف قريباً"}</span><span>القسم: ${it.cat}</span></div></div>`}
   </div></div><section class="rev" id="rev" aria-label="${LANG==="en"?"Reviews":"التقييمات"}"></section>${suggestHtml(it)}`;
 
-  renderRev(lead(it).id)}
+  renderRev(lead(it).id);
+  /* ?rev=1 (link sent on WhatsApp after delivery): scroll once to the reviews box of this piece */
+  if(!window.__revGo&&/[?&]rev=1(&|$)/.test(location.search)){window.__revGo=1;setTimeout(()=>{const b=document.getElementById("rev");if(b)b.scrollIntoView({block:"start"})},900)}}
 function editView(id){   /* customise page: preview (3D when available) + colour, size, quantity, other, then confirm */
   const it=ITEMS.find(i=>i.id===id);cur={it,color:0,color2:2,pc:{},pt:-2,qty:1,mc:[],mcOpen:false,other:false,note:"",sizeOn:false,dim:null};$("#ttl").textContent=it.name;
   $("#main").innerHTML=`<div class="sechd"><h2>خصّص: ${it.name}${it.vl?` (${it.vl})`:""}</h2></div>
