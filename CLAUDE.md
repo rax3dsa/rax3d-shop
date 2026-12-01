@@ -446,5 +446,5 @@ For every new or re-priced product, check the wholesale price before publishing:
 - اختُبر بمتصفح آلي (الأسعار الجديدة في صفحات القطع، لا أخطاء). sw v340. نُشر 11-30.
 
 ## تثبيت إجراءات Actions على SHA (المالك 12-01)
-- `deploy-worker.yml`: `actions/checkout` (v4 = `11d5960a…7262`) و`cloudflare/wrangler-action` (v3 = `9acf94ac…9cd`) مثبتان على commit. تحديثهما يدوي. لم تُثبَّت بعد: `checkout@v5` و`setup-node@v5` في RAX3D، و`checkout@v4` و`setup-node@v4` في rax3d-posts (بانتظار قرار المالك).
+- `deploy-worker.yml`: `actions/checkout` (v4 = `11d5960a…7262`) و`cloudflare/wrangler-action` (v3 = `9acf94ac…9cd`) مثبتان على commit. تحديثهما يدوي. ثُبّتت أيضًا (12-01) في RAX3D (`checkout@v5`، `setup-node@v5`) وrax3d-posts (`checkout@v4`، `setup-node@v4`)؛ كل إجراءات Actions في المستودعات الخمسة مثبتة على SHA.
 - فُحص 12-01: لا eval ولا أسرار في الملفات والتاريخ للمستودعات الخمسة، ولا pull_request_target. لم يُتحقق من secrets الـ Worker (`WEBHOOK_SECRET` و`TURNSTILE_*`) لأن الأداة لا تعرضها: على المالك مراجعتها في Cloudflare.
