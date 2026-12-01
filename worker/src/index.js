@@ -3,6 +3,8 @@ import { newVapid, sendPush } from './push.js';
 // POST /confirm  { paymentId, ref, customer:{name,phone,city,address}, cart:[{id,qty,color}] }
 // Re-prices the cart from the live site, asks Moyasar what was really paid, then emails the order.
 const SITE = 'https://rax3d.com';
+// شريك المبيعات: رابط ?src=REMEDY يسجّل مصدر الطلب فقط (للعمولة)؛ قائمة مسموحة، ولا يؤثر على السعر
+const SRCS = ['REMEDY'], srcOf = v => { v = String(v || '').toUpperCase(); return SRCS.includes(v) ? v : '' };
 // delivery fee added to every online and cash-on-delivery order (riyals). The site reads it from GET /config so both always agree.
 const SHIP_FEE = 25;
 // cash on delivery is a direct handover (no delivery), so it carries no delivery fee. The site reads it from GET /config (codShip).
@@ -511,7 +513,7 @@ async function stockReminder(env) {
 async function cod(req, env, out) {
   let b; try { b = await req.json() } catch { return out({ ok: false, reason: 'bad' }, 400) }
   const c = b.customer || {}, name = String(c.name || '').trim().slice(0, 60), phone = String(c.phone || '').replace(/\s/g, '').slice(0, 20);
-  const city = String(c.city || '').trim().slice(0, 40), address = String(c.address || '').trim().slice(0, 200);
+  const src = srcOf(b.src), city = String(c.city || '').trim().slice(0, 40), address = String(c.address || '').trim().slice(0, 200);
   if (!/^RX-[A-Z0-9]{5}$/.test(b.ref || '') || !Array.isArray(b.cart) || !b.cart.length || b.cart.length > 40) return out({ ok: false, reason: 'bad' }, 400);
   { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
   if (name.length < 2 || !/^(05\d{8}|\+?9665\d{8})$/.test(phone)) return out({ ok: false, reason: 'fields' }, 400);
@@ -548,9 +550,9 @@ async function cod(req, env, out) {
       num = await reserveNumber(env);
       // the marker is created first and acts as a lock: a second identical request (double tap) stops here instead of making a second invoice
       if (!(await ghCreate(env, 'online/cod_' + b.ref + '.json', { num }, 'ربط الطلب ' + b.ref))) { const w = await ghRead(env, 'online/cod_' + b.ref + '.json'); return out({ ok: true, num: w ? w.data.num : num, dup: true }) }
-      await ghSave(env, 'online/ORD-' + num + '.json', { num, cod: true, ref: b.ref, total, customer: { name, phone, city, address }, cart: rows, at: new Date().toISOString() }, 'طلب دفع عند الاستلام ORD-' + num).catch(() => {});
+      await ghSave(env, 'online/ORD-' + num + '.json', { num, cod: true, ref: b.ref, ...(src ? { src } : {}), total, customer: { name, phone, city, address }, cart: rows, at: new Date().toISOString() }, 'طلب دفع عند الاستلام ORD-' + num).catch(() => {});
       // the invoice already has its number, so it goes straight into the invoicing app's log (points included)
-      const rec = { num, date: riyadhDay(), online: true, cod: true, mode: 'pickup', ship: 0, payId: 'cod_' + b.ref, client: name, phone, code: b.ref,
+      const rec = { num, date: riyadhDay(), online: true, cod: true, ...(src ? { src } : {}), mode: 'pickup', ship: 0, payId: 'cod_' + b.ref, client: name, phone, code: b.ref,
         desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: sub, profit: 0, sugg: 0, sub,
         items: rows.map(r => ({ desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
       try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة دفع عند الاستلام ORD-' + num) } catch (e) { logFail = true }
@@ -784,13 +786,13 @@ async function confirmCore(b, env, out, flag) {
         if (done) { num = done.data.num; dup = true }
         else {
           num = await reserveNumber(env);
-          const order = { num, paymentId: b.paymentId, ref: b.ref, amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 30) })), at: new Date().toISOString() };
+          const src = srcOf(md.src), order = { num, paymentId: b.paymentId, ref: b.ref, ...(src ? { src } : {}), amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 30) })), at: new Date().toISOString() };
           // the payment marker is created first and acts as a lock: a second confirm for the same payment (double tap, or the paid webhook) stops here
           if (!(await ghCreate(env, 'online/pay_' + b.paymentId + '.json', { num }, 'ربط الدفعة بالطلب ORD-' + num))) { const w = await ghRead(env, 'online/pay_' + b.paymentId + '.json'); return out({ ok: true, num: w ? w.data.num : null, dup: true }) }
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
           // the invoice itself goes to the same shared inbox the data-entry phone uses; the app imports it into its log
           const nm0 = await names(), itemsT = total - ship;
-          const rec = { num, date: riyadhDay(), online: true, mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
+          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src } : {}), mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
             desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: itemsT, profit: 0, sugg: 0, sub: itemsT,
             items: rows.map(r => ({ desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
           try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة طلب مدفوع ORD-' + num) } catch (e) { logFail = true }

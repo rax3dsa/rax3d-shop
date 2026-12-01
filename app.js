@@ -465,6 +465,9 @@ try{const s=JSON.parse(localStorage.getItem("rax3d_cart")||"[]");if(Array.isArra
    which the invoicing app reads when the whole message is pasted. Same code for the whole cart. ---------- */
 let OREF="";
 function orderCode(){if(!OREF){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=new Uint32Array(5);crypto.getRandomValues(r);OREF="RX-"+[...r].map(x=>A[x%A.length]).join("")}return OREF}
+/* شريك المبيعات (ريمدي): الرابط ?src=REMEDY (رمز QR على الرف) يحفظ المصدر 7 أيام ويُرسل مع الطلب لتسجيله؛ لا خصم للعميل ولا شيء على الإيصال */
+function SRC(){try{const o=JSON.parse(localStorage.getItem("rax3d_src")||"null");return o&&o.s==="REMEDY"&&Date.now()-o.t<6048e5?o.s:""}catch(_){return ""}}
+(()=>{try{const s=(new URLSearchParams(location.search).get("src")||"").toUpperCase();if(s==="REMEDY")localStorage.setItem("rax3d_src",JSON.stringify({s,t:Date.now()}))}catch(_){}})();
 function sizeText(o,en){if(o.size)return o.size+(en?" mm":" مم");const it=ITEMS.find(i=>i.id===o.id);return it&&it.d?(en?"Original — ":"الأصلي — ")+it.d.join(" × ")+(en?" mm":" مم"):(en?"Original":"الأصلي")}
 function msgEN(){return "Hello RAX3D 👋\n\nI'd like to order the following:\n\n"+(CUST?`\n* Name: ${CUST.n}\n* Mobile: ${CUST.p}\n`:"")+cart.map(o=>`\n* Piece: ${tr(o.name)}\n* Colour: ${tr(o.color)}\n* Size: ${sizeText(o,true)}\n* Quantity: ${o.qty}${isW(o)?" (wholesale)":""}${isSP(o)?"\n* Price: to be confirmed by message (mixed colours)":UP(o.id,o.qty)?`\n* Price: ${LT(o)} SAR`:""}\n* Extra options: ${o.note||"None"}`).join("\n")+(cart.some(PU)?`\n\nTotal: ${TOT()} SAR`+(cart.some(isSP)?" (excluding the special order, priced by message)":""):"")+(cart.some(isW)?"\n\n* Wholesale order: we agree the deposit (25% of the order value) and the preparation time by message":"")+"\n\nThank you."}
 let REDEEM=null,DELIV=false;const DELIV_FEE=25;
@@ -1281,7 +1284,7 @@ document.addEventListener("click",async e=>{
  Moyasar.init({element:"#paymysr",amount:payTotal()*100,currency:"SAR",description:"RAX3D "+ref,publishable_api_key:PAY.pk,
   callback_url:location.origin+"/?pay=done",methods:PAY.methods,supported_networks:["visa","mastercard","mada"],
   ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
-  metadata:{ref,name:n,phone:p,...(PAY.modes?{mode:PMODE}:{}),items:cart.map(o=>o.id+"x"+o.qty).join(",").slice(0,400),cols:cart.map(o=>o.id+":"+(o.color||"")).join(",").slice(0,250)},
+  metadata:{ref,name:n,phone:p,...(SRC()?{src:SRC()}:{}),...(PAY.modes?{mode:PMODE}:{}),items:cart.map(o=>o.id+"x"+o.qty).join(",").slice(0,400),cols:cart.map(o=>o.id+":"+(o.color||"")).join(",").slice(0,250)},
   on_completed:async pay=>{await payConfirm(pay.id)}})
 });
 const FORMS={cod:$("#codform").innerHTML,pay:$("#payform").innerHTML};
@@ -1299,7 +1302,7 @@ document.addEventListener("click",async e=>{
  t.disabled=true;codMsg("جاري إرسال طلبك…");
  const ref=orderCode();
  let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){codMsg("تعذّر التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.",true);t.disabled=false;return}}
- try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:cart.map(o=>({id:o.id,qty:o.qty,color:o.color}))})});
+ try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,src:SRC(),customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:cart.map(o=>({id:o.id,qty:o.qty,color:o.color}))})});
   const j=await r.json();
   if(j.ok){const RL=rcptLines(cart);cart.length=0;OREF="";cartUI();$("#codform").innerHTML=`<p class="total">وصلنا طلبك ✓</p><p class="inote">رقم طلبك <b dir="ltr">ORD-${+j.num}</b>. بنتواصل معك لتأكيد التجهيز وموعد الاستلام، وتدفع عند الاستلام.</p>`+(RL.length?receiptHtml(+j.num,RL,codFee(),false):"");render(false);return}
   codMsg(j.reason==="captcha"?"ما تم التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.":j.reason==="fields"?"تأكد من الاسم والجوال.":j.reason==="limit"?"وصلت للحد اليومي لطلبات الدفع عند الاستلام. تواصل معنا بالخاص.":j.reason==="max"?"الطلبات الكبيرة ما تمشي بالدفع عند الاستلام، ادفع أونلاين أو أرسل الطلب بالخاص.":"ما تم إرسال الطلب، جرّب مرة ثانية أو أرسله بالخاص.",true)
