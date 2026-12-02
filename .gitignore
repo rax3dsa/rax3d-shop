@@ -13,3 +13,4 @@ handoff.md
 tools/*.py
 tools/*.js
 tools/*.json
+tools/daily-video/
