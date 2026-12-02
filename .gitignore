@@ -2,3 +2,14 @@
 # temporary frames of the daily video pipeline
 _dv_tmp/
 tools/daily-video/out/
+
+# private memory lives in the private data repo, never here (owner 12-02)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+handoff.md
+
+# shop tools live in the private data repo (tools/shop), only daily-video stays here (owner 12-02)
+tools/*.py
+tools/*.js
+tools/*.json
