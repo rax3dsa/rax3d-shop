@@ -2,3 +2,9 @@
 # temporary frames of the daily video pipeline
 _dv_tmp/
 tools/daily-video/out/
+
+# private memory lives in the private data repo, never here (owner 12-02)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+handoff.md
