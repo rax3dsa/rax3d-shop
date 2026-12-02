@@ -131,6 +131,7 @@ let cart=[], cur=null, hist=[{v:"home"}], hi=0;
 
 /* ---------- navigation with back / forward ---------- */
 function go(view){hist=hist.slice(0,hi+1);hist.push(view);hi++;render(true)}
+$("#homeBtn").onclick=()=>{closeDrawer();if(hist[hi].v!=="home")go({v:"home"})};
 $("#back").onclick=()=>{if(hi>0){hi--;render(true)}};
 $("#fwd").onclick=()=>{if(hi<hist.length-1){hi++;render(true)}};
 function setMeta(sel,val){let e=document.querySelector(sel);if(!e){e=document.createElement('meta');const k=sel.match(/\[(name|property)="([^"]+)"\]/);e.setAttribute(k[1],k[2]);document.head.appendChild(e)}e.setAttribute('content',val)}
@@ -155,7 +156,7 @@ function seoFor(id){const en=LANG==="en";   // روابط القطع تنشر ب
   ldSet(o);
 }
 function render(scroll){
-  const v=hist[hi];$("#back").disabled=hi===0;$("#fwd").disabled=hi===hist.length-1;
+  const v=hist[hi];$("#back").disabled=hi===0;$("#homeBtn").hidden=v.v==="home";$("#fwd").disabled=hi===hist.length-1;
   closeDrawer();
   const activeCat=v.v==="cat"?v.cat:(v.v==="item"||v.v==="edit")?ITEMS.find(i=>i.id===v.id).cat:null;
   rail(activeCat);
