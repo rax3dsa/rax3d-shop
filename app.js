@@ -1043,7 +1043,8 @@ function pickChannel(follow){const L=LANG==="en",fresh=!follow&&LASTCP.t&&Date.n
  $("#cbg").hidden=false}
 document.addEventListener("click",e=>{const a=e.target.closest("#chat,#promo");if(!a)return;e.preventDefault();
  if(a.id==="chat"&&!cart.length){window.open(waUrl(""),"_blank","noopener");return}
- if(a.id==="chat"){DELIV=false;copyText(msg())}pickChannel(a.id==="promo")});
+ if(a.id==="chat"){DELIV=false;const m=msg();copyText(m);window.open(waUrl(m),"_blank","noopener");return}   /* owner 12-02: with items in the cart the round chat button opens WhatsApp straight away with the SAME order message as «أرسل الطلب بالخاص» (no channel sheet in between) */
+ pickChannel(a.id==="promo")});
 /* ---------- install as an app (PWA): one-tap where the browser allows it, otherwise steps written for the visitor's own browser ---------- */
 const INST={evt:null,standalone:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
