@@ -1,7 +1,7 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v345', M = 'rax3d-models-v104', MAX_MODELS = 8;
+const C = 'rax3d-shop-v346', M = 'rax3d-models-v104', MAX_MODELS = 8;
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== M).map(k => caches.delete(k)))).then(() => self.clients.claim())
@@ -13,6 +13,7 @@ async function trimModels() {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url); if (u.origin !== location.origin) return;
+  if (/\.mp4$/.test(u.pathname)) return;                        // videos: the browser streams them with Range requests
   if (/\/points\.json$/.test(u.pathname)) return;               // network-only: loyalty balances must always be live
   const isModel = /\/models\//.test(u.pathname), name = isModel ? M : C;
   const key = isModel ? u.origin + u.pathname : r;               // ignore ?query on models so each is stored once
