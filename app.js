@@ -170,7 +170,7 @@ function closeDrawer(){$("#rail").classList.remove("open");$("#drawerBg").classL
 document.getElementById("drawerBg").addEventListener("click",closeDrawer);
 function rail(active){
   $("#rail").innerHTML=`<div class="rail-hd"><b>الأقسام</b><button type="button" id="railClose" aria-label="إغلاق">×</button></div><button type="button" data-home aria-current="${active===null&&hist[hi].v==="home"}"><span class="homeic"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>الرئيسية</button>`+`<button type="button" class="inst" data-acc>👤 ${CUST?esc(CUST.n):"سجّل واكسب نقاط"}${CUST?`<span data-ptsn>${PTS==null?"":" · ⭐ "+PTS}</span>`:""}</button>`+(CUST?`<button type="button" class="inst" data-favs>❤️ <span>مفضلتي</span> <span>(${favs().length})</span></button>`:"")+(INST.standalone?"":`<button type="button" class="inst" data-inst><img src="icon-192.png" alt="">حمّل التطبيق</button>`)+
-  CATS.map(c=>`<button type="button" data-cat="${c}" aria-current="${c===active}"><img src="${IMG[(c===SALE_CAT?ITEMS.find(i=>isSale(i.id)):ITEMS.find(i=>i.cat===c)).id].thumb}" alt="">${c}</button>`).join("");
+  CATS.map(c=>`<button type="button" data-cat="${c}"${c===SALE_CAT?' class="sale"':''} aria-current="${c===active}"><img src="${IMG[(c===SALE_CAT?ITEMS.find(i=>isSale(i.id)):ITEMS.find(i=>i.cat===c)).id].thumb}" alt="">${c}</button>`).join("");
 }
 const CARDIMG={drip:"thumbs/dripl.jpg"}; /* list cards show the newest design of a two-design piece */
 const CARDOPEN={drip:"dripl"}; /* the card opens the newest design of a two-design piece (same id as its CARDIMG) */

@@ -105,6 +105,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .rail .homeic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 .rail button[aria-current="true"]{color:var(--fg);font-weight:600;background:var(--surface);border-color:var(--line)}
 .rail button[aria-current="true"] img{border-color:var(--accent)}
+.rail button.sale{color:#c0392b;font-weight:700}.rail button.sale img{border-color:#c0392b}.rail button.sale[aria-current="true"]{color:#c0392b;background:rgba(192,57,43,.08);border-color:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rail button.sale,:root:not([data-theme="light"]) .rail button.sale[aria-current="true"]{color:#ff6b5b;border-color:#ff6b5b}:root:not([data-theme="light"]) .rail button.sale img{border-color:#ff6b5b}}
+:root[data-theme="dark"] .rail button.sale,:root[data-theme="dark"] .rail button.sale[aria-current="true"]{color:#ff6b5b;border-color:#ff6b5b}:root[data-theme="dark"] .rail button.sale img{border-color:#ff6b5b}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
 html[lang=en] .rail{right:auto;left:0;border-left:0;border-right:1px solid var(--line);transform:translateX(-105%)}
 html[lang=en] .rail.open{transform:none}
