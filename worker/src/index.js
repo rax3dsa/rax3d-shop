@@ -513,7 +513,8 @@ async function stockReminder(env) {
 async function cod(req, env, out) {
   let b; try { b = await req.json() } catch { return out({ ok: false, reason: 'bad' }, 400) }
   const c = b.customer || {}, name = String(c.name || '').trim().slice(0, 60), phone = String(c.phone || '').replace(/\s/g, '').slice(0, 20);
-  const src = srcOf(b.src), city = String(c.city || '').trim().slice(0, 40), address = String(c.address || '').trim().slice(0, 200);
+  const src = srcOf(b.src); if (src) return out({ ok: false, reason: 'remedy_online_only' }, 400);   // طلبات ريمدي دفع أونلاين فقط (لا كاش عند الاستلام)
+  const city = String(c.city || '').trim().slice(0, 40), address = String(c.address || '').trim().slice(0, 200);
   if (!/^RX-[A-Z0-9]{5}$/.test(b.ref || '') || !Array.isArray(b.cart) || !b.cart.length || b.cart.length > 40) return out({ ok: false, reason: 'bad' }, 400);
   { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
   if (name.length < 2 || !/^(05\d{8}|\+?9665\d{8})$/.test(phone)) return out({ ok: false, reason: 'fields' }, 400);
@@ -751,7 +752,7 @@ async function confirmCore(b, env, out, flag) {
       try { await mail(env, '⚠️ دفعة مدفوعة ما انسجّل طلبها (' + reason + ')', `<p>العميل دفع لكن الطلب رُفض آليًا (<b>${esc(reason)}</b>). تواصل معه وراجع الدفعة، وإن لزم استردها من ميسر.</p><p>رقم الدفعة: <span dir="ltr">${esc(b.paymentId)}</span><br>المبلغ: ${p.amount / 100} ${esc(p.currency)}</p>`) } catch (_) {}
       return out({ ok: false, reason, paid: true }, 400);
     };
-    const md = p.metadata || {};
+    const md = p.metadata || {}, rmd = srcOf(md.src);   // ريمدي: استلام من فرعه فقط، بلا توصيل
     if (md.custom) return customPaid(b, p, md, env, out, refuse);
     if (!/^RX-[A-Z0-9]{5}$/.test(b.ref || '')) b.ref = md.ref;
     if (!Array.isArray(b.cart) || !b.cart.length) {
@@ -768,10 +769,10 @@ async function confirmCore(b, env, out, flag) {
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
       total += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 30))}) = ${u * q} ريال`);
     }
-    const mode = (p.metadata && p.metadata.mode === 'pickup') ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
+    const mode = (rmd || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
     total += ship;
 
-    const info = `<p>طريقة الاستلام: <b>${mode === 'pickup' ? '🏪 استلام مباشر (بدون رسوم توصيل)' : '🚚 توصيل (' + SHIP_FEE + ' ريال)'}</b><br>رقم الطلب: <b>${esc(b.ref)}</b><br>الاسم: ${esc((c.name || '').slice(0, 60))}<br>الجوال: ${esc((c.phone || '').slice(0, 20))}<br>المدينة: ${esc((c.city || '').slice(0, 40))}<br>العنوان: ${esc((c.address || '').slice(0, 200))}</p><p>${lines.join('<br>')}</p><p>المدفوع: <b>${p.amount / 100} ${esc(p.currency)}</b> · طريقة الدفع: ${esc(p.source?.type || '')} · رقم الدفعة: ${esc(p.id)}</p>`;
+    const info = `<p>طريقة الاستلام: <b>${mode === 'pickup' ? (rmd ? '🏪 استلام من فرع ريمدي (REMEDY): بدون توصيل' : '🏪 استلام مباشر (بدون رسوم توصيل)') : '🚚 توصيل (' + SHIP_FEE + ' ريال)'}</b><br>رقم الطلب: <b>${esc(b.ref)}</b><br>الاسم: ${esc((c.name || '').slice(0, 60))}<br>الجوال: ${esc((c.phone || '').slice(0, 20))}<br>المدينة: ${esc((c.city || '').slice(0, 40))}<br>العنوان: ${esc((c.address || '').slice(0, 200))}</p><p>${lines.join('<br>')}</p><p>المدفوع: <b>${p.amount / 100} ${esc(p.currency)}</b> · طريقة الدفع: ${esc(p.source?.type || '')} · رقم الدفعة: ${esc(p.id)}</p>`;
 
     // 3) paid but the amount is not what we expect -> do not confirm, alert the owner
     if (p.currency !== 'SAR' || p.amount !== Math.round(total * 100) || p.metadata?.ref !== b.ref) {
@@ -792,7 +793,7 @@ async function confirmCore(b, env, out, flag) {
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
           // the invoice itself goes to the same shared inbox the data-entry phone uses; the app imports it into its log
           const nm0 = await names(), itemsT = total - ship;
-          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src } : {}), mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
+          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, pickupAt: 'ريمدي' } : {}), mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
             desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: itemsT, profit: 0, sugg: 0, sub: itemsT,
             items: rows.map(r => ({ desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
           try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة طلب مدفوع ORD-' + num) } catch (e) { logFail = true }
