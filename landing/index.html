@@ -40,10 +40,13 @@
 }
 /* the product photos are square: square panels show the whole piece with no side bands */
 #pieces .panel, #colors .panel { --p-h: 300px; }
-#giveaways .panel > .frame__img { object-fit: contain; background: linear-gradient(#e8d9be, #d7c4ab); }
+#giveaways .panel > .frame__img { object-fit: cover; object-position: 50% 55%; }
 @media (max-width: 639px) { #pieces .grid { grid-template-columns: 1fr 1fr; } #colors .grid { grid-template-columns: 1fr 1fr; } #pieces .card, #colors .card { grid-column: auto; } #colors .panel { --p-h: 165px; } #pieces .panel { --p-h: 165px; } }
-#giveaways .panel { --p-h: 520px; }
-@media (max-width: 639px) { #giveaways .panel { --p-h: 300px; } }
+#giveaways .panel { --p-h: 250px; }
+.dist__from { font-weight: 600; color: var(--p-accent); }
+.dist__rows .rows__value s { color: var(--p-muted); margin-inline-end: .5em; }
+.dist__rows .rows__value b { font-weight: 600; }
+@media (max-width: 639px) { #giveaways .panel { --p-h: 200px; } }
 
 /* live 3D: the canvas replaces the photo once the model is ready; the photo stays as the fallback */
 .vcv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; cursor: grab; touch-action: pan-y; }
@@ -131,21 +134,31 @@
   </section>
 
   <section class="section" id="giveaways" aria-labelledby="giveaways-h">
-    <div class="wrap grid grid--middle">
-      <div class="span-5">
-        <div class="section-head">
-          <h2 id="giveaways-h">توزيعات من 50 حبة. <span class="muted">البطة الكول بسعر يقل كلما زادت الكمية.</span></h2>
-        </div>
-        <ul class="rows" id="distrows">
-          <li><span class="rows__name">50 حبة</span><span class="rows__value">3.00 ريال للحبة</span></li>
-          <li><span class="rows__name">100 حبة، عرض خاص</span><span class="rows__value">2.50 ريال للحبة</span></li>
-          <li><span class="rows__name">500 حبة</span><span class="rows__value">2.40 ريال للحبة</span></li>
-          <li><span class="rows__name">1000 حبة</span><span class="rows__value">2.10 ريال للحبة</span></li>
-        </ul>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="giveaways-h">توزيعات من 50 حبة. <span class="muted">كلما زادت الكمية قلّ سعر الحبة، وعروض خاصة على الـ100.</span></h2>
       </div>
-      <div class="span-6 start-7">
-        <div class="panel"><img class="frame__img" src="img/cool.webp" alt="عشرات من البطة الكول الصغيرة مصفوفة في صفوف" loading="lazy" width="800" height="800"></div>
+      <div class="grid">
+        <article class="card card--row card--open span-4" data-dist="cool">
+          <h3>البطة الكول</h3>
+          <p class="dist__from">&nbsp;</p>
+          <div class="panel"><img class="frame__img" src="img/cool.webp" alt="عشرات من البطة الكول الصغيرة مصفوفة في صفوف" loading="lazy" width="800" height="800"></div>
+          <ul class="rows dist__rows"></ul>
+        </article>
+        <article class="card card--row card--open span-4" data-dist="eidcard">
+          <h3>بطاقة العيدية</h3>
+          <p class="dist__from">&nbsp;</p>
+          <div class="panel"><img class="frame__img" src="img/eidcard.webp" alt="بطاقات العيدية مصفوفة في صفوف" loading="lazy" width="800" height="800"></div>
+          <ul class="rows dist__rows"></ul>
+        </article>
+        <article class="card card--row card--open span-4" data-dist="redline">
+          <h3>السعودية خط أحمر</h3>
+          <p class="dist__from">&nbsp;</p>
+          <div class="panel"><img class="frame__img" src="img/redline.webp" alt="تصاميم السعودية خط أحمر مصفوفة في صفوف" loading="lazy" width="800" height="800"></div>
+          <ul class="rows dist__rows"></ul>
+        </article>
       </div>
+      <p class="t-small muted" id="distadd">لكل حبة إضافة اختيارية: لاصق 3M مجانًا، أو ميدالية، أو مغناطيس، أو تعليقة يد، أو تعليقة سيارة.</p>
     </div>
   </section>
 
