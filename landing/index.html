@@ -40,9 +40,14 @@
 }
 /* the product photos are square: square panels show the whole piece with no side bands */
 #pieces .panel, #colors .panel { --p-h: 300px; }
-#giveaways .panel > .frame__img { object-fit: cover; object-position: 50% 55%; }
+#giveaways .panel { background: transparent; border: 0; box-shadow: none; }
+#giveaways .panel > .frame__img { object-fit: cover; object-position: 50% 55%; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 55%, transparent 100%); }
 @media (max-width: 639px) { #pieces .grid { grid-template-columns: 1fr 1fr; } #colors .grid { grid-template-columns: 1fr 1fr; } #pieces .card, #colors .card { grid-column: auto; } #colors .panel { --p-h: 165px; } #pieces .panel { --p-h: 165px; } }
 #giveaways .panel { --p-h: 250px; }
+.piece__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 4.6em; }
+.piece__go { margin-top: 12px; }
+.piece__desc { font-size: .95em; }
+.dist__sub { display: block; font-size: .8em; color: var(--p-muted); font-weight: 400; margin-top: 2px; }
 .dist__from { font-weight: 600; color: var(--p-accent); }
 .dist__rows .rows__value s { color: var(--p-muted); margin-inline-end: .5em; }
 .dist__rows .rows__value b { font-weight: 600; }
@@ -58,6 +63,25 @@
 .v3d__sw .sw { width: 26px; height: 26px; min-width: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 1px 4px rgba(43,34,24,.35); padding: 0; cursor: pointer; transition: transform .18s; }
 .v3d__sw .sw:hover { transform: scale(1.15); }
 .v3d__sw .sw.on { outline: 2px solid #2b2218; outline-offset: 2px; }
+
+/* these sections hold more than one screen of content: let them grow instead of overlapping the next one */
+main > #pieces, main > #giveaways, main > #how { height: auto; min-height: 100svh; }
+main > #pieces > .wrap, main > #giveaways > .wrap, main > #how > .wrap { height: auto; }
+/* piece gallery: tabs + one live stage + details */
+.gal__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: var(--s-6); }
+.gal__tab { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 8px; border-radius: 999px; border: 1px solid #d9c8aa; background: var(--p-surface); color: var(--p-ink); font: 500 15px var(--font-text); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+.gal__tab img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.gal__tab:hover { transform: translateY(-2px); }
+.gal__tab[aria-selected="true"] { background: var(--p-ink); color: var(--p-bg); border-color: var(--p-ink); }
+.gal__main { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s-7); align-items: center; }
+.gal__stage { position: relative; aspect-ratio: 1 / 1; max-height: 620px; width: 100%; border-radius: var(--r-lg); }
+.gal__stage > .v3d__sw { position: absolute; z-index: 2; inset-inline: 0; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px; }
+.gal__info h3 { font-size: var(--t-h3, 28px); margin: 0 0 var(--s-3); }
+.gal__price { font-size: 32px; font-weight: 600; margin: 0 0 var(--s-3); color: var(--p-accent); }
+.gal__info .btn { margin-top: var(--s-5); }
+.how__custom { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+@media (max-width: 480px) { .v3d__sw .sw { width: 22px; height: 22px; min-width: 22px; } #stage3d > .v3d__sw, .gal__stage > .v3d__sw { gap: 6px; } }
+@media (max-width: 860px) { .gal__main { grid-template-columns: 1fr; gap: var(--s-5); } .gal__stage { max-height: 440px; } }
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -74,9 +98,8 @@
     <a class="nav__logo" href="#top">RAX3D</a>
     <nav class="nav__links" aria-label="القائمة الرئيسية">
       <div class="nav__item"><a class="nav__link" href="#pieces">القطع</a></div>
-      <div class="nav__item"><a class="nav__link" href="#colors">الألوان</a></div>
       <div class="nav__item"><a class="nav__link" href="#giveaways">التوزيعات</a></div>
-      <div class="nav__item"><a class="nav__link" href="#made">الطلب</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">الطلب</a></div>
     </nav>
     <div class="nav__actions">
       <a class="btn btn--primary" href="https://rax3d.com">اطلب قطعتك</a>
@@ -108,30 +131,37 @@
   <section class="section" id="pieces" aria-labelledby="pieces-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="pieces-h">أربع قطع بمعاينة ثلاثية الأبعاد. <span class="muted">اسحب القطعة لتراها من كل جهة.</span></h2>
+        <h2 id="pieces-h">اختر القطعة، ولوّنها بنفسك. <span class="muted">المعاينة ثلاثية الأبعاد تتغير أمامك دون أن تتحرك الصفحة.</span></h2>
       </div>
-      <div class="grid">
-        <article class="card card--row card--open span-3"><h3>تاج الانتصار، <span data-price="crown">66</span> ريالًا</h3><p>يُطبع في ساعتين تقريبًا.</p><div class="panel v3d" data-model="crown"><img class="frame__img" src="img/crown.webp" alt="تاج الانتصار" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>كأس السمكة الأسطورية، <span data-price="fish">121</span> ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="fish"><img class="frame__img" src="img/fish.webp" alt="كأس السمكة الأسطورية" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>أومني دريبر، <span data-price="drip">44</span> ريالًا</h3><p>يُطبع في ساعة وعشرين دقيقة تقريبًا.</p><div class="panel v3d" data-model="drip"><img class="frame__img" src="img/drip.webp" alt="أومني دريبر" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>لوحة سنوبي تشيل، <span data-price="snoopy">72</span> ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="snoopy"><img class="frame__img" src="img/snoopy.webp" alt="لوحة سنوبي تشيل" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
+      <div class="gal__tabs" role="tablist" aria-label="القطع">
+        <button type="button" class="gal__tab" role="tab" data-k="crown" aria-selected="true"><img src="img/crown.webp" alt="" width="44" height="44"><span>تاج الانتصار</span></button>
+        <button type="button" class="gal__tab" role="tab" data-k="fish" aria-selected="false"><img src="img/fish.webp" alt="" width="44" height="44"><span>كأس السمكة</span></button>
+        <button type="button" class="gal__tab" role="tab" data-k="drip" aria-selected="false"><img src="img/drip.webp" alt="" width="44" height="44"><span>أومني دريبر</span></button>
+        <button type="button" class="gal__tab" role="tab" data-k="snoopy" aria-selected="false"><img src="img/snoopy.webp" alt="" width="44" height="44"><span>لوحة سنوبي</span></button>
+      </div>
+      <div class="gal__main">
+        <div class="gal__stage v3d" id="gal3d" data-model="crown">
+          <img class="frame__img" src="img/crown.webp" alt="المجسم الثلاثي الأبعاد للقطعة المختارة" width="800" height="800">
+          <span class="v3d__tag" aria-hidden="true">3D</span>
+          <div class="v3d__sw" role="group" aria-label="ألوان القطعة"></div>
+        </div>
+        <div class="gal__info">
+          <h3 id="galName">تاج الانتصار</h3>
+          <p class="gal__price"><b id="galPrice">66</b> ريال</p>
+          <p id="galDesc">قطعة ديكور للرف والمكتب.</p>
+          <ul class="rows">
+            <li><span class="rows__name">الأبعاد</span><span class="rows__value" id="galDim">56 × 51 × 34 مم</span></li>
+            <li><span class="rows__name">وقت الطباعة</span><span class="rows__value" id="galTime">ساعتين تقريبًا</span></li>
+            <li><span class="rows__name">اللون</span><span class="rows__value" id="galColor">لونك</span></li>
+            <li><span class="rows__name">التجهيز</span><span class="rows__value">من 3 إلى 7 أيام</span></li>
+          </ul>
+          <a class="btn btn--primary" id="galGo" href="../?p=crown">اطلب هذه القطعة</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="colors" aria-labelledby="colors-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="colors-h">12 لونًا لكل قطعة. <span class="muted">اختر لون مصباحك قبل الطباعة.</span></h2>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-3"><h3>أبيض</h3><div class="panel"><img class="frame__img" src="img/lamp-1.webp" alt="مصباح اللولب باللون أبيض" loading="lazy" width="800" height="800"></div></article>
-        <article class="card card--row card--open span-3"><h3>أحمر</h3><div class="panel"><img class="frame__img" src="img/lamp-4.webp" alt="مصباح اللولب باللون أحمر" loading="lazy" width="800" height="800"></div></article>
-        <article class="card card--row card--open span-3"><h3>أخضر</h3><div class="panel"><img class="frame__img" src="img/lamp-7.webp" alt="مصباح اللولب باللون أخضر" loading="lazy" width="800" height="800"></div></article>
-        <article class="card card--row card--open span-3"><h3>وردي</h3><div class="panel"><img class="frame__img" src="img/lamp-10.webp" alt="مصباح اللولب باللون وردي" loading="lazy" width="800" height="800"></div></article>
-      </div>
-    </div>
-  </section>
+  
 
   <section class="section" id="giveaways" aria-labelledby="giveaways-h">
     <div class="wrap">
@@ -168,6 +198,43 @@
       <p class="mo-wh__text">نطبع كل قطعة <strong>بعد طلبك</strong> بلون تختاره، ونجهزها خلال 3 إلى 7 أيام. ادفع بمدى أو Apple Pay، أو عند الاستلام، وتابع طلبك برقم جوالك.</p>
     </div>
   </section>
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">طلبك خطوة بخطوة. <span class="muted">من الاختيار إلى باب بيتك.</span></h2>
+      </div>
+      <div class="grid">
+        <div class="span-4">
+          <h3>كيف تطلب</h3>
+          <ul class="rows">
+            <li><span class="rows__name">١. اختر القطعة</span><span class="rows__value">واللون والمقاس</span></li>
+            <li><span class="rows__name">٢. أضفها للسلة</span><span class="rows__value">وأكّد طلبك</span></li>
+            <li><span class="rows__name">٣. ادفع</span><span class="rows__value">أو عند الاستلام</span></li>
+            <li><span class="rows__name">٤. نطبعها لك</span><span class="rows__value">3 إلى 7 أيام</span></li>
+          </ul>
+        </div>
+        <div class="span-4">
+          <h3>الدفع والتوصيل</h3>
+          <ul class="rows">
+            <li><span class="rows__name">الدفع الإلكتروني</span><span class="rows__value">مدى وApple Pay</span></li>
+            <li><span class="rows__name">الدفع عند الاستلام</span><span class="rows__value">متاح</span></li>
+            <li><span class="rows__name">التوصيل</span><span class="rows__value">25 ريال</span></li>
+            <li><span class="rows__name">متابعة الطلب</span><span class="rows__value">برقم جوالك</span></li>
+          </ul>
+        </div>
+        <div class="span-4">
+          <h3>نقاط الولاء</h3>
+          <ul class="rows">
+            <li><span class="rows__name">كل ريال</span><span class="rows__value">نقطة</span></li>
+            <li><span class="rows__name">1000 نقطة</span><span class="rows__value">خصم 10 ريال</span></li>
+            <li><span class="rows__name">3000 نقطة</span><span class="rows__value">توصيل مجاني</span></li>
+            <li><span class="rows__name">5000 نقطة</span><span class="rows__value">قطعة مجانية حتى 250 ريال</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="how__custom">عندك ملف أو فكرة أو تعديل؟ أرسلها لنا والسعر يتحدد بالخاص. <a class="btn btn--secondary" href="https://wa.me/966555681402?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20RAX3D%20%F0%9F%91%8B%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%81%D9%83%D8%B1%D8%A9%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B7%D8%A8%D8%B9%D9%87%D8%A7">جهّز طلبك بالخاص</a></p>
+    </div>
+  </section>
 </main>
 
 <footer class="footer closing" id="contact" aria-labelledby="close-h">
@@ -189,7 +256,7 @@
         <div class="span-3 footer__col"><h3>تواصل</h3><ul><li><a href="https://wa.me/966555681402">واتساب</a></li><li><a href="https://www.instagram.com/rax3d.sa">انستقرام</a></li><li><a href="https://www.tiktok.com/@rax3d.sa">تيك توك</a></li><li><a href="https://www.snapchat.com/add/rax3d.sa">سناب شات</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 RAX3D</span>
+        <span>&copy; 2026 RAX3D · وثيقة العمل الحر FL-255870895</span>
       </div>
     </div>
   </div>
@@ -204,6 +271,7 @@
 <script src="lib/RoomEnvironment.js"></script>
 <script src="rax3d-viewer.js"></script>
 <script src="prices.js"></script>
+<script src="gallery.js"></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
