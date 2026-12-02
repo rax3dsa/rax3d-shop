@@ -108,10 +108,10 @@
         <h2 id="pieces-h">أربع قطع بمعاينة ثلاثية الأبعاد. <span class="muted">اسحب القطعة لتراها من كل جهة.</span></h2>
       </div>
       <div class="grid">
-        <article class="card card--row card--open span-3"><h3>تاج الانتصار، 66 ريالًا</h3><p>يُطبع في ساعتين تقريبًا.</p><div class="panel v3d" data-model="crown"><img class="frame__img" src="img/crown.webp" alt="تاج الانتصار" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>كأس السمكة الأسطورية، 121 ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="fish"><img class="frame__img" src="img/fish.webp" alt="كأس السمكة الأسطورية" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>أومني دريبر، 44 ريالًا</h3><p>يُطبع في ساعة وعشرين دقيقة تقريبًا.</p><div class="panel v3d" data-model="drip"><img class="frame__img" src="img/drip.webp" alt="أومني دريبر" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
-        <article class="card card--row card--open span-3"><h3>لوحة سنوبي تشيل، 72 ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="snoopy"><img class="frame__img" src="img/snoopy.webp" alt="لوحة سنوبي تشيل" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
+        <article class="card card--row card--open span-3"><h3>تاج الانتصار، <span data-price="crown">66</span> ريالًا</h3><p>يُطبع في ساعتين تقريبًا.</p><div class="panel v3d" data-model="crown"><img class="frame__img" src="img/crown.webp" alt="تاج الانتصار" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
+        <article class="card card--row card--open span-3"><h3>كأس السمكة الأسطورية، <span data-price="fish">121</span> ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="fish"><img class="frame__img" src="img/fish.webp" alt="كأس السمكة الأسطورية" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
+        <article class="card card--row card--open span-3"><h3>أومني دريبر، <span data-price="drip">44</span> ريالًا</h3><p>يُطبع في ساعة وعشرين دقيقة تقريبًا.</p><div class="panel v3d" data-model="drip"><img class="frame__img" src="img/drip.webp" alt="أومني دريبر" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
+        <article class="card card--row card--open span-3"><h3>لوحة سنوبي تشيل، <span data-price="snoopy">72</span> ريالًا</h3><p>يُطبع في نحو 4 ساعات.</p><div class="panel v3d" data-model="snoopy"><img class="frame__img" src="img/snoopy.webp" alt="لوحة سنوبي تشيل" loading="lazy" width="800" height="800"><span class="v3d__tag" aria-hidden="true">3D</span></div></article>
       </div>
     </div>
   </section>
@@ -136,7 +136,7 @@
         <div class="section-head">
           <h2 id="giveaways-h">توزيعات من 50 حبة. <span class="muted">البطة الكول بسعر يقل كلما زادت الكمية.</span></h2>
         </div>
-        <ul class="rows">
+        <ul class="rows" id="distrows">
           <li><span class="rows__name">50 حبة</span><span class="rows__value">3.00 ريال للحبة</span></li>
           <li><span class="rows__name">100 حبة، عرض خاص</span><span class="rows__value">2.50 ريال للحبة</span></li>
           <li><span class="rows__name">500 حبة</span><span class="rows__value">2.40 ريال للحبة</span></li>
@@ -190,6 +190,7 @@
 <script src="lib/OrbitControls.js"></script>
 <script src="lib/RoomEnvironment.js"></script>
 <script src="rax3d-viewer.js"></script>
+<script src="prices.js"></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
