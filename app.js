@@ -1011,7 +1011,8 @@ var LASTCP={t:"",at:0};function copyText(s){LASTCP={t:s,at:Date.now()};const old
  try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s).catch(old)}catch(_){}   /* if the browser refuses the modern copy, fall back instead of leaving an unhandled error */
  return old()}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
- if(t.id==="sendBtn"&&cart.length){REDEEM=null;{const c=document.getElementById("delChk");DELIV=!!(c&&c.checked)}copyText(msg());$("#sgo").href=waUrl(msg());$("#sbg").hidden=false}
+ if(t.id==="sendBtn"&&cart.length){REDEEM=null;{const c=document.getElementById("delChk");DELIV=!!(c&&c.checked)}const m=msg();copyText(m);   /* owner 12-02: straight to WhatsApp with the order already in the message box (also copied as a backup); no instruction sheet. A customer with 1000+ points still sees the points offer first */
+  if(CUST&&PTS!=null&&PTS>=1000){PCH=waUrl(m);openPtsOffer()}else window.open(waUrl(m),"_blank","noopener")}
  else if(t.id==="sclose")$("#sbg").hidden=true;
  else if(t.id==="rclose"){$("#rbg").hidden=true}
  else if(t.hasAttribute("data-pnone")||t.dataset.predeem!==undefined){const k=t.dataset.predeem;if(k===undefined)REDEEM=null;else{const[kind,n]=k.split(":");const nn=+n;REDEEM=kind==="ship"?{ar:"توصيل مجاني (3000 نقطة)",en:"free delivery (3000 points)",ship:1}:kind==="free"?{ar:"قطعة مجانية بقيمة حتى 250 ريال (5000 نقطة)",en:"a free piece worth up to 250 SAR (5000 points)"}:{ar:`خصم ${nn*10} ريال (${nn*1000} نقطة)`,en:`${nn*10} SAR off (${nn*1000} points)`}}
@@ -1045,7 +1046,8 @@ function pickChannel(follow){const L=LANG==="en",fresh=!follow&&LASTCP.t&&Date.n
  $("#cbg").hidden=false}
 document.addEventListener("click",e=>{const a=e.target.closest("#chat,#promo");if(!a)return;e.preventDefault();
  if(a.id==="chat"&&!cart.length){window.open(waUrl(""),"_blank","noopener");return}
- if(a.id==="chat"){DELIV=false;copyText(msg())}pickChannel(a.id==="promo")});
+ if(a.id==="chat"){DELIV=false;const m=msg();copyText(m);window.open(waUrl(m),"_blank","noopener");return}   /* owner 12-02: with items in the cart the round chat button opens WhatsApp straight away with the SAME order message as «أرسل الطلب بالخاص» (no channel sheet in between) */
+ pickChannel(a.id==="promo")});
 /* ---------- install as an app (PWA): one-tap where the browser allows it, otherwise steps written for the visitor's own browser ---------- */
 const INST={evt:null,standalone:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
