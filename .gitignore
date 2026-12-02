@@ -8,3 +8,8 @@ CLAUDE.md
 CLAUDE.local.md
 .claude/
 handoff.md
+
+# shop tools live in the private data repo (tools/shop), only daily-video stays here (owner 12-02)
+tools/*.py
+tools/*.js
+tools/*.json
