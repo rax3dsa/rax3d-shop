@@ -80,6 +80,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .top{position:relative;z-index:10;background:var(--bg);display:flex;align-items:center;gap:8px;padding-block:10px;max-width:900px;margin:0 auto;border-bottom:1px solid var(--line)}
 .nav{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;flex:none}
 .nav:disabled{opacity:.35;cursor:default}
+#homeBtn[hidden]{display:none}
 .nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .top .ttl{flex:1;min-width:0;text-align:center;font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .ttl span{direction:ltr;display:inline-block}
@@ -420,6 +421,7 @@ body.ltrp .pstage{position:sticky;top:0;z-index:30;background:var(--bg,#f6efe3);
   <div class="track"><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك 💛</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة 🎁</span><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك 💛</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة 🎁</span></div>
 </a>
 <header class="top" dir="rtl">
+  <button class="nav" id="homeBtn" type="button" aria-label="الرئيسية" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
   <button class="nav" id="back" type="button" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="nav" id="fwd" type="button" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button class="menubtn" id="menuBtn" type="button" aria-label="الأقسام" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="mlbl">الأقسام</span></button>
