@@ -127,7 +127,7 @@ const NEW=["drip","eidcard","wasteddg","batspin","glring","redline"];
 const FEATURED=["hdcookie","batbox","hdbuddy","hdtray","hdclock","wilson"]; /* "الأكثر طلباً" on the home page (6 slots). STANDING RULE (Nov 7 2026): when a new piece is added it goes FIRST in NEW; the piece that falls out of NEW is added FIRST in FEATURED, and the LAST item of FEATURED is dropped (it stays in its category). */
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let cart=[], cur=null, hist=[{v:"home"}], hi=0;
+let cart=[], EDITLN=null, cur=null, hist=[{v:"home"}], hi=0;
 
 /* ---------- navigation with back / forward ---------- */
 function go(view){hist=hist.slice(0,hi+1);hist.push(view);hi++;render(true)}
@@ -161,7 +161,7 @@ function render(scroll){
   const activeCat=v.v==="cat"?v.cat:(v.v==="item"||v.v==="edit")?ITEMS.find(i=>i.id===v.id).cat:null;
   rail(activeCat);
   cur=null;V.on=false;
-  document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
+  if(EDITLN&&!(v.v==="edit"&&v.id===EDITLN.id))EDITLN=null;document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
   seoFor(v.v==="item"||v.v==="edit"?v.id:null);
   if(scroll){if(window.LENIS)LENIS.scrollTo(0,{immediate:true,force:true});else window.scrollTo(0,0)}
   if(window.motionView)motionView();
@@ -284,12 +284,13 @@ function accCard(){return CUST?`<div class="acc on"><div class="row"><span>ال�
    :`<div class="acc"><b>سجّل واكسب نقاط ولاء ⭐</b><span class="inote">اسمك وجوالك بس، بدون رقم سري. كل ريال = نقطة، ويوصلنا طلبك جاهز باسمك.</span><button type="button" class="btn alt" data-acc>سجّل الحين</button></div>`}
 function cartView(){
   $("#ttl").textContent="طلبي";
-  $("#main").innerHTML=`<h2>طلبي</h2>${cart.length?`<div class="lines">${cart.map((o,i)=>`<div class="line"><img src="${IMG[o.id].thumb}" alt=""><div><b>${esc(String(o.name))}</b><small>${esc(String(o.color))} · ${o.qty} حبة${isW(o)?" · جملة":""}${o.size?" · مقاس "+esc(String(o.size)):""}${o.note?" · "+esc(o.note):""}</small></div>${isSP(o)?`<em class="pr">السعر بالخاص</em>`:UP(o.id,o.qty)?`<em class="pr">${SAR(LT(o))}</em>`:""}<button type="button" data-del="${i}" aria-label="حذف">×</button></div>`).join("")}</div>
-  ${cart.some(PU)?`<p class="total">الإجمالي: ${TOT()} ريال${cart.some(isSP)?`<small>+ الطلب الخاص (سعره يتحدد بالخاص)</small>`:""}</p>${PAY.ship&&cart.every(o=>UP(o.id,o.qty))&&!cart.some(isSP)&&!cart.some(isW)?`<p class="inote">${PAY.modes?`الدفع أونلاين: تختار عند الدفع بين التوصيل (+${PAY.ship} ريال) والاستلام المباشر (بدون رسوم).${codFee()?"":" الدفع عند الاستلام استلام مباشر أيضًا."}`:`الدفع أونلاين يشمل رسوم التوصيل ${PAY.ship} ريال، فيكون المطلوب ${cart.reduce((a,o)=>a+LT(o),0)+PAY.ship} ريال.${codFee()?"":" الدفع عند الاستلام استلام مباشر بدون رسوم توصيل."}`}</p>`:""}`:""}
+  $("#main").innerHTML=`<h2>طلبي</h2>${cart.length?`<div class="lines">${cart.map((o,i)=>`<div class="line"><img src="${IMG[o.id].thumb}" alt=""><div><b>${esc(String(o.name))}</b><small>${esc(String(o.color))} · ${o.qty} حبة${isW(o)?" · جملة":""}${o.size?" · مقاس "+esc(String(o.size)):""}${o.note?" · "+esc(o.note):""}</small></div>${isSP(o)?`<em class="pr">السعر بالخاص</em>`:UP(o.id,o.qty)?`<em class="pr">${SAR(LT(o))}</em>`:""}${o.id!=="dletters"&&o.id!=="ltr"&&ITEMS.some(x=>x.id===o.id)?`<button type="button" class="lnedit" data-ledit="${i}">تعديل</button>`:""}<button type="button" data-del="${i}" aria-label="حذف">×</button></div>`).join("")}</div>
+  ${cart.some(PU)?`<p class="total">الإجمالي: ${TOT()} ريال${cart.some(isSP)?`<small>+ الطلب الخاص (سعره يتحدد بالخاص)</small>`:""}</p>${PAY.ship&&cart.every(o=>UP(o.id,o.qty))&&!cart.some(isSP)&&!cart.some(isW)&&(payable()||codable())?`<p class="inote">${PAY.modes?`الدفع أونلاين: تختار عند الدفع بين التوصيل (+${PAY.ship} ريال) والاستلام المباشر (بدون رسوم).${codFee()?"":" الدفع عند الاستلام استلام مباشر أيضًا."}`:`الدفع أونلاين يشمل رسوم التوصيل ${PAY.ship} ريال، فيكون المطلوب ${cart.reduce((a,o)=>a+LT(o),0)+PAY.ship} ريال.${codFee()?"":" الدفع عند الاستلام استلام مباشر بدون رسوم توصيل."}`}</p>`:""}`:""}
   ${cart.length?`<p class="inote">⏱ ${cart.some(isW)?"مدة تجهيز طلب الجملة: حسب الطلب والعدد، ونتواصل معك بالخاص لتحديدها":"مدة التجهيز: من 3 إلى 7 أيام"}</p>`:""}
   ${cart.length&&!withinLimits()?`<p class="inote">الطلبات الكبيرة (أكثر من 500 حبة في السطر الواحد أو أكثر من 40 سطرًا) نرتبها معك بالخاص، استخدم «أرسل الطلب بالخاص» تحت.</p>`:""}
   ${cart.some(isW)?`<p class="inote">🤝 فيه سعر جملة: طلبات الجملة تتم بالخاص، عربون 25% من قيمة الطلب ومدة التجهيز حسب الطلب والعدد. أرسل الطلب بالخاص ونتواصل معك.</p>`:""}
   ${cart.some(isSP)?`<p class="inote">🎨 فيه طلب خاص (ألوان مختلفة): سعره يختلف عن السعر المعروض. أرسل الطلب بالخاص ونتواصل معك لتأكيد السعر والتفاصيل.</p>`:""}
+  ${cart.length&&!cart.some(isW)&&!cart.some(isSP)&&withinLimits()&&!payable()&&!codable()&&cart.some(o=>o.note||o.size)?`<p class="inote">✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.</p>`:""}
   ${accCard()}
   ${agrBox()}
   ${payable()?`<button type="button" class="btn gold" id="payBtn">ادفع الحين · مدى · Apple Pay</button>`:""}${codable()?`<button type="button" class="btn ${payable()?"alt":"gold"}" id="codBtn">اطلب والدفع عند الاستلام (استلام مباشر)</button><p class="note">بعد طلبك بالدفع عند الاستلام نتواصل معك للتنسيق على مكان الاستلام وموعده.</p>`:""}<div class="dmsec"><button type="button" class="btn ${payable()||codable()?"alt":"gold"}" id="sendBtn">أرسل الطلب بالخاص</button><p class="note sendnote">📋 لما تضغط «أرسل الطلب بالخاص» ننسخ رسالة طلبك جاهزة، ونفتح لك محادثتنا في واتساب والرسالة جاهزة. <b>اضغط إرسال</b>، ونأكد لك طلبك وموعد التجهيز.</p></div>
@@ -495,6 +496,10 @@ document.addEventListener("click",e=>{
  else if(t.dataset.cat){closeDrawer();const v=hist[hi];if(!(v.v==="cat"&&v.cat===t.dataset.cat))go({v:"cat",cat:t.dataset.cat})}
  else if(t.dataset.var){hist[hi]={v:"item",id:t.dataset.var};render(false)}
  else if(t.dataset.open)go({v:"item",id:t.dataset.open})
+ else if(t.dataset.ledit!==undefined){const o=cart[+t.dataset.ledit];if(!o)return;EDITLN=o;go({v:"edit",id:o.id});
+  setTimeout(()=>{if(!cur||cur.it.id!==o.id)return;cur.qty=o.qty;qtyUI();const sw=document.querySelector('#mainOpt .sw[data-c="'+o.ci+'"]');if(sw&&!sw.classList.contains("out"))sw.click();
+   if(o.note&&!/^(🎨|✍️)/.test(o.note)){const ob=$("#otherBtn");if(ob)ob.click();const nt=$("#note");if(nt){nt.value=o.note;nt.dispatchEvent(new Event("input",{bubbles:true}))}}
+   const hd=document.querySelector(".sechd h2");if(hd)hd.textContent="تعديل: "+o.name;const ab=document.querySelector("[data-add]");if(ab)ab.textContent="احفظ التعديل"},120)}
  else if(t.dataset.del!==undefined){cart.splice(+t.dataset.del,1);cartUI();cartView()}
  else if(t.id==="copy"){navigator.clipboard.writeText(msg()).then(()=>{$("#toast").textContent="تم النسخ، الصقه في الخاص"}).catch(()=>{$("#toast").textContent=msg()})}
  else if(t.classList&&t.classList.contains("out")){toastMsg(COLORS[+(t.dataset.c||t.dataset.c3||t.dataset.mc)][0]+" غير متوفر حالياً")}
@@ -528,6 +533,7 @@ document.addEventListener("click",e=>{
   const line={id:cur.it.id,name:cur.it.name+(cur.it.vl?` (${cur.it.vl})`:""),color:mcN.length?"ألوان متعددة":ctxt(),ci:cur.color,qty:cur.qty,size:sz,note:nt};
   const same=cart.some(x=>x.id===line.id&&x.ci===line.ci&&(x.size||"")===(line.size||"")&&(x.note||"")===(line.note||""));
   if(!same&&cart.length>=40){toastMsg("السلة وصلت الحد الأقصى 40 سطرًا، أرسل الطلب بالخاص");return}
+  if(EDITLN){const k=cart.indexOf(EDITLN);if(k>=0){const nx=cart[k+1];cart.splice(k,1);if(nx&&nx.id==="dletters"&&EDITLN.id!=="dletters"&&LT_IDS[EDITLN.id])cart.splice(k,1)}EDITLN=null}
   const L=addLine(line);
   if(lt)addLine({id:"dletters",name:"إضافة كتابة حروف: "+lt,color:COLORS[lci][0],ci:lci,qty:line.qty,size:"",note:("✍️ "+lt+" على "+line.name).slice(0,200)});
   cartUI();
@@ -1150,6 +1156,8 @@ const RX=[
  [/^(\d+) حبة$/,(m,a)=>a+" pcs"],[/^مقاس (.+)$/,(m,a)=>"Size "+a],[/^(.{2,20}): (.+)$/,(m,a,b)=>PNAMES.includes(a)||/^الجزء \d+$/.test(a)?(EN[a]||a.replace("الجزء ","Part "))+": "+tr(b):m]
 ];
 let LANG="ar";try{LANG=localStorage.getItem("rax3d_lang")==="en"?"en":"ar"}catch(_){}if(FORCEEN)LANG="en";
+Object.assign(EN,{"✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.":"✍️ Your order has a note or customisation on the piece, so we confirm it by message before payment (price, delivery or pickup agreed with you). Tap “Send order by message”. To pay directly, remove the note from the piece."});
+Object.assign(EN,{"تعديل":"Edit","احفظ التعديل":"Save changes"});
 Object.assign(EN,{"تنفتح المحادثة والرسالة جاهزة، ولو ما ظهرت اضغط مطولاً على خانة الكتابة واختر":"The chat opens with your message ready. If it does not appear, long-press the message box and choose","(نسخناها لك).":"(we copied it for you)."});
 function tr(s){if(LANG!=="en"||!s||!/[\u0600-\u06FF]/.test(s))return s;const k=s.trim();if(EN[k]!=null)return s.replace(k,EN[k]);if(DYN_EN[k]!=null)return s.replace(k,DYN_EN[k]);
  for(const [r,f] of RX){if(r.test(k))return s.replace(k,k.replace(r,f))}   /* whole-line patterns first, so "colour · size · qty" summaries are not split apart */
