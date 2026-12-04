@@ -694,7 +694,8 @@ function nmLetter(){ /* the big letter follows the first letter of the name: the
  (RNLET||(RNLET=fetch("models/rubyr_letters.json").then(r=>r.json()))).then(D=>{
   if(V.nmL!==L||!V.obj||V.id!=="ltr")return;const d=D[L];if(!d)return;
   const H=177,W=Math.min(Math.max(d.w/1000*H,130),162.6),sx=W/(d.w/1000*H),area=c=>{let s=0;for(let i=0;i<c.length;i++){const p=c[i],q=c[(i+1)%c.length];s+=p.x*q.y-q.x*p.y}return Math.abs(s)/2};
-  const cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx+(162.6-W)/2,y/1000*H)})).sort((a,b)=>area(b)-area(a));
+  let cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx+(162.6-W)/2,y/1000*H)})).sort((a,b)=>area(b)-area(a));
+  if(L==="I")cs=[[[8,0],[154.6,0],[154.6,25],[136,25],[136,152],[154.6,152],[154.6,177],[8,177],[8,152],[26,152],[26,25],[8,25]].map(p=>new THREE.Vector2(p[0],p[1]))];/* slab I with top and bottom bars so the name and decorations sit on a wide stem */
   const sh=new THREE.Shape(cs[0]);sh.holes=cs.slice(1).map(c=>new THREE.Path(c));
   const eg=new THREE.ExtrudeGeometry(sh,{depth:15,bevelEnabled:false});eg.rotateX(Math.PI/2);eg.translate(0,20.8,0);
   const ep=eg.attributes.position,ei=eg.index,out=[];for(let k=0;k<(ei?ei.count:ep.count);k++){const j=ei?ei.getX(k):k;out.push(ep.getX(j),ep.getY(j),ep.getZ(j))}
