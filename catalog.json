@@ -215,6 +215,16 @@
       "g": 35.6,
       "en": "Omni Dripper (Negociator) xBloom Studio (Design 2)"
     },
+    "dflowers": {
+      "n": "إضافة زهور طبيعية",
+      "g": 0,
+      "en": "Natural flowers add-on"
+    },
+    "dflowersa": {
+      "n": "إضافة زهور اصطناعية",
+      "g": 0,
+      "en": "Artificial flowers add-on"
+    },
     "dletters": {
       "n": "إضافة كتابة حروف على الأومني دريبر",
       "g": 0,
