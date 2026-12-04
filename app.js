@@ -265,10 +265,10 @@ function itemView(id){   /* the piece page: photo + details only. Editing happen
   ${vatNote()}${ptsNote(it)}
   ${specHtml(it,"d")}
   ${it.vg?`<div class="vsel"><span class="lbl">${it.vt||"نوع التصميم"}</span><div class="vopts">${ITEMS.filter(x=>x.vg===it.vg).map(x=>`<button type="button" data-var="${x.id}" aria-pressed="${x.id===it.id}"><b>${x.vl}</b><small>${x.vs}</small><em>${PRICE[x.id]?SAR(PRICE[x.id][0]):""}</em></button>`).join("")}</div></div>`:""}
-  ${it.sp?`${DISTP[it.id]?distBox(it):`<p class="note">توزيعات ابتداءً من 50 حبة، والسعر والمدة نتفق عليهما بالخاص حسب العدد.</p>`}<button type="button" class="btn gold" data-distask="${it.id}">اطلب التوزيعات بالخاص</button>`:`<p class="note">متوفرة بـ ${COLORS.filter((c,i)=>i&&!HID.has(i)&&!OUT.has(i)).length} لون، وتقدر تعدّل مقاسها حتى ${MAXD} مم.</p>
+  ${it.sp?`${DISTP[it.id]?distBox(it):`<p class="note">توزيعات ابتداءً من 50 حبة، والسعر والمدة نتفق عليهما بالخاص حسب العدد.</p>`}<button type="button" class="btn gold" data-distask="${it.id}">اطلب التوزيعات بالخاص</button>`:`<div class="ordbox"><p class="note">متوفرة بـ ${COLORS.filter((c,i)=>i&&!HID.has(i)&&!OUT.has(i)).length} لون، وتقدر تعدّل مقاسها حتى ${MAXD} مم.</p>
   <button type="button" class="btn gold" data-edit="${it.id}">${MODELS[it.id]?"🧊 شوفها 3D واختر اللون وأضفها للطلب":"🎨 اختر اللون والمقاس وأضفها للطلب"}</button>
   <p class="note imgnote">صور الألوان والمعاينة مولّدة بالحاسوب لتوضيح اللون، والقطعة المطبوعة قد تختلف قليلاً في درجة اللون.</p>
-  <ol class="steps3" aria-label="خطوات الإضافة للطلب"><li>افتح المعاينة</li><li>اختر اللون والمقاس</li><li>اضغط «اعتمد وأضف للطلب»</li></ol>`}
+  <ol class="steps3" aria-label="خطوات الإضافة للطلب"><li>افتح المعاينة</li><li>اختر اللون والمقاس</li><li>اضغط «اعتمد وأضف للطلب»</li></ol></div>`}
   ${PRICE[it.id]?`<ul class="trust"><li>🔒 دفع آمن بمدى و Apple Pay</li><li>💵 الدفع عند الاستلام متاح</li><li>🔁 استبدال مجاني خلال 3 أيام لو فيها عيب</li></ul>`:""}
   <div class="acts"><button type="button" data-fav="${it.id}" class="${CUST&&isFav(it.id)?"on":""}">${CUST&&isFav(it.id)?"♥ في المفضلة":"♡ أضف للمفضلة"}</button><button type="button" data-share="${it.id}">🔗 شارك</button><button type="button" data-copylink="${it.id}">📋 انسخ الرابط</button></div>
   ${it.sp?"":`<div class="dims"><div class="dims-hd"><b>المقاسات الأصلية</b><button type="button" class="help" id="helpBtn">مم ← سم؟</button></div>
