@@ -290,8 +290,8 @@ function editView(id){   /* customise page: preview (3D when available) + colour
   <div class="pinfo">${MODELS[it.id]?`<div class="opt" id="partsBox" hidden></div>`:""}
   <div class="opt" id="mainOpt"><span class="lbl">${it.id==="ltr"?"لون الحرف":"اللون"}: <span id="cname">${COLORS[0][0]}</span></span><div class="sws">${COLORS.map((c,i)=>HID.has(i)?"":`<button type="button" class="sw ${c[1]?"":"orig"}${OUT.has(i)?" out":""}"${OUT.has(i)?` aria-disabled="true" title="${c[0]} — غير متوفر حالياً"`:""} style="${c[1]?"background:"+c[1]:""}" aria-label="${c[0]}" aria-pressed="${i===0}" data-c="${i}"></button>`).join("")}</div></div>${MODELS[it.id]&&MODELS[it.id].two?`
   <div class="opt" hidden><span class="lbl">لون الغطاء العلوي: <span id="cname2">${COLORS[2][0]}</span></span><div class="sws">${COLORS.map((c,i)=>c[1]&&!OUT.has(i)&&!HID.has(i)?`<button type="button" class="sw2" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${i===2}" data-s="${i}"></button>`:"").join("")}</div></div>`:""}
-  ${it.id==="ltr"?nmCard():""}${LT_IDS[it.id]?ltCard():""}<div class="opt mcopt"${it.id==="ltr"?" hidden":""}><button type="button" class="other" id="mcBtn" aria-expanded="false">🎨 ألوان مختلفة للقطع (طلب خاص) <span>+</span></button>
-   <div id="mcBox" hidden><small class="pnote">اختر الألوان اللي تبيها، واكتب أي جزء بأي لون. سعر الألوان المتعددة يختلف عن السعر المعروض، ونتواصل معك بالخاص لتأكيد السعر والتفاصيل.</small>
+  ${it.id==="ltr"?nmCard():""}${LT_IDS[it.id]?ltCard():""}<div class="opt mcopt"${it.id==="ltr"?" hidden":""}><button type="button" class="other" id="mcBtn" aria-expanded="false">🎨 ألوان مختلفة للقطع <em class="adp sp">السعر بالخاص</em> <span>+</span></button>
+   <div id="mcBox" hidden><small class="pnote">اختر الألوان اللي تبيها، واكتب أي جزء بأي لون. هذا طلب خاص: السعر يختلف عن السعر المعروض حسب عدد الألوان والأجزاء، ونؤكده معك بالخاص قبل الطباعة.</small>
     <div class="sws mcsws">${COLORS.map((c,i)=>c[1]&&!HID.has(i)?`<button type="button" class="mcsw${OUT.has(i)?" out":""}" style="background:${c[1]}" aria-label="${c[0]}"${OUT.has(i)?` aria-disabled="true" title="${c[0]} — غير متوفر حالياً"`:""} aria-pressed="false" data-mc="${i}"></button>`:"").join("")}</div>
     <small class="pnote" id="mcSelRow" hidden><span>الألوان المختارة:</span> <b id="mcNames"></b></small>
     <textarea id="mcNote" maxlength="110" rows="2" placeholder="مثال: الغطاء أسود والباقي أبيض"></textarea></div></div>
@@ -303,14 +303,20 @@ function editView(id){   /* customise page: preview (3D when available) + colour
     <div class="dmsg" id="dmsg" aria-live="polite">أقصى مقاس لكل محور ${MAXD} مم.</div>
    </div></div>
   <div class="opt"><span class="lbl">العدد</span><div class="qty"><button type="button" data-q="1" aria-label="زيادة">+</button><output id="qv">1</output><button type="button" data-q="-1" aria-label="إنقاص">−</button><span class="badge" id="qb"></span></div></div>
-  <div class="opt"><button type="button" class="other" id="otherBtn" aria-expanded="false">تفاصيل إضافية قبل الطباعة <span>+</span></button>
+  <div class="opt"><button type="button" class="other" id="otherBtn" aria-expanded="false">تفاصيل إضافية قبل الطباعة <em class="adp sp">قد تتغير التكلفة</em> <span>+</span></button>
    <div id="otherBox" hidden><textarea id="note" maxlength="200" rows="3" placeholder="اكتب طلبك، مثلاً: أبيها تعليقة، أو حجم أكبر، أو اسم عليها"></textarea><div class="count"><span id="cnt">0</span>/200</div></div></div>
-  <div class="confirm"><b>ملخص اختيارك</b><span id="sumLine"></span><strong id="sumPrice"></strong>
-   <button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div></div></div>`;
+  <div class="confirm"><b>ملخص اختيارك</b><span id="sumLine"></span><div id="sumPrice" class="prs" aria-live="polite"></div>
+   <button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div></div></div><div class="addbar" id="addBar" hidden><div><small>${LANG==="en"?"Total":"الإجمالي"}</small><b id="barTot"></b></div><button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div>`;
+  addBarUI();
   qtyUI();prep(id);sumUI();if(it.id==="ltr"){document.body.classList.add("ltrp");const mo=$("#mainOpt"),pl=$("#nmPL");if(mo&&pl)pl.appendChild(mo);nmDraw();NMFONTS.forEach(f=>document.fonts.load("96px '"+f[0]+"'").then(nmDraw))}if(MODELS[it.id])setTimeout(()=>{if(cur&&cur.it.id===id&&!V.on)open3D()},60);
 }
 function sumUI(){const s=$("#sumLine");if(!s||!cur)return;const sz=cur.sizeOn&&dimsValid()?cur.dim.map(fmt).join(" × ")+" مم":(cur.it.d?cur.it.d.join(" × ")+" مم (الأصلي)":"المقاس الأصلي");
- s.textContent=`اللون: ${cur.mcOpen&&cur.mc.length?"ألوان متعددة ("+cur.mc.map(i=>COLORS[i][0]).join("، ")+")":ctxt()} · المقاس: ${sz} · العدد: ${cur.qty}${cur.qty>=WQ(cur.it.id)?" (جملة)":""}`;const sp=$("#sumPrice");if(sp){const u=UP(cur.it.id,cur.qty),la=cur.lt&&PRICE.dletters?PRICE.dletters[0]:0;sp.textContent=cur.mcOpen?"السعر: يتحدد بالخاص (ألوان متعددة)":u?`الإجمالي: ${(u+la)*cur.qty} ريال`+(la?` (شامل الحروف +${la} للحبة)`:"")+(cur.sizeOn?" (للمقاس الأصلي)":""):""}}
+ s.textContent=`اللون: ${cur.mcOpen&&cur.mc.length?"ألوان متعددة ("+cur.mc.map(i=>COLORS[i][0]).join("، ")+")":ctxt()} · المقاس: ${sz} · العدد: ${cur.qty}${cur.qty>=WQ(cur.it.id)?" (جملة)":""}`;const sp=$("#sumPrice");if(sp){const L=LANG==="en",q=cur.qty,u=UP(cur.it.id,q),la=cur.lt&&PRICE.dletters?PRICE.dletters[0]:0,R=n=>n+" "+(L?"SAR":"ريال");let h="",bt="";
+  if(cur.mcOpen){h=`<div class="pr-row tot"><span>${L?"Price":"السعر"}</span><b>${L?"Agreed by message (mixed colours)":"يتحدد بالخاص (ألوان متعددة)"}</b></div>`;bt=L?"By message":"السعر بالخاص"}
+  else if(u){h=`<div class="pr-row"><span>${L?"Piece":"سعر القطعة"}${q>1?` (${R(u)} × ${q})`:""}</span><b>${R(u*q)}</b></div>`+(la?`<div class="pr-row add"><span>${L?"+ Letters add-on":"+ إضافة الحروف"} (${R(la)}${q>1?" × "+q:""})</span><b>+${R(la*q)}</b></div>`:"")+`<div class="pr-row tot"><span>${L?"Total":"الإجمالي"}</span><b>${R((u+la)*q)}</b></div>`+(cur.sizeOn?`<small class="pnote">${L?"(for the original size)":"(للمقاس الأصلي)"}</small>`:"");bt=R((u+la)*q)}
+  sp.innerHTML=h;const b=$("#barTot");if(b)b.textContent=bt}}
+let EDIO=null;
+function addBarUI(){if(EDIO){EDIO.disconnect();EDIO=null}const c=$(".confirm"),b=$("#addBar");if(!c||!b||!("IntersectionObserver" in window))return;EDIO=new IntersectionObserver(e=>{b.hidden=e[0].isIntersecting||!document.body.classList.contains("ed")},{threshold:0});EDIO.observe(c);sumUI()}
 function accCard(){return CUST?`<div class="acc on"><div class="row"><span>الطلب باسم <b>${esc(CUST.n)}</b> · <span dir="ltr">${CUST.p}</span></span><button type="button" class="linkbtn" data-acc>تعديل</button></div><span class="pts" data-pts>${ptsTxt()}</span><span class="pts">⭐ تنضاف لك نقطة ولاء على كل ريال في هذا الطلب</span><button type="button" class="linkbtn" data-favs>❤️ مفضلتي</button></div>`
    :`<div class="acc"><b>سجّل واكسب نقاط ولاء ⭐</b><span class="inote">اسمك وجوالك بس، بدون رقم سري. كل ريال = نقطة، ويوصلنا طلبك جاهز باسمك.</span><button type="button" class="btn alt" data-acc>سجّل الحين</button></div>`}
 function cartView(){
@@ -531,7 +537,7 @@ document.addEventListener("click",e=>{
  else if(t.dataset.ledit!==undefined){const o=cart[+t.dataset.ledit];if(!o)return;EDITLN=o;go({v:"edit",id:o.id});
   setTimeout(()=>{if(!cur||cur.it.id!==o.id)return;cur.qty=o.qty;qtyUI();const sw=document.querySelector('#mainOpt .sw[data-c="'+o.ci+'"]');if(sw&&!sw.classList.contains("out"))sw.click();
    if(o.note&&!/^(🎨|✍️)/.test(o.note)){const ob=$("#otherBtn");if(ob)ob.click();const nt=$("#note");if(nt){nt.value=o.note;nt.dispatchEvent(new Event("input",{bubbles:true}))}}
-   const hd=document.querySelector(".sechd h2");if(hd)hd.textContent="تعديل: "+o.name;const ab=document.querySelector("[data-add]");if(ab)ab.textContent="احفظ التعديل"},120)}
+   const hd=document.querySelector(".sechd h2");if(hd)hd.textContent="تعديل: "+o.name;document.querySelectorAll("[data-add]").forEach(ab=>ab.textContent="احفظ التعديل")},120)}
  else if(t.dataset.del!==undefined){cart.splice(+t.dataset.del,1);cartUI();cartView()}
  else if(t.id==="copy"){navigator.clipboard.writeText(msg()).then(()=>{$("#toast").textContent="تم النسخ، الصقه في الخاص"}).catch(()=>{$("#toast").textContent=msg()})}
  else if(t.classList&&t.classList.contains("out")){toastMsg(COLORS[+(t.dataset.c||t.dataset.c3||t.dataset.mc)][0]+" غير متوفر حالياً")}
@@ -698,7 +704,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="nmIn")nmDraw()
    Preview = a flat plate with the letters on the 3D model's top disc (z = the disc top in model coordinates, the disc axis and the 22.8 degree turn of the print file). */
 const LT_IDS={drip:{z:27,cap:7.4,lim:16.4},dripl:{z:52,cap:8.3,lim:19}},LTAX=[-0.0795,0],LTROT=0.3977,LTC=8;
 function ltSw(){return COLORS.map((c,i)=>i&&!HID.has(i)&&!OUT.has(i)?`<button type="button" class="nsw" data-ltc="${i}" aria-pressed="${i===LTC}" aria-label="${c[0]}" title="${c[0]}" style="background:${c[1]}"></button>`:"").join("")}
-function ltCard(){const L=LANG==="en",lp=PRICE.dletters?PRICE.dletters[0]:0;return `<div class="nmcard ltcard" id="ltBox"><div class="nst"><b>✍️</b><span>${L?"Add your letters on top (optional, up to 3)":"اكتب حروفك على القرص العلوي (اختياري، حتى 3 حروف)"}</span></div><input class="fin" id="ltIn" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="${L?"e.g. KOJ":"مثال: KOJ"}"><div class="nst"><b>🎨</b><span>${L?"Letters colour":"لون الحروف"}</span></div><div class="nmf nmc" role="group">${ltSw()}</div><p class="note" id="ltNote">${L?"English capital letters only. Printed engraved and filled in a colour different from the piece.":"الحروف الإنجليزية الكبيرة فقط. تُطبع غائرة ومعبّأة بلون مختلف عن القطعة."}${lp?` <b>+${lp} ${L?"SAR per piece":"ريال للحبة"}</b>`:""}</p></div>`}
+function ltCard(){const L=LANG==="en",lp=PRICE.dletters?PRICE.dletters[0]:0;return `<div class="nmcard ltcard" id="ltBox"><div class="nst"><b>✍️</b><span>${L?"Add your letters on top (optional, up to 3)":"اكتب حروفك على القرص العلوي (اختياري، حتى 3 حروف)"}</span>${lp?`<em class="adp">+${lp} ${L?"SAR / piece":"ريال للحبة"}</em>`:""}</div><input class="fin" id="ltIn" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="${L?"e.g. KOJ":"مثال: KOJ"}"><div class="nst"><b>🎨</b><span>${L?"Letters colour":"لون الحروف"}</span></div><div class="nmf nmc" role="group">${ltSw()}</div><p class="note" id="ltNote">${L?"English capital letters only. Printed engraved and filled in a colour different from the piece.":"الحروف الإنجليزية الكبيرة فقط. تُطبع غائرة ومعبّأة بلون مختلف عن القطعة."}</p></div>`}
 function ltPlane(){
  if(!window.THREE||!V.obj||!cur||V.id!==cur.it.id||!LT_IDS[V.id])return;const cfg=LT_IDS[V.id],s=cur.lt||"";
  if(!s){if(V.ltMesh)V.ltMesh.visible=false;V.act=performance.now();return}
@@ -1197,6 +1203,7 @@ let LANG="ar";try{LANG=localStorage.getItem("rax3d_lang")==="en"?"en":"ar"}catch
 Object.assign(EN,{"✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.":"✍️ Your order has a note or customisation on the piece, so we confirm it by message before payment (price, delivery or pickup agreed with you). Tap “Send order by message”. To pay directly, remove the note from the piece."});
 Object.assign(EN,{"تعديل":"Edit","احفظ التعديل":"Save changes"});
 Object.assign(EN,{"تنفتح المحادثة والرسالة جاهزة، ولو ما ظهرت اضغط مطولاً على خانة الكتابة واختر":"The chat opens with your message ready. If it does not appear, long-press the message box and choose","(نسخناها لك).":"(we copied it for you)."});
+Object.assign(EN,{"السعر بالخاص":"By message","قد تتغير التكلفة":"cost may change","ألوان مختلفة للقطع":"Different colours for parts","اختر الألوان اللي تبيها، واكتب أي جزء بأي لون. هذا طلب خاص: السعر يختلف عن السعر المعروض حسب عدد الألوان والأجزاء، ونؤكده معك بالخاص قبل الطباعة.":"Pick the colours you want and write which part gets which. This is a special order: the price differs from the listed price depending on the number of colours and parts, and we confirm it with you by message before printing.","اعتمد وأضف للطلب":"Confirm and add to order"});
 function tr(s){if(LANG!=="en"||!s||!/[\u0600-\u06FF]/.test(s))return s;const k=s.trim();if(EN[k]!=null)return s.replace(k,EN[k]);if(DYN_EN[k]!=null)return s.replace(k,DYN_EN[k]);
  for(const [r,f] of RX){if(r.test(k))return s.replace(k,k.replace(r,f))}   /* whole-line patterns first, so "colour · size · qty" summaries are not split apart */
  if(k.includes(" · "))return s.replace(k,k.split(" · ").map(tr).join(" · "));return s}
@@ -1392,3 +1399,4 @@ if(/[?&]ar=1(&|$)/.test(location.search)){let n=0;const t=setInterval(()=>{const
  const fix=r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())if(n.nodeValue.indexOf("ريال")>-1&&!BAD.test(n.parentNode.nodeName))L.push(n);L.forEach(n=>{n.nodeValue=n.nodeValue.replace(RE,"$1\u00a0\u20C1")})};
  let t=0;const go=()=>{t=0;fix(document.body)};
  new MutationObserver(()=>{if(!t)t=setTimeout(go,0)}).observe(document.body,{childList:true,subtree:true,characterData:true});go()})();
+
