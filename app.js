@@ -225,13 +225,13 @@ function home(){
    <button type="button" class="btn gold shop" data-shop>تسوّق الآن</button>
    <button type="button" class="btn alt qbtn" data-pol="req">✍️ جهّز طلبك: ملف أو فكرة أو تعديل</button>
    ${CUST?"":`<button type="button" class="reglink" data-acc>سجّل واكسب نقاط ولاء على كل طلب ⭐</button>`}</section>
-   <h2 id="distHd">توزيعات لمناسبتك</h2>${carousel(DIST,6)}
-   <h2 id="newHd">وصل حديثاً</h2>${carousel(NEW,6)}
+   <section class="hsec"><h2 id="distHd">توزيعات لمناسبتك</h2>${carousel(DIST,6)}</section>
+   <section class="hsec how"><h2>كيف أطلب؟</h2><div class="hgrid"><button type="button" class="hs" data-hs="1" aria-expanded="false" aria-controls="hd1"><i>1</i><b>اختر القطعة</b></button><button type="button" class="hs" data-hs="2" aria-expanded="false" aria-controls="hd2"><i>2</i><b>أكمل طلبك</b></button><button type="button" class="hs" data-hs="3" aria-expanded="false" aria-controls="hd3"><i>3</i><b>نأكد طلبك</b></button><button type="button" class="hs" data-hs="4" aria-expanded="false" aria-controls="hd4"><i>4</i><b>نطبع ونسلّم</b></button></div><div class="hdet" aria-live="polite"><p class="hstp" id="hd1" hidden><b>اختر القطعة</b> <span>واللون والمقاس والعدد، وأضفها لطلبك.</span></p><p class="hstp" id="hd2" hidden><b>أكمل طلبك</b> <span>ادفع أونلاين (مدى، Apple Pay)، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب.</span></p><p class="hstp" id="hd3" hidden><b>نأكد طلبك</b> <span>نتواصل معك بتأكيد الطلب. التجهيز من 3 إلى 7 أيام، وطلبات الجملة مدتها حسب الطلب والعدد ونتواصل معك بالخاص لتحديدها.</span></p><p class="hstp" id="hd4" hidden><b>نطبع ونسلّم</b> <span>تتابع طلبك برقم الطلب اللي في فاتورتك.</span></p></div></section>
+   <section class="hsec"><h2 id="newHd">وصل حديثاً</h2>${carousel(NEW,6)}</section>
    <div id="voteBox"></div>
    <ul class="perks out"><li><b data-ncol>${COLORS.length}</b><span>لون تختار منها</span></li><li><b>3D</b><span>شوف القطعة قبل الطلب</span></li><li><b>⭐</b><span>نقطة ولاء على كل ريال</span></li></ul>
-   <h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}
-   <h2>كيف أطلب؟</h2><div class="hgrid"><button type="button" class="hs" data-hs="1" aria-expanded="false" aria-controls="hd1"><i>1</i><b>اختر القطعة</b></button><button type="button" class="hs" data-hs="2" aria-expanded="false" aria-controls="hd2"><i>2</i><b>أكمل طلبك</b></button><button type="button" class="hs" data-hs="3" aria-expanded="false" aria-controls="hd3"><i>3</i><b>نأكد طلبك</b></button><button type="button" class="hs" data-hs="4" aria-expanded="false" aria-controls="hd4"><i>4</i><b>نطبع ونسلّم</b></button></div><div class="hdet" aria-live="polite"><p class="hstp" id="hd1" hidden><b>اختر القطعة</b> <span>واللون والمقاس والعدد، وأضفها لطلبك.</span></p><p class="hstp" id="hd2" hidden><b>أكمل طلبك</b> <span>ادفع أونلاين (مدى، Apple Pay)، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب.</span></p><p class="hstp" id="hd3" hidden><b>نأكد طلبك</b> <span>نتواصل معك بتأكيد الطلب. التجهيز من 3 إلى 7 أيام، وطلبات الجملة مدتها حسب الطلب والعدد ونتواصل معك بالخاص لتحديدها.</span></p><p class="hstp" id="hd4" hidden><b>نطبع ونسلّم</b> <span>تتابع طلبك برقم الطلب اللي في فاتورتك.</span></p></div>
-   <section class="about"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
+   <section class="hsec"><h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}</section>
+   <section class="about hsec"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
    ${INST.standalone?"":`<button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">حمّل تطبيق RAX3D على جهازك</button>`}`;
   startCars();loadPoll();loadLoy();
 }
