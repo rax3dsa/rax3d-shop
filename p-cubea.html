@@ -436,6 +436,10 @@ body.ltrp .pstage{position:sticky;top:0;z-index:30;background:var(--bg,#f6efe3);
 .pic .v3d-stage{position:absolute;inset:0;max-height:none;aspect-ratio:auto;border-radius:inherit;overflow:hidden;background:var(--stage)!important}
 .pictog{position:absolute;top:10px;inset-inline-start:10px;z-index:3;min-width:52px;height:40px;border-radius:12px;border:0;background:rgba(20,14,8,.78);color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .pictog[aria-pressed=true]{background:var(--fill,var(--accent));color:var(--accent-fg)}
+.prs{display:grid;gap:4px;font-size:13px}.pr-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted)}.pr-row b{color:var(--fg)}.pr-row.add b,.pr-row.add span{color:var(--accent)}.pr-row.tot{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;font-size:15px;color:var(--fg)}.pr-row.tot b{color:var(--accent);font-size:17px}
+.adp{font-style:normal;font-size:11px;font-weight:700;background:var(--accent);color:var(--accent-fg,#fff);border-radius:999px;padding:2px 8px;margin-inline-start:6px;white-space:nowrap}.adp.sp{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.addbar{position:fixed;inset-inline:0;bottom:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--accent);box-shadow:0 -8px 20px rgba(0,0,0,.14)}.addbar[hidden]{display:none}.addbar small{display:block;font-size:11px;color:var(--muted)}.addbar b{font-size:17px;color:var(--accent)}.addbar .btn{flex:0 0 auto}
+body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 .confirm{position:relative;display:grid;gap:8px;background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:12px;box-shadow:0 -6px 18px rgba(0,0,0,.12);margin-top:4px}
 .confirm span{font-size:13px;color:var(--muted);line-height:1.6}
 .tip3d{font-size:13px;line-height:1.7;color:var(--muted);background:var(--surface);border:1px dashed var(--accent);border-radius:12px;padding:8px 12px;margin:0}
