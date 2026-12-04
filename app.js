@@ -414,7 +414,7 @@ function open3D_(){
   obj.rotation.x=m.up?0:-Math.PI/2;if(m.rotZ)obj.rotation.z=m.rotZ;/* print files are Z-up */
   const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   obj.position.sub(c);obj.position.y+=s.y*0.0;const d=Math.max(s.x,s.y,s.z);
-  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
+  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.nmG0=null;V.nmL=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
   {const cv=document.createElement("canvas");cv.width=cv.height=128;const g=cv.getContext("2d"),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.34)");gr.addColorStop(.55,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);
    const tx=new THREE.CanvasTexture(cv),sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
    const r=Math.max(s.x,s.z)*1.5;sh.scale.set(r,r,1);sh.rotation.x=-Math.PI/2;sh.position.y=-s.y/2-d*0.002;sh.renderOrder=-1;V.scene.add(sh);V.shadow=sh}
@@ -687,8 +687,21 @@ function nmSw(k,cur){return `<div class="nmf nmc" role="group">${COLORS.slice(1)
 function nmCard(){const L=LANG==="en",st=(n,t)=>`<div class="nst"><b>${n}</b><span>${t}</span></div>`;return `<div class="nmcard" id="nmBox">${st(1,L?"Type your name (English letters)":"اكتب اسمك بالحروف الإنجليزية")}<input class="fin" id="nmIn" maxlength="18" autocomplete="off" placeholder="${L?"Your name":"مثال: Sarah"}">${st(2,L?"Choose the font":"اختر الخط")}<div class="nfonts" role="group">${NMFONTS.map((f,i)=>`<button type="button" data-nmf="${i}" aria-pressed="${i===NMF}" style="font-family:'${f[0]}',cursive">${L?"Name":"Abeer"}</button>`).join("")}</div>${st(3,L?"Choose the colours":"اختر الألوان")}<div class="nseg" role="group"><button type="button" data-nmt="0" aria-pressed="true"><i id="nmD0"></i>${L?"Letter":"الحرف"}</button><button type="button" data-nmt="1" aria-pressed="false"><i id="nmD1"></i>${L?"Hearts":"القلب"}</button><button type="button" data-nmt="2" aria-pressed="false"><i id="nmD2"></i>${L?"Flower":"الوردة"}</button></div><div id="nmPL"></div><div id="nmPH" hidden>${nmSw("h",NMH)}</div><div id="nmPF" hidden>${nmSw("f",NMFL)}</div><p class="note">${L?"Your name, font and colours show on the 3D piece above (turn it with your finger). The real print uses a similar brush script and details may differ slightly.":"الاسم والخط والألوان تظهر على المجسم أعلاه (لف القطعة بإصبعك). الطباعة الفعلية بحرفك واسمك بخط مشابه وقد تختلف التفاصيل قليلًا."}</p></div>`}
 function nmDots(){const c=[(cur&&COLORS[cur.color]&&COLORS[cur.color][1])||"#e8719f",COLORS[NMH][1],COLORS[NMFL][1]];c.forEach((h,i)=>{const d=document.getElementById("nmD"+i);if(d)d.style.background=h});const nm=(($("#nmIn")||{}).value||"").trim()||"Abeer";document.querySelectorAll("[data-nmf]").forEach(b=>b.textContent=nm)}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nmBox,#mainOpt"))setTimeout(nmDots,30)});
+function nmLetter(){ /* the big letter follows the first letter of the name: the model's A slab is swapped for an extruded glyph (models/rubyr_letters.json) */
+ if(!window.THREE||!V.obj||V.id!=="ltr"||!$("#nmIn"))return;let mesh=null;V.obj.traverse(o=>{if(!mesh&&o.isMesh&&!(o.name||"").includes("keep"))mesh=o});if(!mesh)return;
+ if(!V.nmG0)V.nmG0=mesh.geometry;const L=(($("#nmIn").value||"").match(/[A-Za-z]/)||["A"])[0].toUpperCase();if(L===V.nmL)return;V.nmL=L;
+ if(L==="A"){if(mesh.geometry!==V.nmG0){mesh.geometry.dispose();mesh.geometry=V.nmG0}V.act=performance.now();return}
+ (RNLET||(RNLET=fetch("models/rubyr_letters.json").then(r=>r.json()))).then(D=>{
+  if(V.nmL!==L||!V.obj||V.id!=="ltr")return;const d=D[L];if(!d)return;
+  const H=177,W=Math.min(Math.max(d.w/1000*H,130),162.6),sx=W/(d.w/1000*H),area=c=>{let s=0;for(let i=0;i<c.length;i++){const p=c[i],q=c[(i+1)%c.length];s+=p.x*q.y-q.x*p.y}return Math.abs(s)/2};
+  const cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx+(162.6-W)/2,y/1000*H)})).sort((a,b)=>area(b)-area(a));
+  const sh=new THREE.Shape(cs[0]);sh.holes=cs.slice(1).map(c=>new THREE.Path(c));
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:15,bevelEnabled:false});eg.rotateX(Math.PI/2);eg.translate(0,20.8,0);
+  const ep=eg.attributes.position,ei=eg.index,out=[];for(let k=0;k<(ei?ei.count:ep.count);k++){const j=ei?ei.getX(k):k;out.push(ep.getX(j),ep.getY(j),ep.getZ(j))}
+  eg.dispose();const ng=new THREE.BufferGeometry();ng.setAttribute("position",new THREE.BufferAttribute(new Float32Array(out),3));ng.computeVertexNormals();
+  if(mesh.geometry!==V.nmG0)mesh.geometry.dispose();mesh.geometry=ng;V.act=performance.now()})}
 function nmPlane(){   /* the typed name as a flat plate on the 3D piece (replaces the model's fixed name) */
- if(!window.THREE||!V.obj||V.id!=="ltr"||!$("#nmIn"))return;
+ if(!window.THREE||!V.obj||V.id!=="ltr"||!$("#nmIn"))return;nmLetter();
  const nm=($("#nmIn").value||"").trim().slice(0,18)||"Abeer",c=V.nmCv||(V.nmCv=Object.assign(document.createElement("canvas"),{width:1024,height:456})),g=c.getContext("2d");
  g.clearRect(0,0,c.width,c.height);let fs=330;g.font=fs+"px "+nmFam();let w=g.measureText(nm).width;if(w>c.width*.94){fs=Math.floor(fs*c.width*.94/w);g.font=fs+"px "+nmFam()}
  g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f6f4f0";g.fillText(nm,c.width/2,c.height/2);
