@@ -218,7 +218,7 @@ function home(){
    <h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}
    <h2>كيف أطلب؟</h2><div class="hgrid"><button type="button" class="hs" data-hs="1" aria-expanded="false" aria-controls="hd1"><i>1</i><b>اختر القطعة</b></button><button type="button" class="hs" data-hs="2" aria-expanded="false" aria-controls="hd2"><i>2</i><b>أكمل طلبك</b></button><button type="button" class="hs" data-hs="3" aria-expanded="false" aria-controls="hd3"><i>3</i><b>نأكد طلبك</b></button><button type="button" class="hs" data-hs="4" aria-expanded="false" aria-controls="hd4"><i>4</i><b>نطبع ونسلّم</b></button></div><div class="hdet" aria-live="polite"><p class="hstp" id="hd1" hidden><b>اختر القطعة</b> <span>واللون والمقاس والعدد، وأضفها لطلبك.</span></p><p class="hstp" id="hd2" hidden><b>أكمل طلبك</b> <span>ادفع أونلاين (مدى، Apple Pay)، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب.</span></p><p class="hstp" id="hd3" hidden><b>نأكد طلبك</b> <span>نتواصل معك بتأكيد الطلب. التجهيز من 3 إلى 7 أيام، وطلبات الجملة مدتها حسب الطلب والعدد ونتواصل معك بالخاص لتحديدها.</span></p><p class="hstp" id="hd4" hidden><b>نطبع ونسلّم</b> <span>تتابع طلبك برقم الطلب اللي في فاتورتك.</span></p></div>
    <section class="about"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
-   <button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">${INST.standalone?"شاهد شرح تحميل التطبيق":"حمّل تطبيق RAX3D على جهازك"}</button>`;
+   ${INST.standalone?"":`<button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">حمّل تطبيق RAX3D على جهازك</button>`}`;
   startCars();loadPoll();loadLoy();
 }
 function catView(c){
@@ -1069,6 +1069,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("#chat,#promo");i
  pickChannel(a.id==="promo")});
 /* ---------- install as an app (PWA): one-tap where the browser allows it, otherwise steps written for the visitor's own browser ---------- */
 const INST={evt:null,standalone:matchMedia("(display-mode: standalone)").matches||navigator.standalone===true};
+/* inside the installed app the footer cell shows the install how-to instead of the install link (the big home button is gone there) */
+if(INST.standalone)document.querySelectorAll(".flinks [data-inst]").forEach(x=>{x.textContent="شاهد شرح تحميل التطبيق"});
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const AND=/Android/.test(UA),MAC=/Macintosh/.test(UA)&&!IOS,WIN=/Windows/.test(UA);
 const BR=/Edg\//.test(UA)?"edge":/SamsungBrowser/.test(UA)?"samsung":/CriOS|Chrome\//.test(UA)?"chrome":/FxiOS|Firefox/.test(UA)?"firefox":/Safari/.test(UA)?"safari":"other";
