@@ -848,6 +848,7 @@ const POL={
   <li><b>من نحن:</b> RAX3D، نشاط بوثيقة العمل الحر <span dir="ltr">FL-255870895</span>، السعودية. للتواصل: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>وش نجمع وليش:</b> الاسم ورقم الجوال لتجهيز طلبك وفاتورتك ونقاط الولاء ومتابعة الطلب. المدينة والعنوان فقط إذا اخترت التوصيل. التقييم (النجوم والتعليق) لعرضه بعد اعتمادنا له. تسجيل الدخول اختياري.</li>
   <li><b>بيانات الدفع:</b> رقم بطاقتك ما نشوفه ولا نحفظه، تعالجه بوابة الدفع ميسر مباشرة.</li>
+  <li><b>أين تنحفظ:</b> على جهازك ولدى مزوّدي خدمات الدفع والتخزين الذين نتعامل معهم، وقد تكون خوادمهم خارج المملكة.</li>
   <li><b>كم نحفظها:</b> الطلبات والفواتير 5 سنوات لأغراض محاسبية ونظامية. الحساب والنقاط والتقييمات إلى أن تطلب حذفها (وكل نقطة تنتهي بعد 12 شهراً). سجلات الحماية من التكرار تُحذف خلال 24 ساعة.</li>
   <li><b>مع من نشاركها:</b> لا نبيعها ولا نشاركها مع أي جهة إعلانية. فقط مزوّدو الخدمة اللازمون لتنفيذ طلبك (مثل بوابة الدفع والبريد)، أو الجهات الرسمية إذا ألزمنا النظام.</li>
   <li><b>التتبع والإعلانات:</b> لا إعلانات، ولا بكسلات، ولا أدوات تحليل، وخطوط الموقع تُحمَّل من الموقع نفسه.</li>
@@ -905,6 +906,7 @@ const POL_EN={
   <li><b>Who we are:</b> RAX3D, a freelance-licensed business (<span dir="ltr">FL-255870895</span>), Saudi Arabia. Contact: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>What we collect and why:</b> your name and mobile number to prepare your order, invoice, loyalty points and order tracking. City and address only if you choose delivery. Your review (stars and comment) to show it once we approve it. Signing in is optional.</li>
   <li><b>Payment data:</b> we never see or store your card number; the payment gateway Moyasar processes it directly.</li>
+  <li><b>Where it is kept:</b> on your device and with the payment and storage providers we use, whose servers may be outside the Kingdom.</li>
   <li><b>How long:</b> orders and invoices 5 years (accounting and legal needs). Account, points and reviews until you ask us to delete them (each point expires after 12 months). Anti-abuse logs are deleted within 24 hours.</li>
   <li><b>Who we share with:</b> we never sell it and never share it with advertisers. Only the service providers needed to fulfil your order (such as the payment gateway and email), or official bodies if the law requires.</li>
   <li><b>Tracking and ads:</b> no ads, no pixels, no analytics tools, and the site fonts load from the site itself.</li>
