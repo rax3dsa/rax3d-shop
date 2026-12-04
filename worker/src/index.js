@@ -282,6 +282,17 @@ async function pollState(env) {
   return PLC;
 }
 const pollOpen = p => p && p.id && Array.isArray(p.opts) && p.opts.length >= 2 && typeof p.end === 'string' && riyadhDay() <= p.end;
+// loyalty.json (written by the invoicing app): { v:1, cards:[{id,on,t,s,l:[..],te,se,le:[..]}], notes:[..], ne:[..] }. Display text only; the redeem thresholds stay fixed in the apps.
+let LYC = { t: 0, d: null };
+const lyClean = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, n).map(x => String(x == null ? '' : x).slice(0, m)).filter(x => x.trim());
+async function loyaltyGet(env, out) {
+  if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, cfg: null });
+  const now = Date.now();
+  if (now - LYC.t > 60000) { try { const a = await ghRead(env, 'loyalty.json'); LYC = { t: now, d: a ? a.data : null } } catch (e) { return out({ ok: false, reason: 'error' }, 502) } }
+  const d = LYC.d; if (!d || !Array.isArray(d.cards)) return out({ ok: true, cfg: null });
+  const cards = d.cards.slice(0, 3).map(c => ({ id: String(c.id || '').slice(0, 10), on: c.on !== false, t: String(c.t || '').slice(0, 60), s: String(c.s || '').slice(0, 80), l: lyClean(c.l, 8, 160), te: String(c.te || '').slice(0, 60), se: String(c.se || '').slice(0, 80), le: lyClean(c.le, 8, 160) }));
+  return out({ ok: true, cfg: { cards, notes: lyClean(d.notes, 6, 160), ne: lyClean(d.ne, 6, 160) } });
+}
 async function pollGet(env, out) {
   if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, poll: null });
   let st; try { st = await pollState(env) } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
@@ -703,6 +714,7 @@ async function handle(req, env, ctx) {
     if (req.method === 'POST' && path === '/points') return points(req, env, out);
     if (req.method === 'POST' && path === '/orders') return ordersPost(req, env, out);
     if (req.method === 'GET' && path === '/poll') return pollGet(env, out);
+    if (req.method === 'GET' && path === '/loyalty') return loyaltyGet(env, out);
     if (req.method === 'POST' && path === '/vote') return votePost(req, env, out);
     if (req.method === 'POST' && path === '/review') return reviewPost(req, env, out);
     if (req.method === 'POST' && path === '/review/order') return orderReviewPost(req, env, out);
