@@ -175,11 +175,25 @@ function render(scroll){
   const activeCat=v.v==="cat"?v.cat:(v.v==="item"||v.v==="edit")?ITEMS.find(i=>i.id===v.id).cat:null;
   rail(activeCat);
   cur=null;V.on=false;
-  if(EDITLN&&!(v.v==="edit"&&v.id===EDITLN.id))EDITLN=null;document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
+  if(EDITLN&&!(v.v==="edit"&&v.id===EDITLN.id))EDITLN=null;document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else if(v.v==="search")searchView(v.q);else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.toggle("ed",v.v==="edit");sbarUI(v);document.body.classList.add("rdy");
   seoFor(v.v==="item"||v.v==="edit"?v.id:null);
   if(scroll){if(window.LENIS)LENIS.scrollTo(0,{immediate:true,force:true});else window.scrollTo(0,0)}
   if(window.motionView)motionView();
 }
+/* shop search (owner 12-04): matches names, uses, descriptions and categories in Arabic and English; opens a results view */
+const nrm=s=>String(s||"").toLowerCase().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+let SIDX=null;
+function searchIds(q){const T=nrm(q).split(" ").filter(Boolean);if(!T.length)return[];
+ if(!SIDX)SIDX=ITEMS.filter(i=>!i.hid).map(i=>({id:i.id,n:nrm([i.name,i.vl,EN[i.name]].join(" ")),h:nrm([i.use,dsc(i),DESC_EN[i.id]||DESC_EN[lead(i).id]||"",EN[i.use]||"",i.cat,EN[i.cat]||"",ITEMS.filter(x=>x.vg&&x.vg===i.vg).map(x=>x.vl).join(" ")].join(" "))}));
+ const sc=(x,t)=>x.n.includes(t)?3:x.h.includes(t)?1:0;
+ let R=SIDX.map(x=>({id:x.id,s:T.map(t=>sc(x,t)),n:x.n})).filter(r=>r.s.every(v=>v>0));
+ if(!R.length)R=SIDX.map(x=>({id:x.id,s:T.map(t=>sc(x,t)),n:x.n})).filter(r=>r.s.some(v=>v>0));
+ return R.sort((a,b)=>b.s.reduce((p,c)=>p+c,0)-a.s.reduce((p,c)=>p+c,0)).map(r=>r.id)}
+function searchView(q){const L=LANG==="en",ids=searchIds(q),list=ids.map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);$("#ttl").textContent=L?"Search":"بحث";
+ $("#main").innerHTML=`<div class="sechd"><h2>${L?"Search results":"نتائج البحث"}: «${esc(q)}»</h2><small>${list.length} ${L?"pieces":"قطع"}</small></div>`+(list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<p class="note">${L?"No pieces match your search. Try another word, or browse the categories from the menu.":"ما لقينا قطعة تطابق بحثك. جرّب كلمة ثانية أو تصفّح الأقسام من القائمة."}</p><button type="button" class="btn gold" data-home>${L?"Back to the shop":"ارجع للمتجر"}</button>`)}
+function sbarUI(v){const L=LANG==="en",i=$("#sq"),b=$("#sgo");if(!i)return;i.placeholder=L?"Search the shop":"ابحث في المتجر";i.setAttribute("aria-label",i.placeholder);b.textContent=L?"Search":"بحث";if(document.activeElement!==i)i.value=v&&v.v==="search"?v.q:""}
+$("#sbar").addEventListener("submit",e=>{e.preventDefault();const q=$("#sq").value.trim();if(!q)return;$("#sq").blur();const v={v:"search",q};if(hist[hi].v==="search"){hist[hi]=v;render(true)}else go(v)});
+$("#brandBtn").onclick=()=>{closeDrawer();if(hist[hi].v!=="home")go({v:"home"});else window.scrollTo(0,0)};
 function openDrawer(){$("#rail").classList.add("open");$("#drawerBg").classList.add("open");$("#menuBtn").setAttribute("aria-expanded","true")}
 function closeDrawer(){$("#rail").classList.remove("open");$("#drawerBg").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false")}
 document.getElementById("drawerBg").addEventListener("click",closeDrawer);
@@ -205,7 +219,7 @@ function startCars(){clearInterval(carT);const cars=[...document.querySelectorAl
   s.i=(s.i+1)%(its.length-1);const x=its[s.i];if(!x)return;{const rtl=getComputedStyle(c).direction==="rtl",d=rtl?x.getBoundingClientRect().right-c.getBoundingClientRect().right:x.getBoundingClientRect().left-c.getBoundingClientRect().left;c.scrollBy({left:d,behavior:"smooth"})}})},3500)}
 function home(){
   $("#ttl").innerHTML='<span><img src="icon-192.png" alt="">RAX3D</span>';
-  $("#main").innerHTML=`<section class="hero"><img class="mark" src="icon-192.png" alt="شعار RAX3D" width="76" height="76">
+  $("#main").innerHTML=`<section class="hero">
    <h1 class="tag">قطع مميزة بطباعة ثلاثية الأبعاد</h1>
    <p class="lead">اختر القطعة واللون والمقاس، ونطبعها لك عند الطلب.</p>
    <button type="button" class="btn gold shop" data-shop>تسوّق الآن</button>
