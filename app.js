@@ -203,9 +203,9 @@ function home(){
    <ul class="perks out"><li><b data-ncol>${COLORS.length}</b><span>لون تختار منها</span></li><li><b>3D</b><span>شوف القطعة قبل الطلب</span></li><li><b>⭐</b><span>نقطة ولاء على كل ريال</span></li></ul>
    <h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}
    <h2>كيف أطلب؟</h2><div class="hgrid"><button type="button" class="hs" data-hs="1" aria-expanded="false" aria-controls="hd1"><i>1</i><b>اختر القطعة</b></button><button type="button" class="hs" data-hs="2" aria-expanded="false" aria-controls="hd2"><i>2</i><b>أكمل طلبك</b></button><button type="button" class="hs" data-hs="3" aria-expanded="false" aria-controls="hd3"><i>3</i><b>نأكد طلبك</b></button><button type="button" class="hs" data-hs="4" aria-expanded="false" aria-controls="hd4"><i>4</i><b>نطبع ونسلّم</b></button></div><div class="hdet" aria-live="polite"><p class="hstp" id="hd1" hidden><b>اختر القطعة</b> <span>واللون والمقاس والعدد، وأضفها لطلبك.</span></p><p class="hstp" id="hd2" hidden><b>أكمل طلبك</b> <span>ادفع أونلاين (مدى، Apple Pay)، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب.</span></p><p class="hstp" id="hd3" hidden><b>نأكد طلبك</b> <span>نتواصل معك بتأكيد الطلب. التجهيز من 3 إلى 7 أيام، وطلبات الجملة مدتها حسب الطلب والعدد ونتواصل معك بالخاص لتحديدها.</span></p><p class="hstp" id="hd4" hidden><b>نطبع ونسلّم</b> <span>تتابع طلبك برقم الطلب اللي في فاتورتك.</span></p></div>
-   <section class="about"><h2>نقاط الولاء</h2><ul class="pts"><li>كل 1000 نقطة = خصم 10 ريال</li><li>3000 نقطة = توصيل مجاني</li><li>5000 نقطة = قطعة مجانية بقيمة حتى 250 ريال</li><li>تنتهي كل نقطة بعد 12 شهراً من تاريخ كسبها</li><li>النقاط لا تُستبدل بمبالغ مالية</li></ul></section>
+   <section class="about"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
    <button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">${INST.standalone?"شاهد شرح تحميل التطبيق":"حمّل تطبيق RAX3D على جهازك"}</button>`;
-  startCars();loadPoll();
+  startCars();loadPoll();loadLoy();
 }
 function catView(c){
   const list=ITEMS.filter(i=>(c===SALE_CAT?isSale(i.id):i.cat===c)&&!i.hid);$("#ttl").textContent=c;
@@ -1181,6 +1181,22 @@ function applyLang(){const en=LANG==="en";document.documentElement.lang=en?"en":
 $("#langBtn").onclick=()=>{LANG=LANG==="en"?"ar":"en";try{localStorage.setItem("rax3d_lang",LANG)}catch(_){}
  if(FORCEEN&&LANG==="ar"){const h=hist[hi];location.href=SITE_URL+(h&&(h.v==="item"||h.v==="edit")?"?p="+encodeURIComponent(h.id):"");return}
  if(LANG==="ar"){try{const h=hist[hi];if(h&&(h.v==="item"||h.v==="cat"||h.v==="edit"))sessionStorage.setItem("rax3d_keepview",JSON.stringify(h))}catch(_){}location.reload();return}applyLang();render(false)};
+/* loyalty cards: three reward cards, tap = bubble with details. Text is editable from the invoicing app (loyalty.json via worker /loyalty); thresholds stay fixed (1000 / 3000 / 5000) */
+const LOY_DEF={cards:[
+{id:"disc",on:1,pts:1000,t:"خصم 10 ريال",s:"كل 1000 نقطة",l:["كل 1000 نقطة = خصم 10 ريال على طلبك.","تكسب نقطة على كل ريال تدفعه.","إذا بلغ رصيدك 1000 نقطة أو أكثر يظهر لك خيار الاستبدال عند إرسال طلبك."],te:"SAR 10 off",se:"Every 1000 points",le:["Every 1000 points = SAR 10 off your order.","You earn 1 point for every riyal you pay.","With 1000+ points the redeem option appears when you send your order."]},
+{id:"ship",on:1,pts:3000,t:"توصيل مجاني",s:"عند اختيار التوصيل",l:["3000 نقطة = توصيل مجاني (تُلغى رسوم التوصيل).","يظهر الخيار عند اختيارك التوصيل."],te:"Free delivery",se:"When you choose delivery",le:["3000 points = free delivery (the delivery fee is waived).","The option shows when you choose delivery."]},
+{id:"free",on:1,pts:5000,t:"قطعة مجانية",s:"بقيمة حتى 250 ريال",l:["5000 نقطة = قطعة مجانية بقيمة حتى 250 ريال."],te:"Free piece",se:"Worth up to SAR 250",le:["5000 points = a free piece worth up to SAR 250."]}],
+notes:["تنتهي كل نقطة بعد 12 شهراً من تاريخ كسبها.","النقاط لا تُستبدل بمبالغ مالية."],ne:["Each point expires 12 months after it is earned.","Points cannot be exchanged for money."]};
+let LOY=null;try{LOY=JSON.parse(localStorage.getItem("rax3d_loy")||"null")}catch(_){}
+const loyCfg=()=>{const c=LOY&&Array.isArray(LOY.cards)?LOY:LOY_DEF;return{cards:LOY_DEF.cards.map((d,i)=>{const x=(c.cards||[]).find(k=>k&&k.id===d.id)||d;return Object.assign({},d,x,{pts:d.pts})}).filter(x=>x.on!==0&&x.on!==false),notes:c.notes&&c.notes.length?c.notes:LOY_DEF.notes,ne:c.ne&&c.ne.length?c.ne:LOY_DEF.ne}};
+function loyHtml(){const L=LANG==="en",c=loyCfg(),ar=x=>L&&x.te?x.te:x.t,pick=(a,b)=>L&&b&&b.length?b:a;
+ return`<div class="loy">${c.cards.map(x=>`<button type="button" class="loyc ${x.id}" data-loy="${x.id}" aria-haspopup="dialog"><span class="lh"><b>RAX3D</b><i class="lchip" aria-hidden="true"></i></span><span class="lp">${L?(+x.pts).toLocaleString("en")+" points":(+x.pts).toLocaleString("en")+" نقطة"}</span><span class="lt">${esc(L&&x.te?x.te:x.t)}</span><span class="ls">${esc(L&&x.se?x.se:x.s)}</span><span class="lm">${L?"Details":"التفاصيل"} ›</span></button>`).join("")}</div><p class="loyn">${esc((L?c.ne:c.notes).join(" · "))}</p>`}
+function openLoy(id){const L=LANG==="en",c=loyCfg(),x=c.cards.find(k=>k.id===id);if(!x)return;
+ $("#pt").textContent=(L?(+x.pts).toLocaleString("en")+" points · ":(+x.pts).toLocaleString("en")+" نقطة · ")+(L&&x.te?x.te:x.t);
+ const ls=(L&&x.le&&x.le.length?x.le:x.l)||[],ns=L?c.ne:c.notes;
+ $("#pbody").innerHTML=`<ul class="loyl">${ls.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><ul class="loyl nt">${ns.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;$("#pbg").hidden=false}
+async function loadLoy(){if(!PAY.api)return;try{const r=await fetch(PAY.api+"/loyalty",{cache:"no-store"}),j=await r.json();if(j&&j.ok){LOY=j.cfg||null;try{localStorage.setItem("rax3d_loy",JSON.stringify(LOY))}catch(_){}const b=$("#loyBox");if(b)b.innerHTML=loyHtml()}}catch(_){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-loy]");if(b)openLoy(b.dataset.loy)});
 /* "how to order": tap a tile to show its step, tap another to switch, tap again to close */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hs]");if(!b)return;
  const k=b.dataset.hs,open=b.getAttribute("aria-expanded")==="true";
