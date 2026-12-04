@@ -414,7 +414,7 @@ function open3D_(){
   obj.rotation.x=m.up?0:-Math.PI/2;if(m.rotZ)obj.rotation.z=m.rotZ;/* print files are Z-up */
   const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   obj.position.sub(c);obj.position.y+=s.y*0.0;const d=Math.max(s.x,s.y,s.z);
-  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
+  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
   {const cv=document.createElement("canvas");cv.width=cv.height=128;const g=cv.getContext("2d"),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.34)");gr.addColorStop(.55,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);
    const tx=new THREE.CanvasTexture(cv),sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
    const r=Math.max(s.x,s.z)*1.5;sh.scale.set(r,r,1);sh.rotation.x=-Math.PI/2;sh.position.y=-s.y/2-d*0.002;sh.renderOrder=-1;V.scene.add(sh);V.shadow=sh}
@@ -578,7 +578,7 @@ document.addEventListener("click",e=>{
   let nt=cur.other?cur.note.trim():"";
   if(mcN.length){const mn=(($("#mcNote")||{}).value||"").trim().slice(0,110);nt=("🎨 طلب خاص — ألوان مختلفة: "+mcN.join("، ")+(mn?" | "+mn:"")+(nt?" | "+nt:"")).slice(0,200)}
   const lt=LT_IDS[cur.it.id]&&PRICE.dletters?(cur.lt||"").replace(/[^A-Z]/g,"").slice(0,3):"",lci=cur.lc||LTC;
-  const rn=RN_IDS[cur.it.id]&&(rnName()!=="RUBY"||RNF)?rnName():"";if(rn)nt=("✍️ الاسم: "+rn+" — الخط: "+RNFONTS[RNF][2]+(nt?" | "+nt:"")).slice(0,200);
+  const rn=RN_IDS[cur.it.id]&&(rnName()!=="RUBY"||RNF)?rnName():"";if(rn)nt=("✍️ الاسم: "+rn+" — الحرف: "+rn[0].toUpperCase()+" — الخط: "+RNFONTS[RNF][2]+(nt?" | "+nt:"")).slice(0,200);
   if(lt)nt=("✍️ الحروف: "+lt+" — لون الحروف: "+COLORS[lci][0]+(nt?" | "+nt:"")).slice(0,200);
   const line={id:cur.it.id,name:cur.it.name+(cur.it.vl?` (${cur.it.vl})`:""),color:mcN.length?"ألوان متعددة":ctxt(),ci:cur.color,qty:cur.qty,size:sz,note:nt};
   const same=cart.some(x=>x.id===line.id&&x.ci===line.ci&&(x.size||"")===(line.size||"")&&(x.note||"")===(line.note||""));
@@ -742,9 +742,25 @@ document.addEventListener("click",e=>{if(cur&&LT_IDS[cur.it.id]&&e.target.closes
 const RN_IDS={rubyr:1},RNFONTS=[["Carlito","كلاسيك","Carlito Bold",1],["Lily Script One","خط 1","Lily Script One"],["Pacifico","خط 2","Pacifico"],["Lobster Two","خط 3","Lobster Two"]];let RNF=0,RNV="RUBY";
 function rnName(){return (RNV||"").replace(/[^A-Za-z ]/g,"").trim().slice(0,10)||"RUBY"}
 function rnFont(px,i){const f=RNFONTS[i==null?RNF:i];return f[3]?"italic 700 "+px+"px 'Carlito',sans-serif":px+"px '"+f[0]+"',cursive"}
-function rnCard(){const L=LANG==="en",st=(n,t)=>`<div class="nst"><b>${n}</b><span>${t}</span></div>`;return `<div class="nmcard" id="rnBox">${st(1,L?"Type the name on the base (English letters)":"اكتب الاسم على القاعدة (بالحروف الإنجليزية)")}<input class="fin" id="rnIn" maxlength="10" autocomplete="off" spellcheck="false" dir="ltr" value="${RNV}" placeholder="${L?"e.g. Sarah":"مثال: Sarah"}">${st(2,L?"Choose the font":"اختر الخط")}<div class="nfonts" role="group">${RNFONTS.map((f,i)=>`<button type="button" data-rnf="${i}" aria-pressed="${i===RNF}" style="font:${rnFont(24,i)};text-transform:${f[3]?"uppercase":"none"}">${RNV.trim()||"Ruby"}</button>`).join("")}</div><p class="note">${L?"The name is printed raised on the front of the base, up to 10 letters. The preview above is approximate; the real print may differ slightly.":"يُطبع الاسم بارزًا على واجهة القاعدة، حتى 10 حروف. المعاينة أعلاه تقريبية وقد تختلف الطباعة الفعلية قليلًا."}</p></div>`}
+function rnCard(){const L=LANG==="en",st=(n,t)=>`<div class="nst"><b>${n}</b><span>${t}</span></div>`;return `<div class="nmcard" id="rnBox">${st(1,L?"Type the name on the base (English letters)":"اكتب الاسم على القاعدة (بالحروف الإنجليزية)")}<input class="fin" id="rnIn" maxlength="10" autocomplete="off" spellcheck="false" dir="ltr" value="${RNV}" placeholder="${L?"e.g. Sarah":"مثال: Sarah"}">${st(2,L?"Choose the font":"اختر الخط")}<div class="nfonts" role="group">${RNFONTS.map((f,i)=>`<button type="button" data-rnf="${i}" aria-pressed="${i===RNF}" style="font:${rnFont(24,i)};text-transform:${f[3]?"uppercase":"none"}">${RNV.trim()||"Ruby"}</button>`).join("")}</div><p class="note">${L?"The name is printed raised on the front of the base, up to 10 letters, and the big letter follows the first letter of the name. The preview above is approximate; the real print may differ slightly.":"يُطبع الاسم بارزًا على واجهة القاعدة، حتى 10 حروف، والحرف الكبير يتغير مع أول حرف من الاسم. المعاينة أعلاه تقريبية وقد تختلف الطباعة الفعلية قليلًا."}</p></div>`}
+let RNLET=null;
+function rnLetter(){ /* the big letter follows the first letter of the name: base from the model, letter extruded from outlines (models/rubyr_letters.json) */
+ if(!window.THREE||!V.obj||V.id!=="rubyr")return;let mesh=null;V.obj.traverse(o=>{if(!mesh&&o.isMesh)mesh=o});if(!mesh)return;
+ if(!V.rnG0)V.rnG0=mesh.geometry;const L=(rnName().match(/[A-Za-z]/)||["R"])[0].toUpperCase();if(L===V.rnL)return;V.rnL=L;
+ if(L==="R"){if(mesh.geometry!==V.rnG0){mesh.geometry.dispose();mesh.geometry=V.rnG0}V.act=performance.now();return}
+ (RNLET||(RNLET=fetch("models/rubyr_letters.json").then(r=>r.json()))).then(D=>{
+  if(V.rnL!==L||!V.obj||V.id!=="rubyr")return;const d=D[L];if(!d)return;
+  const g0=V.rnG0,P=g0.attributes.position,ix=g0.index,out=[],v=new THREE.Vector3(),n=ix?ix.count/3:P.count/3,gi=k=>ix?ix.getX(k):k;
+  for(let t=0;t<n;t++){const a=gi(t*3),b=gi(t*3+1),c=gi(t*3+2);if((P.getZ(a)+P.getZ(b)+P.getZ(c))/3>-30)continue;[a,b,c].forEach(k=>out.push(P.getX(k),P.getY(k),P.getZ(k)))}
+  const H=120,W=Math.min(d.w/1000*H,117.4),sx=W/(d.w/1000*H),area=c=>{let s=0;for(let i=0;i<c.length;i++){const p=c[i],q=c[(i+1)%c.length];s+=p.x*q.y-q.x*p.y}return Math.abs(s)/2};
+  const cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx-W/2,y/1000*H-37.28)})).sort((a,b)=>area(b)-area(a));
+  const sh=new THREE.Shape(cs[0]);sh.holes=cs.slice(1).map(c=>new THREE.Path(c));
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:24,bevelEnabled:false});eg.rotateX(Math.PI/2);eg.translate(0,-10.6,0);
+  const ep=eg.attributes.position,ei=eg.index;for(let k=0;k<(ei?ei.count:ep.count);k++){const j=ei?ei.getX(k):k;out.push(ep.getX(j),ep.getY(j),ep.getZ(j))}
+  eg.dispose();const ng=new THREE.BufferGeometry();ng.setAttribute("position",new THREE.BufferAttribute(new Float32Array(out),3));ng.computeVertexNormals();
+  if(mesh.geometry!==V.rnG0)mesh.geometry.dispose();mesh.geometry=ng;V.act=performance.now()})}
 function rnPlane(){
- if(!window.THREE||!V.obj||V.id!=="rubyr"||!cur||cur.it.id!=="rubyr")return;
+ if(!window.THREE||!V.obj||V.id!=="rubyr"||!cur||cur.it.id!=="rubyr")return;rnLetter();
  const nm=rnName(),f=RNFONTS[RNF],t=f[3]?nm.toUpperCase():nm,c=V.rnCv||(V.rnCv=Object.assign(document.createElement("canvas"),{width:1024,height:240})),g=c.getContext("2d");
  g.clearRect(0,0,c.width,c.height);let fs=f[3]?210:190;g.font=rnFont(fs);let w=g.measureText(t).width;const lim=c.width*.95;if(w>lim){fs=Math.floor(fs*lim/w);g.font=rnFont(fs)}
  g.textAlign="center";g.textBaseline="middle";const hex=(COLORS[cur.color]&&COLORS[cur.color][1])||"#e86fa0",col=new THREE.Color(hex),lt=col.clone().lerp(new THREE.Color("#ffffff"),.18),dk=col.clone().multiplyScalar(.55);
