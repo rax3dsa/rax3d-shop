@@ -188,6 +188,12 @@ html[lang=en] .promo .track{animation-name:slideL}
 .hs[aria-expanded="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .hs:active{transform:scale(.97)}
 .hdet{margin-top:8px}
+/* piece page: buttons under the photo, notes inside the price box */
+.pic:has(.pimg){background:none;overflow:visible}.pimg{position:relative;overflow:hidden;border-radius:16px;background:var(--stage)}
+.pic .acts{margin:10px 0 0;gap:6px}.pic .acts button{padding:9px 4px;font-size:13px;min-width:0;white-space:nowrap}
+.price .note{text-align:start;margin:0}.price .vatn{font-size:12px;color:var(--muted)}.price .ptsn{font-size:13px}
+.price .ptsn,.price .vatn{padding-top:0}
+.inote.dep{font-size:14px}.inote.dep b{color:var(--accent)}
 /* home layout: one rhythm for every section */
 .hsec{margin-top:26px}.hsec>h2{margin:0 0 12px}
 .hsec.how .hs{aspect-ratio:auto;min-height:84px;padding:10px 4px}
