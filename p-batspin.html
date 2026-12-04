@@ -188,6 +188,13 @@ html[lang=en] .promo .track{animation-name:slideL}
 .hs[aria-expanded="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .hs:active{transform:scale(.97)}
 .hdet{margin-top:8px}
+/* home layout: one rhythm for every section */
+.hsec{margin-top:26px}.hsec>h2{margin:0 0 12px}
+.hsec.how .hs{aspect-ratio:auto;min-height:84px;padding:10px 4px}
+.hero+.hsec{margin-top:22px}
+.perks.out{margin:26px auto 0}
+.hsec.about .loy{margin-top:0;gap:8px}.hsec.about .loyc{min-height:98px;padding:10px 14px}
+#main:has(.hsec){padding-bottom:88px}
 .hstp{margin:0;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.8;color:var(--muted)}
 .hstp b{color:var(--fg)}.hstp span{color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.hstp:not([hidden]){animation:hdin .25s ease}@keyframes hdin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
