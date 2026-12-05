@@ -414,7 +414,7 @@ function open3D_(){
   obj.rotation.x=m.up?0:-Math.PI/2;if(m.rotZ)obj.rotation.z=m.rotZ;/* print files are Z-up */
   const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   obj.position.sub(c);obj.position.y+=s.y*0.0;const d=Math.max(s.x,s.y,s.z);
-  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.nmG0=null;V.nmL=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
+  V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.nmG0=null;V.nmL=null;V.nmCs=null;V.nmCsL=null;V.nmDec=null;V.nmInk=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
   {const cv=document.createElement("canvas");cv.width=cv.height=128;const g=cv.getContext("2d"),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.34)");gr.addColorStop(.55,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);
    const tx=new THREE.CanvasTexture(cv),sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
    const r=Math.max(s.x,s.z)*1.5;sh.scale.set(r,r,1);sh.rotation.x=-Math.PI/2;sh.position.y=-s.y/2-d*0.002;sh.renderOrder=-1;V.scene.add(sh);V.shadow=sh}
@@ -687,29 +687,65 @@ function nmSw(k,cur){return `<div class="nmf nmc" role="group">${COLORS.slice(1)
 function nmCard(){const L=LANG==="en",st=(n,t)=>`<div class="nst"><b>${n}</b><span>${t}</span></div>`;return `<div class="nmcard" id="nmBox">${st(1,L?"Type your name (English letters)":"اكتب اسمك بالحروف الإنجليزية")}<input class="fin" id="nmIn" maxlength="18" autocomplete="off" placeholder="${L?"Your name":"مثال: Sarah"}">${st(2,L?"Choose the font":"اختر الخط")}<div class="nfonts" role="group">${NMFONTS.map((f,i)=>`<button type="button" data-nmf="${i}" aria-pressed="${i===NMF}" style="font-family:'${f[0]}',cursive">${L?"Name":"Abeer"}</button>`).join("")}</div>${st(3,L?"Choose the colours":"اختر الألوان")}<div class="nseg" role="group"><button type="button" data-nmt="0" aria-pressed="true"><i id="nmD0"></i>${L?"Letter":"الحرف"}</button><button type="button" data-nmt="1" aria-pressed="false"><i id="nmD1"></i>${L?"Hearts":"القلب"}</button><button type="button" data-nmt="2" aria-pressed="false"><i id="nmD2"></i>${L?"Flower":"الوردة"}</button></div><div id="nmPL"></div><div id="nmPH" hidden>${nmSw("h",NMH)}</div><div id="nmPF" hidden>${nmSw("f",NMFL)}</div><p class="note">${L?"Your name, font and colours show on the 3D piece above (turn it with your finger). The real print uses a similar brush script and details may differ slightly.":"الاسم والخط والألوان تظهر على المجسم أعلاه (لف القطعة بإصبعك). الطباعة الفعلية بحرفك واسمك بخط مشابه وقد تختلف التفاصيل قليلًا."}</p></div>`}
 function nmDots(){const c=[(cur&&COLORS[cur.color]&&COLORS[cur.color][1])||"#e8719f",COLORS[NMH][1],COLORS[NMFL][1]];c.forEach((h,i)=>{const d=document.getElementById("nmD"+i);if(d)d.style.background=h});const nm=(($("#nmIn")||{}).value||"").trim()||"Abeer";document.querySelectorAll("[data-nmf]").forEach(b=>b.textContent=nm)}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nmBox,#mainOpt"))setTimeout(nmDots,30)});
+/*LTRLAY-START*/
+/* Layout for «حرف باسمك»: puts the name, the hearts and the flower ON the ink of the chosen letter (mm: x 0..W, z 0..H).
+   cs = outline contours of the glyph, nm = {w,h} ink box of the name at full size, hs/fl = [w,h] of the hearts and flower at full size.
+   It picks the largest name that fits fully inside the letter, then the largest hearts and flower that fit in what is left, and returns {k,n,h,f} (scale + centre). */
+function ltrLayout(cs,W,H,nm,hs,fl){
+ const CELL=2,nx=Math.ceil(W/CELL),nz=Math.ceil(H/CELL),ink=new Uint8Array(nx*nz);
+ for(let j=0;j<nz;j++){const z=(j+.5)*CELL,xs=[];
+  cs.forEach(c=>{for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];if((a.y<=z)!==(b.y<=z))xs.push(a.x+(z-a.y)*(b.x-a.x)/(b.y-a.y))}});
+  xs.sort((p,q)=>p-q);for(let t=0;t+1<xs.length;t+=2){const i0=Math.max(0,Math.ceil(xs[t]/CELL-.5)),i1=Math.min(nx-1,Math.floor(xs[t+1]/CELL-.5));for(let i=i0;i<=i1;i++)ink[j*nx+i]=1}}
+ const sat=m=>{const s=new Int32Array((nx+1)*(nz+1));for(let j=0;j<nz;j++){let r=0;for(let i=0;i<nx;i++){r+=m[j*nx+i];s[(j+1)*(nx+1)+i+1]=s[j*(nx+1)+i+1]+r}}return s};
+ const sum=(s,i,j,w,h)=>s[(j+h)*(nx+1)+i+w]-s[j*(nx+1)+i+w]-s[(j+h)*(nx+1)+i]+s[j*(nx+1)+i],SI=sat(ink);
+ const find=(w,h,cov,SK)=>{const cw=Math.max(1,Math.round(w/CELL)),ch=Math.max(1,Math.round(h/CELL)),out=[];
+  for(let j=0;j+ch<=nz;j++)for(let i=0;i+cw<=nx;i++){if(SK&&sum(SK,i,j,cw,ch))continue;if(sum(SI,i,j,cw,ch)/(cw*ch)>=cov)out.push({x:(i+cw/2)*CELL,z:(j+ch/2)*CELL})}return out};
+ const A={n:[W*.5,H*.26],h:[W*.64,H*.88],f:[W*.34,H*.6]},dist=(p,a)=>Math.hypot((p.x-a[0])/W,(p.z-a[1])/H)*100;
+ const mark=(T,x,z,w,h,g)=>{const i0=Math.max(0,Math.floor((x-w/2-g)/CELL)),i1=Math.min(nx-1,Math.ceil((x+w/2+g)/CELL)-1),j0=Math.max(0,Math.floor((z-h/2-g)/CELL)),j1=Math.min(nz-1,Math.ceil((z+h/2+g)/CELL)-1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)T[j*nx+i]=1};
+ const deco=(d,anc,T,smin)=>{const SK=sat(T);for(let s=1;s>=smin-1e-9;s-=.05){const g=1.2,c0=find(d[0]*s+2*g,d[1]*s+2*g,.985,SK);if(c0.length){let b=null,bd=1e9;c0.forEach(p=>{const q=dist(p,anc);if(q<bd){bd=q;b=p}});return{s,x:b.x,z:b.z,d:bd}}}return null};
+ let best=null;
+ for(let k=1;k>=.3;k-=.04){const nw=nm.w*k+4,nh=nm.h*k+4,c0=find(nw,nh,k>=.6?.985:.93,null);if(!c0.length)continue;
+  c0.sort((a,b)=>dist(a,A.n)-dist(b,A.n));const picks=[];for(const p of c0){if(picks.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>10))picks.push(p);if(picks.length>=5)break}
+  for(const p of picks)for(const ord of [0,1]){const T=new Uint8Array(nx*nz);mark(T,p.x,p.z,nw,nh,2);const pl={};let ok=true,q=0;
+   for(const key of(ord?["f","h"]:["h","f"])){const d=key==="h"?hs:fl,r=deco(d,A[key],T,.45);if(!r){ok=false;break}pl[key]=r;mark(T,r.x,r.z,d[0]*r.s,d[1]*r.s,2.5);q+=.5*r.s-.002*r.d}
+   if(!ok)continue;const Q=k+q-.002*dist(p,A.n)-(pl.h.z<p.z?.12:0)-(pl.f.z<p.z?.05:0);if(!best||Q>best.Q)best={Q,k,n:{x:p.x,z:p.z},h:pl.h,f:pl.f}}}
+ return best}
+/*LTRLAY-END*/
+function nmCont(D,L){const d=D[L];if(!d)return null;
+ const H=177,W=Math.min(Math.max(d.w/1000*H,130),162.6),sx=W/(d.w/1000*H),area=c=>{let s=0;for(let i=0;i<c.length;i++){const p=c[i],q=c[(i+1)%c.length];s+=p.x*q.y-q.x*p.y}return Math.abs(s)/2};
+ let cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx+(162.6-W)/2,y/1000*H)})).sort((a,b)=>area(b)-area(a));
+ if(L==="I")cs=[[[21.3,0],[141.3,0],[141.3,20],[121.3,20],[121.3,157],[141.3,157],[141.3,177],[21.3,177],[21.3,157],[41.3,157],[41.3,20],[21.3,20]].map(p=>new THREE.Vector2(p[0],p[1]))];/* slab I with top and bottom bars so the name and decorations sit on a wide stem */
+ return cs}
 function nmLetter(){ /* the big letter follows the first letter of the name: the model's A slab is swapped for an extruded glyph (models/rubyr_letters.json) */
  if(!window.THREE||!V.obj||V.id!=="ltr"||!$("#nmIn"))return;let mesh=null;V.obj.traverse(o=>{if(!mesh&&o.isMesh&&!(o.name||"").includes("keep"))mesh=o});if(!mesh)return;
  if(!V.nmG0)V.nmG0=mesh.geometry;const L=(($("#nmIn").value||"").match(/[A-Za-z]/)||["A"])[0].toUpperCase();if(L===V.nmL)return;V.nmL=L;
- if(L==="A"){if(mesh.geometry!==V.nmG0){mesh.geometry.dispose();mesh.geometry=V.nmG0}V.act=performance.now();return}
  (RNLET||(RNLET=fetch("models/rubyr_letters.json").then(r=>r.json()))).then(D=>{
   if(V.nmL!==L||!V.obj||V.id!=="ltr")return;const d=D[L];if(!d)return;
-  const H=177,W=Math.min(Math.max(d.w/1000*H,130),162.6),sx=W/(d.w/1000*H),area=c=>{let s=0;for(let i=0;i<c.length;i++){const p=c[i],q=c[(i+1)%c.length];s+=p.x*q.y-q.x*p.y}return Math.abs(s)/2};
-  let cs=d.c.map(c=>c.split(" ").map(p=>{const [x,y]=p.split(",");return new THREE.Vector2(x/1000*H*sx+(162.6-W)/2,y/1000*H)})).sort((a,b)=>area(b)-area(a));
-  if(L==="I")cs=[[[21.3,0],[141.3,0],[141.3,20],[121.3,20],[121.3,157],[141.3,157],[141.3,177],[21.3,177],[21.3,157],[41.3,157],[41.3,20],[21.3,20]].map(p=>new THREE.Vector2(p[0],p[1]))];/* slab I with top and bottom bars so the name and decorations sit on a wide stem */
-  const sh=new THREE.Shape(cs[0]);sh.holes=cs.slice(1).map(c=>new THREE.Path(c));
+  const cs=nmCont(D,L);V.nmCs=cs;V.nmCsL=L;
+    const sh=new THREE.Shape(cs[0]);sh.holes=cs.slice(1).map(c=>new THREE.Path(c));
   const eg=new THREE.ExtrudeGeometry(sh,{depth:15,bevelEnabled:false});eg.rotateX(Math.PI/2);eg.translate(0,20.8,0);
   const ep=eg.attributes.position,ei=eg.index,out=[];for(let k=0;k<(ei?ei.count:ep.count);k++){const j=ei?ei.getX(k):k;out.push(ep.getX(j),ep.getY(j),ep.getZ(j))}
   eg.dispose();const ng=new THREE.BufferGeometry();ng.setAttribute("position",new THREE.BufferAttribute(new Float32Array(out),3));ng.computeVertexNormals();
-  if(mesh.geometry!==V.nmG0)mesh.geometry.dispose();mesh.geometry=ng;V.act=performance.now()})}
+  if(mesh.geometry!==V.nmG0)mesh.geometry.dispose();mesh.geometry=ng;nmPlace();V.act=performance.now()})}
+function nmPlace(){ /* move the name plate, the hearts and the flower to where they sit on the current letter */
+ if(!window.THREE||!V.obj||V.id!=="ltr"||!V.nmMesh||!V.nmInk||!V.nmCs||V.nmCsL!==V.nmL)return;
+ const nk=V.nmInk,key=V.nmL+"|"+nk.w.toFixed(1)+"|"+nk.h.toFixed(1),C=V.nmLayC||(V.nmLayC={});
+ const lay=C[key]||(C[key]=ltrLayout(V.nmCs,162.6,177,{w:nk.w,h:nk.h},[43.7,49.8],[38.4,38.7]));if(!lay)return;
+ V.nmMesh.scale.set(lay.k,1,lay.k);V.nmMesh.position.set(lay.n.x-lay.k*nk.ox,3.9,lay.n.z+lay.k*nk.oy);
+ if(!V.nmDec){V.nmDec={};V.obj.traverse(o=>{if(o.isMesh&&o.name==="keep-hearts")V.nmDec.h=o;if(o.isMesh&&o.name==="keep-flower")V.nmDec.f=o})}
+ const put=(m,c,p)=>{if(m){m.scale.set(p.s,1,p.s);m.position.set(p.x-p.s*c[0],0,p.z-p.s*c[1])}};/* c = centre of the part in the model (x,z) */
+ put(V.nmDec.h,[79.65,146.2],lay.h);put(V.nmDec.f,[43.9,102.65],lay.f);V.act=performance.now()}
 function nmPlane(){   /* the typed name as a flat plate on the 3D piece (replaces the model's fixed name) */
  if(!window.THREE||!V.obj||V.id!=="ltr"||!$("#nmIn"))return;nmLetter();
  const nm=($("#nmIn").value||"").trim().slice(0,18)||"Abeer",c=V.nmCv||(V.nmCv=Object.assign(document.createElement("canvas"),{width:1024,height:456})),g=c.getContext("2d");
  g.clearRect(0,0,c.width,c.height);let fs=330;g.font=fs+"px "+nmFam();let w=g.measureText(nm).width;if(w>c.width*.94){fs=Math.floor(fs*c.width*.94/w);g.font=fs+"px "+nmFam()}
  g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f6f4f0";g.fillText(nm,c.width/2,c.height/2);
+ {const m=g.measureText(nm),u=129/c.width,w=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*u,h=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)*u;
+  V.nmInk=w>1&&h>1?{w,h,ox:(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2*u,oy:(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2*u}:{w:60,h:30,ox:0,oy:0}}
  if(!V.nmMesh){const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;V.nmTex=tx;const geo=new THREE.PlaneGeometry(129,57.4);geo.rotateX(Math.PI/2);
   V.nmMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));V.nmMesh.position.set(80.8,3.9,53.1);V.nmMesh.renderOrder=5;V.obj.add(V.nmMesh);
   V.obj.traverse(o=>{if(o.isMesh&&(o.name||"").includes("keep-name"))o.visible=false})}
- V.nmTex.needsUpdate=true;V.act=performance.now()}
+ V.nmTex.needsUpdate=true;nmPlace();V.act=performance.now()}
 function nmHeart(g,x,y,s){g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.6,y-s*.1,x-s*.7,y-s*1.2,x,y-s*.45);g.bezierCurveTo(x+s*.7,y-s*1.2,x+s*1.6,y-s*.1,x,y+s*.9);g.fill()}
 function nmFlower(g,x,y,r){for(let k=0;k<5;k++){const t=k*Math.PI*2/5-Math.PI/2;g.beginPath();g.arc(x+Math.cos(t)*r*.62,y+Math.sin(t)*r*.62,r*.5,0,7);g.fill()}g.save();g.shadowColor="transparent";g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.arc(x,y,r*.22,0,7);g.fill();g.restore()}
 let NMOFF=null;
