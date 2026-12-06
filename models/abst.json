@@ -1,1 +1,1 @@
-{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/abst.bin","nv":54063,"ni":[114000,117144,133620],"hasKeep":false,"keeps":[{"color":"#8f969a","name":"keep-p1"},{"color":"#8f969a","name":"keep-p2"}]}
+{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/abst.bin","nv":54063,"ni":[364764],"hasKeep":false}
