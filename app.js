@@ -294,9 +294,9 @@ function editView(id){   /* customise page: preview (3D when available) + colour
   const it=ITEMS.find(i=>i.id===id);cur={it,color:0,color2:2,pc:{},pt:-2,qty:1,mc:[],mcOpen:false,other:false,note:"",sizeOn:false,dim:null};$("#ttl").textContent=it.name;
   $("#main").innerHTML=`<div class="sechd"><h2>خصّص: ${it.name}${it.vl?` (${it.vl})`:""}</h2></div>
   <div class="pwrap"><div class="pstage"><div class="pic"><img id="pv" src="hq/${it.id}-0.webp" width="800" height="800" alt="${it.name}" decoding="async">${xth(it.id)}
-   ${MODELS[it.id]?`<div class="v3d-stage" id="v3dStage" hidden><div class="v3d-msg" id="v3dMsg">${pldH("جاري تحميل المجسم…",1,it.id)}</div><button type="button" class="arbtn" id="arBtn" hidden>📱 شوفها في غرفتك</button><div class="v3d-hint">اسحب بإصبعك لتدوير القطعة، وقرّب بإصبعين</div></div>
+   ${MODELS[it.id]?`<div class="v3d-stage" id="v3dStage" hidden><div class="v3d-msg" id="v3dMsg">${pldH("جاري تحميل المجسم…",1,it.id)}</div><button type="button" class="arbtn" id="arBtn" hidden>📱 شوفها في غرفتك</button><div class="v3d-hint">اسحب بإصبعك لتدوير القطعة، وقرّب بإصبعين</div>${envHtml()}</div>
    `:""}</div>
-   <p class="tip3d">${MODELS[it.id]?"🧊 لفّ القطعة بإصبعك وشوفها من كل جهة، واختر اللون من تحت ويتغير عليها مباشرة.":"🎨 اختر اللون من تحت ويتغير على الصورة مباشرة."}</p></div>
+   ${MODELS[it.id]?envPanel():""}<p class="tip3d">${MODELS[it.id]?"🧊 لفّ القطعة بإصبعك وشوفها من كل جهة، واختر اللون من تحت ويتغير عليها مباشرة.":"🎨 اختر اللون من تحت ويتغير على الصورة مباشرة."}</p></div>
   <div class="pinfo">${MODELS[it.id]?`<div class="opt" id="partsBox" hidden></div>`:""}
   <div class="opt" id="mainOpt"><span class="lbl">${it.id==="ltr"?"لون الحرف":"اللون"}: <span id="cname">${COLORS[0][0]}</span></span><div class="sws">${COLORS.map((c,i)=>HID.has(i)?"":`<button type="button" class="sw ${c[1]?"":"orig"}${OUT.has(i)?" out":""}"${OUT.has(i)?` aria-disabled="true" title="${c[0]} — غير متوفر حالياً"`:""} style="${c[1]?"background:"+c[1]:""}" aria-label="${c[0]}" aria-pressed="${i===0}" data-c="${i}"></button>`).join("")}</div></div>${MODELS[it.id]&&MODELS[it.id].two?`
   <div class="opt" hidden><span class="lbl">لون الغطاء العلوي: <span id="cname2">${COLORS[2][0]}</span></span><div class="sws">${COLORS.map((c,i)=>c[1]&&!OUT.has(i)&&!HID.has(i)?`<button type="button" class="sw2" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${i===2}" data-s="${i}"></button>`:"").join("")}</div></div>`:""}
@@ -391,7 +391,7 @@ function open3D_(){
   V.controls=new THREE.OrbitControls(V.cam,V.renderer.domElement);V.controls.enableDamping=true;V.controls.autoRotate=true;V.controls.autoRotateSpeed=1.6;V.controls.enablePan=false;V.controls.minPolarAngle=Math.PI*0.12;V.controls.maxPolarAngle=Math.PI*0.62;
   V.controls.addEventListener("start",()=>{V.controls.autoRotate=false;V.act=performance.now()});
   ["pointerdown","pointermove","wheel","touchstart"].forEach(ev=>V.renderer.domElement.addEventListener(ev,()=>{V.act=performance.now()},{passive:true}));
-  addEventListener("resize",()=>{V.act=performance.now()});
+  addEventListener("resize",()=>{V.act=performance.now()});envBind();
   const loop=()=>{V.raf=requestAnimationFrame(loop);if(!(V.on&&document.getElementById("v3dStage")))return;
    const t=performance.now(),moved=V.controls.update();
    if(V.controls.autoRotate&&V.t0&&t-V.t0>15000)V.controls.autoRotate=false;   /* a spinning model for minutes only drains the battery */
@@ -399,8 +399,8 @@ function open3D_(){
  }
  st.prepend(V.renderer.domElement);
  const r=st.getBoundingClientRect();V.renderer.setSize(r.width,r.height,false);V.cam.aspect=r.width/r.height;V.cam.updateProjectionMatrix();
- if(V.id===cur.it.id&&V.obj){tintMain(ci);set3DShade(cur.color2);partsUI();if(LT_IDS[V.id])ltPlane();if(RN_IDS[V.id])rnPlane();$("#v3dMsg")&&($("#v3dMsg").hidden=true);paintAR();return}
- if(V.obj){V.scene.remove(V.obj);V.obj=null}if(V.shadow){V.scene.remove(V.shadow);V.shadow.material.map.dispose();V.shadow.material.dispose();V.shadow.geometry.dispose();V.shadow=null}
+ if(V.id===cur.it.id&&V.obj){tintMain(ci);set3DShade(cur.color2);partsUI();if(LT_IDS[V.id])ltPlane();if(RN_IDS[V.id])rnPlane();$("#v3dMsg")&&($("#v3dMsg").hidden=true);paintAR();envApply(V.mode||"none");return}
+ if(V.obj){V.scene.remove(V.obj);V.obj=null}if(V.surf){V.scene.remove(V.surf);V.surf.material.map.dispose();V.surf.material.dispose();V.surf.geometry.dispose();V.surf=null}if(V.shadow){V.scene.remove(V.shadow);V.shadow.material.map.dispose();V.shadow.material.dispose();V.shadow.geometry.dispose();V.shadow=null}
  V.id=cur.it.id;
  const done=obj=>{
   V.obj=obj;V.tint=[];V.tint2=[];V.parts=[];V.mainHex=null;
@@ -413,7 +413,7 @@ function open3D_(){
   if(!V.tint.length)obj.traverse(o=>{if(o.isMesh)V.tint.push(o.material)});
   obj.rotation.x=m.up?0:-Math.PI/2;if(m.rotZ)obj.rotation.z=m.rotZ;/* print files are Z-up */
   const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
-  obj.position.sub(c);obj.position.y+=s.y*0.0;const d=Math.max(s.x,s.y,s.z);
+  obj.position.sub(c);obj.position.y+=s.y*0.0;const d=Math.max(s.x,s.y,s.z);V.D=d;V.floorY=-s.y/2;V.q0=obj.quaternion.clone();V.p0=obj.position.clone();V.dm="orbit";V.controls.enabled=true;V.cam.zoom=1;
   V.nmMesh=null;V.ltMesh=null;V.rnMesh=null;V.rnG0=null;V.rnL=null;V.nmG0=null;V.nmL=null;V.nmCs=null;V.nmCsL=null;V.nmDec=null;V.nmInk=null;V.scene.add(obj);obj.updateMatrixWorld(true);if(V.id==="ltr")setTimeout(nmDraw,0);if(LT_IDS[V.id])setTimeout(ltPlane,0);if(RN_IDS[V.id])setTimeout(rnPlane,0);V.t0=performance.now();V.controls.autoRotate=V.id!=="ltr";V.act=V.t0;
   {const cv=document.createElement("canvas");cv.width=cv.height=128;const g=cv.getContext("2d"),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.34)");gr.addColorStop(.55,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);
    const tx=new THREE.CanvasTexture(cv),sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
@@ -432,7 +432,7 @@ function open3D_(){
    const dist=best||d*2.6;V.cam.position.copy(dir).multiplyScalar(dist);V.cam.lookAt(0,0,0);V.cam.updateProjectionMatrix();
    V.controls.minDistance=dist*0.4;V.controls.maxDistance=dist*2.2}
   V.controls.target.set(0,0,0);V.controls.autoRotate=V.id!=="ltr";
-  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR()};
+  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR();envApply(V.mode||"none")};
  const fail=()=>{$("#v3dMsg").textContent="ما قدرنا نحمّل المجسم، جرّب مرة ثانية."};
  if(m.grid)fetch(m.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(unpackModel).then(d=>{const g=ringGrid(d);done(g.isObject3D?g:new THREE.Mesh(g,new THREE.MeshStandardMaterial()))}).catch(fail);
  else if(/\.stl$/i.test(m.file))new THREE.STLLoader().load(m.file,g=>{const g2=g;done(new THREE.Mesh(g2,new THREE.MeshStandardMaterial()))},undefined,fail);
@@ -494,6 +494,59 @@ function set3DColor(i){setTimeout(sumUI,0);if(!COLORS[i][1])return;
  const c=new THREE.Color(COLORS[i][1]).convertSRGBToLinear();(V.tint||[]).forEach(mt=>mt.color.copy(c));V.mainHex=COLORS[i][1];applyParts();
  document.querySelectorAll("#v3dSws .sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c3===i));$("#v3dCname")&&($("#v3dCname").textContent=COLORS[i][0]);
  if(cur){cur.color=i;document.querySelectorAll("#main .sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===i));if($("#cname"))$("#cname").textContent=COLORS[i][0];paint();partsUI();const s3=document.getElementById("v3dStage")&&!document.getElementById("v3dStage").hidden?document.getElementById("v3dStage"):document.getElementById("pv");if(s3){const r3=s3.getBoundingClientRect(),hd=70;if(r3.top<hd||r3.bottom>innerHeight)window.scrollBy({top:r3.top-hd,behavior:"smooth"})}}}
+/* ===== 3D stage scene: no surface / table surface / the customer's own photo; move, spin, lay flat (the customer's choices are kept while he browses pieces) ===== */
+const ENVS=[["none","بدون سطح","No surface"],["wood","خشب","Wood"],["marble","رخام","Marble"],["cloth","قماش","Fabric"],["white","أبيض","White"],["photo","📷 صورتي","📷 My photo"]];
+function envHtml(){const g=(a,e)=>LANG==="en"?e:a;
+ return `<button type="button" class="envT" id="envT" aria-expanded="false" data-env="tog">🏞 ${g("البيئة والتحريك","Scene & move")}</button><input type="file" id="envF" accept="image/*" hidden>`}
+function envPanel(){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" id="envP" hidden><div class="r">${ENVS.map(e=>`<button type="button" data-env="s:${e[0]}">${g(e[1],e[2])}</button>`).join("")}</div><div class="r"><button type="button" data-env="d:orbit">👁 ${g("زاوية العرض","View")}</button><button type="button" data-env="d:move">✥ ${g("تحريك","Move")}</button><button type="button" data-env="d:spin">⟳ ${g("تدوير القطعة","Spin")}</button><button type="button" data-env="z:1" aria-label="${g("تكبير","Zoom in")}">＋</button><button type="button" data-env="z:-1" aria-label="${g("تصغير","Zoom out")}">－</button></div><div class="r"><button type="button" data-env="p:flat">${g("مسطّحة","Lay flat")}</button><button type="button" data-env="p:up">${g("قائمة","Upright")}</button><button type="button" data-env="p:y">${g("لفّ 90°","Turn 90°")}</button><button type="button" data-env="p:x">${g("اقلبها 90°","Tilt 90°")}</button><button type="button" data-env="p:reset">↺ ${g("إعادة","Reset")}</button></div></div>`}
+function envBox(){V.obj.updateMatrixWorld(true);return new THREE.Box3().setFromObject(V.obj)}
+function envShadow(){if(!V.shadow||!V.obj)return;const b=envBox(),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),r=Math.max(s.x,s.z)*1.5;V.shadow.scale.set(r,r,1);V.shadow.position.set(c.x,b.min.y-V.D*0.002,c.z);if(V.surf)V.surf.position.y=V.floorY-V.D*0.004}
+function envSettle(){if(V.surf){const b=envBox();V.obj.position.y+=V.floorY-b.min.y;V.obj.updateMatrixWorld(true)}envShadow();V.act=performance.now()}
+function envKeep(c){const c2=envBox().getCenter(new THREE.Vector3());V.obj.position.x+=c.x-c2.x;V.obj.position.z+=c.z-c2.z;if(!V.surf)V.obj.position.y+=c.y-c2.y;V.obj.updateMatrixWorld(true);envSettle()}
+function envRot(axis,ang){const c=envBox().getCenter(new THREE.Vector3()),q=new THREE.Quaternion().setFromAxisAngle(axis,ang);V.obj.quaternion.premultiply(q);V.obj.position.sub(c).applyQuaternion(q).add(c);envKeep(c)}
+function envRight(){return new THREE.Vector3().setFromMatrixColumn(V.cam.matrixWorld,0)}
+function envMove(dx,dy){const cam=V.cam,h=V.renderer.domElement.clientHeight||400,c=envBox().getCenter(new THREE.Vector3()),k=2*(cam.position.distanceTo(c)/cam.zoom)*Math.tan(cam.fov*Math.PI/360)/h,r=envRight();
+ if(V.surf){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();V.obj.position.addScaledVector(r,dx*k).addScaledVector(f,-dy*k*1.25)}
+ else V.obj.position.addScaledVector(r,dx*k).addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1),-dy*k);
+ const lim=V.D*3;if(V.obj.position.length()>lim)V.obj.position.setLength(lim);V.obj.updateMatrixWorld(true);envSettle()}
+function envTex(kind){const N=1024,cv=document.createElement("canvas");cv.width=cv.height=N;const g=cv.getContext("2d");let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
+ if(kind==="wood"){g.fillStyle="#b98b5c";g.fillRect(0,0,N,N);const pl=4,ph=N/pl;for(let p=0;p<pl;p++){const y0=p*ph,tone=(rnd()-.5)*26;g.fillStyle="rgb("+(185+tone|0)+","+(139+tone|0)+","+(92+tone|0)+")";g.fillRect(0,y0,N,ph);
+   for(let i=0;i<46;i++){const y=y0+rnd()*ph,a=.05+rnd()*.14,w=.6+rnd()*2.4,ph2=rnd()*6,am=1+rnd()*5;g.strokeStyle="rgba(70,40,18,"+a+")";g.lineWidth=w;g.beginPath();for(let x=0;x<=N;x+=16){const yy=y+Math.sin(x/90+ph2)*am;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
+   g.fillStyle="rgba(50,28,12,.55)";g.fillRect(0,y0,N,2)}}
+ else if(kind==="marble"){g.fillStyle="#d8d7d3";g.fillRect(0,0,N,N);try{g.filter="blur(.8px)"}catch(_){}
+  for(let i=0;i<16;i++){let x=rnd()*N,y=rnd()*N,a=rnd()*6.28;g.strokeStyle="rgba(70,74,84,"+(.16+rnd()*.34)+")";g.lineWidth=.8+rnd()*2.6;g.beginPath();g.moveTo(x,y);for(let k=0;k<44;k++){a+=(rnd()-.5)*.9;x+=Math.cos(a)*22;y+=Math.sin(a)*22;g.lineTo(x,y)}g.stroke()}
+  try{g.filter="none"}catch(_){}}
+ else if(kind==="cloth"){g.fillStyle="#8e9096";g.fillRect(0,0,N,N);for(let i=0;i<N;i+=3){g.fillStyle="rgba(255,255,255,"+(.04+rnd()*.05)+")";g.fillRect(i,0,1,N);g.fillStyle="rgba(0,0,0,"+(.04+rnd()*.05)+")";g.fillRect(0,i,N,1)}for(let i=0;i<9000;i++){g.fillStyle="rgba(0,0,0,"+rnd()*.07+")";g.fillRect(rnd()*N,rnd()*N,2,2)}}
+ else{g.fillStyle="#f3f1ec";g.fillRect(0,0,N,N);for(let i=0;i<5000;i++){g.fillStyle="rgba(0,0,0,"+rnd()*.03+")";g.fillRect(rnd()*N,rnd()*N,2,2)}}
+ g.globalCompositeOperation="destination-in";const gr=g.createRadialGradient(N/2,N/2,0,N/2,N/2,N/2);gr.addColorStop(0,"#000");gr.addColorStop(.5,"#000");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,N,N);
+ const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,V.renderer.capabilities.getMaxAnisotropy());return t}
+function envApply(mode){if(!V.obj||!V.renderer)return;const was=!!V.surf;V.mode=mode;const st=$("#v3dStage");
+ if(V.surf){V.scene.remove(V.surf);V.surf.material.map.dispose();V.surf.material.dispose();V.surf.geometry.dispose();V.surf=null}
+ if(st){if(mode==="photo"&&V.photoUrl)st.style.setProperty("background","center/cover no-repeat url("+V.photoUrl+")","important");else st.style.removeProperty("background")}
+ if(V.shadow)V.shadow.visible=mode!=="photo";
+ const surf=mode!=="none"&&mode!=="photo";V.controls.maxPolarAngle=Math.PI*(surf?0.49:0.62);
+ if(surf){const R=V.D*5,m=new THREE.Mesh(new THREE.PlaneGeometry(2*R,2*R),new THREE.MeshStandardMaterial({map:envTex(mode),transparent:true,roughness:.78,metalness:0,envMapIntensity:.55,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=-2;V.surf=m;V.scene.add(m);envSettle()}
+ else{if(was){const c=envBox().getCenter(new THREE.Vector3());V.obj.position.y-=c.y;V.obj.updateMatrixWorld(true)}envShadow()}
+ V.act=performance.now();envUI()}
+function envUI(){document.querySelectorAll("[data-env]").forEach(b=>{const[a,v]=b.dataset.env.split(":");if(a!=="s"&&a!=="d")return;const on=a==="s"?v===(V.mode||"none"):v===(V.dm||"orbit");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
+function envDrag(v){V.dm=v;V.controls.enabled=v==="orbit";if(v!=="orbit")V.controls.autoRotate=false;envUI()}
+function envBind(){const el=V.renderer.domElement;let lx=0,ly=0,on=false;
+ el.addEventListener("pointerdown",e=>{if(V.dm==="move"||V.dm==="spin"){on=true;lx=e.clientX;ly=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}}});
+ el.addEventListener("pointermove",e=>{if(!on||!V.obj)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(V.dm==="move")envMove(dx,dy);else{envRot(new THREE.Vector3(0,1,0),dx*0.012);envRot(envRight(),dy*0.012)}});
+ const up=()=>{on=false};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-env]");if(!b)return;const[a,v]=b.dataset.env.split(":"),P=$("#envP");
+ if(a==="tog"){if(P){P.hidden=!P.hidden;b.setAttribute("aria-expanded",String(!P.hidden));if(!P.hidden)envUI()}return}
+ if(!V.obj||!V.renderer)return;
+ if(a==="s"){if(v==="photo"&&(!V.photoUrl||V.mode==="photo")){const f=$("#envF");if(f)f.click()}else envApply(v)}
+ else if(a==="d")envDrag(v);
+ else if(a==="z"){V.cam.zoom=Math.max(.5,Math.min(3,V.cam.zoom*(v==="1"?1.2:1/1.2)));V.cam.updateProjectionMatrix();V.act=performance.now()}
+ else if(a==="p"){V.controls.autoRotate=false;
+  if(v==="y")envRot(new THREE.Vector3(0,1,0),Math.PI/2);
+  else if(v==="x")envRot(envRight(),Math.PI/2);
+  else if(v==="flat"){const s=envBox().getSize(new THREE.Vector3());if(s.x<s.y&&s.x<=s.z)envRot(new THREE.Vector3(0,0,1),Math.PI/2);else if(s.z<s.y&&s.z<s.x)envRot(new THREE.Vector3(1,0,0),Math.PI/2)}
+  else if(v==="up"){const c=envBox().getCenter(new THREE.Vector3());V.obj.quaternion.copy(V.q0);envKeep(c)}
+  else if(v==="reset"){V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);V.cam.zoom=1;V.cam.updateProjectionMatrix();envDrag("orbit");envSettle()}}});
+document.addEventListener("change",e=>{const f=e.target;if(!f||f.id!=="envF"||!f.files||!f.files[0])return;const file=f.files[0];if(!/^image\//.test(file.type)){f.value="";return}if(V.photoUrl)URL.revokeObjectURL(V.photoUrl);V.photoUrl=URL.createObjectURL(file);f.value="";envApply("photo")});
 function close3D(){V.on=false;const s=$("#v3dStage");if(s)s.hidden=true;const p=$("#pv");if(p)p.style.visibility="";const b=$("#v3dOpen");if(b){b.setAttribute("aria-pressed","false");b.innerHTML="<span>3D</span>"}}
 /* wholesale threshold by piece weight: <100 g → 12 pcs, ≥100 g → 6 pcs (unknown weight → 12) */
 /* a piece whose wholesale price equals its single price has no wholesale tier (WQ = Infinity: nothing is shown or applied) */
