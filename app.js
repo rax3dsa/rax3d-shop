@@ -495,6 +495,8 @@ function partsUI(){const b=$("#partsBox"),mo=$("#mainOpt"),ph=$("#partHint");if(
   ${k>=0?`<span class="lbl">${pname(k)}: <span id="pcname">${sel?COLORS[sel][0]:"اللون الأصلي"}</span></span><div class="sws">${COLORS.map((c,i)=>c[1]&&!OUT.has(i)&&!HID.has(i)?`<button type="button" class="sw3" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${i===sel}" data-pc="${i}"></button>`:"").join("")}</div>`:""}`;applyParts()}
 function set3DShade(i){V.act=performance.now();if(!cur||!COLORS[i]||!COLORS[i][1])return;cur.color2=i;const c=new THREE.Color(COLORS[i][1]).convertSRGBToLinear();(V.tint2||[]).forEach(mt=>mt.color.copy(c));document.querySelectorAll("#main .sw2").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===i));if($("#cname2"))$("#cname2").textContent=COLORS[i][0];setTimeout(sumUI,0)}
 function tintMain(i){V.act=performance.now();if(!window.THREE||!COLORS[i]||!COLORS[i][1])return;const c=new THREE.Color(COLORS[i][1]).convertSRGBToLinear();(V.tint||[]).forEach(mt=>mt.color.copy(c));V.mainHex=COLORS[i][1];applyParts()} /* tint the 3D main mesh without touching cur.color (used by "اللون الأساسي") */
+/* «اللون الأساسي»: the preview goes back to the piece's own base colour (parts, shade and name colour too), for every piece */
+function base3D(){if(!window.THREE||!cur||!V.obj||V.id!==cur.it.id)return;const m=MODELS[cur.it.id]||{};cur.pc={};cur.pt=-2;if(cur.it.id==="rubyr"){RNC=0;document.querySelectorAll("[data-rnc]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rnc==="0"?"true":"false"))}tintMain(m.def||1);if(m.two||cur.it.id==="lampman")set3DShade(2);partsUI();if(RN_IDS[cur.it.id])setTimeout(rnPlane,0);setTimeout(sumUI,0);V.act=performance.now()}
 function set3DColor(i){setTimeout(sumUI,0);if(!COLORS[i][1])return;
  const c=new THREE.Color(COLORS[i][1]).convertSRGBToLinear();(V.tint||[]).forEach(mt=>mt.color.copy(c));V.mainHex=COLORS[i][1];applyParts();
  document.querySelectorAll("#v3dSws .sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c3===i));$("#v3dCname")&&($("#v3dCname").textContent=COLORS[i][0]);
@@ -618,7 +620,7 @@ document.addEventListener("click",e=>{
  else if(cur&&t.dataset.s!==undefined){set3DShade(+t.dataset.s);if(!V.on)toastMsg("لون الغطاء يظهر في المعاينة ثلاثية الأبعاد 🧊")}
  else if(cur&&t.dataset.c!==undefined&&V.on&&COLORS[+t.dataset.c][1]){set3DColor(+t.dataset.c)}
  else if(cur&&t.dataset.c!==undefined&&+t.dataset.c>=BASEN&&MODELS[cur.it.id]){cur.color=+t.dataset.c;document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===cur.color));$("#cname").textContent=COLORS[cur.color][0];open3D();setTimeout(sumUI,0)}   /* colours added from stock have no photos: show them on the 3D model */
- else if(cur&&t.dataset.c!==undefined){cur.color=+t.dataset.c;document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===cur.color));$("#cname").textContent=COLORS[cur.color][0];paint();partsUI()}
+ else if(cur&&t.dataset.c!==undefined){cur.color=+t.dataset.c;document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===cur.color));$("#cname").textContent=COLORS[cur.color][0];paint();partsUI();if(cur.color===0&&V.on)base3D()}
  else if(cur&&t.dataset.q){cur.qty=Math.max(1,Math.min(999,cur.qty+ +t.dataset.q));qtyUI()}
  else if(t.id==="menuBtn"){$("#rail").classList.contains("open")?closeDrawer():openDrawer()}
  else if(t.id==="railClose"){closeDrawer()}
