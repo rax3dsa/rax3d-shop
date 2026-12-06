@@ -1138,28 +1138,49 @@ let ROOMID="";
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-rid]");if(t)ROOMID=t.dataset.rid},true);
 function roomUI(){const L=LANG==="en",it=ITEMS.find(x=>x.id===ROOMID),d=it&&DIM[it.id];if(!it||!d)return;
  const box=document.createElement("div");box.id="room";box.className="trk";$("#pbody").prepend(box);
- box.innerHTML=`<p>${L?"1) Choose a photo of your desk or shelf. 2) Tap two points across something you know the width of (a shelf, a desk) and type it in cm. 3) The piece appears at its real size.":"١) اختر صورة مكتبك أو رفّك. ٢) المس نقطتين على عرض شيء تعرف مقاسه (رف، مكتب) واكتب عرضه بالسنتيمتر. ٣) تظهر القطعة بحجمها الحقيقي."}</p>
+ box.innerHTML=`<p>${L?"1) Choose a photo of your desk or shelf. 2) Tap two points across something you know the width of (a shelf, a desk) and type it in cm. 3) The piece appears at its real size, as a 3D model you can turn (standing, lengthwise, flat on the table).":"١) اختر صورة مكتبك أو رفّك. ٢) المس نقطتين على عرض شيء تعرف مقاسه (رف، مكتب) واكتب عرضه بالسنتيمتر. ٣) تظهر القطعة بحجمها الحقيقي وتقدر تدوّرها: واقفة أو بالطول أو بالعرض أو مسطحة على الطاولة."}</p>
   <input type="file" accept="image/*" id="rmF" class="fin"><canvas id="rmC" hidden style="width:100%;border-radius:12px;touch-action:none"></canvas>
-  <div id="rmS" hidden><label class="flab" for="rmW">${L?"Real width between the two points (cm)":"العرض الحقيقي بين النقطتين (سم)"}</label><input class="fin" id="rmW" inputmode="decimal" maxlength="6" dir="ltr" placeholder="80"><p class="note" id="rmN"></p></div>
-  <p class="note">${L?"Approximate preview: no perspective or lighting, the piece is a computer picture. Your photo stays on your phone.":"معاينة تقريبية: بلا منظور ولا إضاءة، وصورة القطعة مولّدة بالحاسوب. صورتك تبقى على جوالك ولا تُرفع."}</p>`;
+  <div id="rmS" hidden><label class="flab" for="rmW">${L?"Real width between the two points (cm)":"العرض الحقيقي بين النقطتين (سم)"}</label><input class="fin" id="rmW" inputmode="decimal" maxlength="6" dir="ltr" placeholder="80"><p class="note" id="rmN"></p><div id="rmB" hidden class="rmb"><button type="button" class="btn alt" data-rm="stand">${L?"Standing":"واقفة"}</button><button type="button" class="btn alt" data-rm="flat">${L?"Flat on table":"مسطحة على الطاولة"}</button><button type="button" class="btn alt" data-rm="y">${L?"Turn ↻":"لفّ ↻"}</button><button type="button" class="btn alt" data-rm="x">${L?"Tilt ⤵":"إمالة ⤵"}</button><button type="button" class="btn alt" data-rm="z">${L?"Roll ⟲":"قلب ⟲"}</button><button type="button" class="btn alt" id="rmMode" aria-pressed="false">${L?"Drag: move":"السحب: تحريك"}</button></div></div>
+  <p class="note">${L?"Approximate preview in the piece's default colour, no shadow or perspective; the piece is a computer model. Your photo stays on your phone.":"معاينة تقريبية بلون القطعة الافتراضي، بلا ظل ولا منظور، والقطعة مجسم مولّد بالحاسوب. صورتك تبقى على جوالك ولا تُرفع."}</p>`;
  const cv=$("#rmC"),cx=cv.getContext("2d");let bg=null,pc=null,pts=[],pos=null;
  const pimg=new Image();pimg.onload=()=>{const c=document.createElement("canvas");c.width=c.height=800;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(pimg,0,0,800,800);const px=g.getImageData(0,0,800,800).data,r0=px[0],g0=px[1],b0=px[2];let x0=800,y0=800,x1=0,y1=0;
   for(let y=0;y<800;y+=2)for(let x=0;x<800;x+=2){const k=(y*800+x)*4;if(Math.abs(px[k]-r0)+Math.abs(px[k+1]-g0)+Math.abs(px[k+2]-b0)>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const id=g.getImageData(0,0,800,800),q=id.data;   /* cream background -> transparent (reference colour = the same row at the left edge) */
-  for(let y=0;y<800;y++){const kr=(y*800+2)*4,rr=q[kr],rg=q[kr+1],rb=q[kr+2];for(let x=0;x<800;x++){const k=(y*800+x)*4,dd=Math.abs(q[k]-rr)+Math.abs(q[k+1]-rg)+Math.abs(q[k+2]-rb);q[k+3]=dd<30?0:dd>90?255:Math.round((dd-30)/60*255)}}
+  for(let y=0;y<800;y++){const kr=(y*800+2)*4,rr=q[kr],rg=q[kr+1],rb=q[kr+2];for(let x=0;x<800;x++){const k=(y*800+x)*4,dd=Math.abs(q[k]-rr)+Math.abs(q[k+1]-rg)+Math.abs(q[k+2]-rb);q[k+3]=dd<45?0:255}}
   g.putImageData(id,0,0);pc={c,x0,y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)}};pimg.src="hq/"+it.id+"-0.webp";
+ let M3=null,rotMode=0;const mdl=MODELS[it.id];
+ if(mdl&&mdl.grid)load3D().then(()=>fetch(mdl.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(unpackModel)).then(dd=>{
+  const g=ringGrid(dd),obj=g.isObject3D?g:new THREE.Mesh(g,new THREE.MeshStandardMaterial()),col=new THREE.Color(COLORS[mdl.def||1][1]||"#cfc7b8");
+  obj.traverse(o=>{if(!o.isMesh)return;o.geometry.computeVertexNormals();const nm=(o.name||o.parent&&o.parent.name||"").toLowerCase(),keep=(mdl.keep||[]).some(k=>nm.includes(k.toLowerCase())),old=o.material&&o.material.color?o.material.color.clone():col;o.material=new THREE.MeshStandardMaterial({color:keep?old:col,roughness:.5,metalness:0,side:THREE.DoubleSide,vertexColors:!!(o.geometry.attributes.color&&keep)})});
+  obj.rotation.x=mdl.up?0:-Math.PI/2;if(mdl.rotZ)obj.rotation.z=mdl.rotZ;
+  const bx=new THREE.Box3().setFromObject(obj),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3());obj.position.sub(c);
+  const rd=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rd.setClearColor(0,0);rd.outputEncoding=THREE.sRGBEncoding;rd.toneMapping=THREE.NoToneMapping;
+  const sc=new THREE.Scene();let env=false;try{const pm=new THREE.PMREMGenerator(rd);sc.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;pm.dispose();env=true}catch(_){}
+  sc.add(new THREE.HemisphereLight(0xffffff,0x8a7f72,env?0.1:0.42));const k=new THREE.DirectionalLight(0xffffff,env?0.46:0.82);k.position.set(1.2,1.6,1.4);sc.add(k);const f=new THREE.DirectionalLight(0xfff4e6,env?0.14:0.35);f.position.set(-1.2,0.6,-0.6);sc.add(f);
+  const pv=new THREE.Group();pv.add(obj);sc.add(pv);pv.quaternion.setFromEuler(new THREE.Euler(0.3,-0.6,0));
+  const R=sz.length()/2,cam=new THREE.OrthographicCamera(-R,R,R,-R,1,4000);cam.position.set(0,0,2000);
+  M3={rd,sc,cam,pv,R};$("#rmB").hidden=false;draw()}).catch(()=>{M3=null});
+ const rot=(ax,a)=>{if(M3)M3.pv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax,a))};
  const long=Math.max(d[0],d[1],d[2]);   /* the longest side of the piece = the longest side of its picture (approximation) */
  const draw=()=>{if(!bg)return;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(bg,0,0,cv.width,cv.height);
   pts.forEach(p=>{cx.fillStyle="#c9972f";cx.strokeStyle="#fff";cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],8,0,7);cx.fill();cx.stroke()});
   if(pts.length===2){cx.strokeStyle="#c9972f";cx.lineWidth=3;cx.beginPath();cx.moveTo(...pts[0]);cx.lineTo(...pts[1]);cx.stroke()}
   const cm=parseFloat(($("#rmW").value||"").replace(",","."));
-  if(pts.length===2&&cm>0&&pc){const pxcm=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])/cm,sc=(long/10*pxcm)/Math.max(pc.w,pc.h),w=pc.w*sc,h=pc.h*sc;
-   if(!pos)pos=[cv.width/2,cv.height/2];cx.save();cx.shadowColor="rgba(0,0,0,.35)";cx.shadowBlur=14;cx.drawImage(pc.c,pc.x0,pc.y0,pc.w,pc.h,pos[0]-w/2,pos[1]-h/2,w,h);cx.restore();
-   $("#rmN").textContent=(L?"Piece size: ":"مقاس القطعة: ")+d.map(v=>(v/10).toFixed(1)).join(" × ")+(L?" cm. Drag to move it.":" سم. اسحبها لتحريكها.")}};
+  if(pts.length===2&&cm>0&&(pc||M3)){const pxcm=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])/cm,sc=pc?(long/10*pxcm)/Math.max(pc.w,pc.h):1,w=pc?pc.w*sc:0,h=pc?pc.h*sc:0;
+   if(!pos)pos=[cv.width/2,cv.height/2];
+   if(M3){const px=pxcm/10,S=2*M3.R*px,T=Math.max(64,Math.min(1600,Math.round(S)));M3.rd.setPixelRatio(1);M3.rd.setSize(T,T,false);M3.rd.render(M3.sc,M3.cam);cx.drawImage(M3.rd.domElement,pos[0]-S/2,pos[1]-S/2,S,S)}
+   else cx.drawImage(pc.c,pc.x0,pc.y0,pc.w,pc.h,pos[0]-w/2,pos[1]-h/2,w,h);
+   $("#rmN").textContent=(L?"Piece size: ":"مقاس القطعة: ")+d.map(v=>(v/10).toFixed(1)).join(" × ")+(L?" cm. ":" سم. ")+(rotMode?(L?"Drag to rotate it.":"اسحب لتدويرها."):(L?"Drag to move it.":"اسحبها لتحريكها."))}};
  $("#rmF").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const m=Math.min(1,1000/Math.max(im.width,im.height));cv.width=Math.round(im.width*m);cv.height=Math.round(im.height*m);bg=im;pts=[];pos=null;cv.hidden=false;$("#rmS").hidden=false;$("#rmN").textContent=L?"Tap the first point.":"المس النقطة الأولى.";draw();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
  const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
- let drag=0;cv.onpointerdown=e=>{const p=xy(e);if(pts.length<2){pts.push(p);$("#rmN").textContent=pts.length===1?(L?"Tap the second point.":"المس النقطة الثانية."):(L?"Type the real width in cm.":"اكتب العرض الحقيقي بالسنتيمتر.");draw();return}drag=1;cv.setPointerCapture(e.pointerId);pos=p;draw()};
- cv.onpointermove=e=>{if(drag){pos=xy(e);draw()}};cv.onpointerup=()=>{drag=0};
+ let drag=0,lp=null;cv.onpointerdown=e=>{const p=xy(e);if(pts.length<2){pts.push(p);$("#rmN").textContent=pts.length===1?(L?"Tap the second point.":"المس النقطة الثانية."):(L?"Type the real width in cm.":"اكتب العرض الحقيقي بالسنتيمتر.");draw();return}drag=1;cv.setPointerCapture(e.pointerId);if(rotMode)lp=p;else pos=p;draw()};
+ cv.onpointermove=e=>{if(!drag)return;const p=xy(e);if(rotMode&&M3){rot(new THREE.Vector3(0,1,0),(p[0]-lp[0])*0.012);rot(new THREE.Vector3(1,0,0),(p[1]-lp[1])*0.012);lp=p}else pos=p;draw()};cv.onpointerup=()=>{drag=0};
+ $("#rmB").onclick=e=>{const b=e.target.closest("button");if(!b||!M3)return;const q=M3.pv.quaternion,h=Math.PI/2;
+  if(b.id==="rmMode"){rotMode=rotMode?0:1;b.setAttribute("aria-pressed",String(!!rotMode));b.textContent=rotMode?(L?"Drag: rotate":"السحب: تدوير"):(L?"Drag: move":"السحب: تحريك")}
+  else if(b.dataset.rm==="stand")q.setFromEuler(new THREE.Euler(0.3,-0.6,0));
+  else if(b.dataset.rm==="flat")q.setFromEuler(new THREE.Euler(1.2,-0.4,0));
+  else rot(new THREE.Vector3(b.dataset.rm==="x"?1:0,b.dataset.rm==="y"?1:0,b.dataset.rm==="z"?1:0),h);
+  draw()};
  $("#rmW").oninput=()=>{$("#rmW").value=$("#rmW").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));draw()}}
 let TRKO="",TRKPEND=0;
 async function trackUI(){const L=LANG==="en",box=document.createElement("div");box.id="trk";box.className="trk";$("#pbody").prepend(box);
