@@ -162,6 +162,7 @@ function render(scroll){
   cur=null;V.on=false;
   document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else if(v.v==="rem")remView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
   seoFor(v.v==="item"||v.v==="edit"?v.id:null);
+  document.body.classList.toggle("rmd",!!v.r);
   {let m=document.querySelector('meta[name="robots"][data-r]');if(v.r){if(!m){m=document.createElement("meta");m.name="robots";m.dataset.r="1";document.head.appendChild(m)}m.content="noindex,nofollow"}else if(m)m.remove()}
   if(scroll){if(window.LENIS)LENIS.scrollTo(0,{immediate:true,force:true});else window.scrollTo(0,0)}
   if(window.motionView)motionView();
