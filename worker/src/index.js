@@ -567,7 +567,7 @@ async function cod(req, env, out) {
       // the invoice already has its number, so it goes straight into the invoicing app's log (points included)
       const rec = { num, date: riyadhDay(), online: true, cod: true, ...(src ? { src, rmdTotal } : {}), mode: 'pickup', ship: 0, payId: 'cod_' + b.ref, client: name, phone, code: b.ref,
         desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: sub, profit: 0, sugg: 0, sub,
-        items: rows.map(r => ({ desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
+        items: rows.map((r, i) => ({ ...(src && rmIds.includes(String(i)) ? { rm: 1 } : {}), desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
       try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة دفع عند الاستلام ORD-' + num) } catch (e) { logFail = true }
     }
   } catch (e) { return out({ ok: false, reason: 'number' }, 502) }
@@ -608,7 +608,7 @@ async function recovery(req, env, out) {
 // The customer opens https://rax3d.com/?c=<id>; the page reads it from GET /custom/<id> and pays online (/confirm, metadata.custom) or picks cash on delivery (POST /custom/cod).
 // The link works once: the file's status moves to 'paid' or 'cod'. The customer must pick delivery or pickup (mandatory, like the shop): delivery adds SHIP_FEE online (COD_SHIP_FEE on COD), pickup is free.
 const CID = /^[A-Za-z0-9]{16}$/;
-const customLog = (id, c, price, label, name, phone, payId, cod) => ({ num: label, date: riyadhDay(), online: true, ...(cod ? { cod: true } : {}), payId, client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
+const customLog = (id, c, price, label, name, phone, payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), cod) => ({ num: label, date: riyadhDay(), online: true, ...(cod ? { cod: true } : {}), payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
   desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), qty: 1, disc: 0, total: price, profit: 0, sugg: 0, sub: price,
   items: [{ desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), color: '', q: 1, unit: price, line: price, cost: 0, w: 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 }] });
 async function customGet(id, env, out) {
@@ -809,7 +809,7 @@ async function confirmCore(b, env, out, flag) {
           const nm0 = await names(), itemsT = total - ship;
           const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, rmdTotal, pickupAt: hasOther ? 'ريمدي (جزئي)' : 'ريمدي' } : {}), mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
             desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: itemsT, profit: 0, sugg: 0, sub: itemsT,
-            items: rows.map(r => ({ desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
+            items: rows.map((r, i) => ({ ...(src && isR(i) ? { rm: 1 } : {}), desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
           try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة طلب مدفوع ORD-' + num) } catch (e) { logFail = true }
         }
       } catch (e) { num = null }
