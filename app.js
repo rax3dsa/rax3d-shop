@@ -244,7 +244,7 @@ function home(){
 }
 function catView(c){
   const list=ITEMS.filter(i=>(c===SALE_CAT?isSale(i.id):i.cat===c)&&!i.hid);$("#ttl").textContent=c;
-  $("#main").innerHTML=`<div class="sechd"><h2>${c}</h2><small>${list.length} قطع</small></div><div id="voteChip" data-cat="${esc(c)}"></div><div class="grid">${list.map(card).join("")}</div>`;loadPoll();
+  $("#main").innerHTML=`<div class="sechd"><h1>${c}</h1><small>${list.length} قطع</small></div><div id="voteChip" data-cat="${esc(c)}"></div><div class="grid">${list.map(card).join("")}</div>`;loadPoll();
 }
 /* Giveaway (التوزيعات) price tabs on the piece page: quantity tabs, each showing the unit price, the total and the approximate days.
    DISTP = per giveaway piece: g = grams, h = print hours per piece. Same formula, margins and floors as tools/dist-price.py and distUnit in the invoicing app:

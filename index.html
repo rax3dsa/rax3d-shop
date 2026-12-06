@@ -39,8 +39,8 @@ body{background:radial-gradient(120% 60% at 50% -8%,color-mix(in srgb,var(--acce
 .hero .shop::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%);animation:rxsheen 4.2s ease-in-out 1.4s infinite}
 @keyframes rxsheen{0%{transform:translateX(-120%)}38%,100%{transform:translateX(120%)}}
 .perks li{backdrop-filter:blur(6px);transition:transform .25s,border-color .25s}
-h2{position:relative;padding-inline-start:12px;margin-top:6px}
-h2::before{content:"";position:absolute;inset-inline-start:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 40%,transparent))}
+h2,.sechd h1{position:relative;padding-inline-start:12px;margin-top:6px}
+h2::before,.sechd h1::before{content:"";position:absolute;inset-inline-start:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 40%,transparent))}
 .item,.cat,.how li{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
 .item:active,.cat:active{transform:scale(.975)}
 @media (hover:hover){.item:hover,.cat:hover{transform:translateY(-4px);box-shadow:0 22px 38px -18px color-mix(in srgb,var(--accent) 70%,#000)}.perks li:hover{transform:translateY(-2px);border-color:var(--accent)}}
@@ -250,7 +250,7 @@ html[lang=en] .promo .track{animation-name:slideL}
 .handle{direction:ltr;font-size:13px;color:var(--muted)}
 h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
 h1{font-size:20px;margin-top:8px}
-h2{font-size:18px}
+h2,.sechd h1{font-size:18px}
 .lead{color:var(--muted);margin:0;max-width:40ch}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cat{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:8px 8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
