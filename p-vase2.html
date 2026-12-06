@@ -454,6 +454,18 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 .v3d-ft{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
 .price{display:flex;flex-direction:column;gap:4px;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.old{color:var(--muted);font-weight:500;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#d9534f;opacity:.8;margin-inline-end:6px}.price .old{font-size:1.05rem;order:-1}.price b{font-size:1.25rem;color:var(--accent)}.price span{font-size:.9rem;color:var(--muted)}.item .pr{display:block;font-style:normal;font-weight:700;color:var(--accent);margin-top:2px}.line .pr{font-style:normal;font-weight:700;color:var(--accent);white-space:nowrap;margin-inline:6px}#sumPrice{display:block;margin:6px 0;color:var(--accent);font-size:1.1rem}.total{font-weight:800;font-size:1.2rem;text-align:center;color:var(--accent);margin:8px 0}
 .total small{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.lcard{flex:none;margin:12px 0;padding:14px 16px 12px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#7a4a22,#b9803f);box-shadow:0 6px 16px rgba(60,40,10,.22);position:relative;overflow:hidden}
+.lcard[data-t="1"]{background:linear-gradient(135deg,#8a611f,#d9ae48)}.lcard[data-t="2"]{background:linear-gradient(135deg,#1f1a12,#4a3a1e);color:#f6e6bd}
+.lcard:after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.lcard[hidden]{display:none}.lcard .lc-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.lcard .lc-t{background:rgba(255,255,255,.22);padding:3px 12px;border-radius:99px}.lcard .lc-l{opacity:.85;font-weight:600}
+.lcard .lc-n{display:flex;align-items:baseline;gap:8px;margin:8px 0 12px;direction:rtl}.lcard .lc-n b{font-size:40px;line-height:1;font-weight:800;letter-spacing:.5px}.lcard .lc-n span{font-size:15px;opacity:.9}
+.lcard .lb{display:block;position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.25)}.lcard .lb u{display:block;height:100%;border-radius:99px;background:#fff3c9;text-decoration:none;transition:width .6s ease}
+.lcard[data-t="2"] .lb u{background:#e2b560}.lcard .lb i{position:absolute;top:-2px;width:12px;height:12px;margin-inline-start:-6px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(0,0,0,.18)}.lcard .lb i.on{background:#fff}
+.lcard .lc-k{display:block;position:relative;height:16px;margin-top:5px;font-size:11px;opacity:.85}.lcard .lc-k span{position:absolute;transform:translateX(50%)}[dir=ltr] .lcard .lc-k span{transform:translateX(-50%)}
+.lcard .lc-k span:last-child{transform:translateX(100%)}[dir=ltr] .lcard .lc-k span:last-child{transform:translateX(-100%)}
+.lcard .lc-m{font-size:13.5px;font-weight:600;margin-top:4px}.lcard .lc-m b{font-size:15px}
+.lcard .lt{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.35);font-size:12.5px;font-weight:600}.lcard .lt .lb{height:5px;margin-top:6px}
 .ptsbox{margin:10px 0;padding:10px 12px;border:1px solid var(--gold,#c9a24b);border-radius:12px;font-weight:700;text-align:center}
 
 /* layout polish: cards were stretched because the img height attribute beat aspect-ratio */
@@ -551,7 +563,7 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
  <ul class="inote" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.7"><li>كل 1000 نقطة = خصم 10 ريال</li><li>3000 نقطة = توصيل مجاني</li><li>5000 نقطة = قطعة مجانية بقيمة حتى 250 ريال</li><li>تنتهي كل نقطة بعد 12 شهراً من تاريخ كسبها</li><li>النقاط لا تُستبدل بمبالغ مالية</li></ul>
  <label class="flab" for="cn">الاسم</label><input class="fin" id="cn" autocomplete="name" maxlength="40">
  <label class="flab" for="cp">رقم الجوال</label><input class="fin" id="cp" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05xxxxxxxx" dir="ltr">
- <div class="ptsbox" id="ptsbox" data-pts hidden></div>
+ <div class="lcard" id="ptsbox" data-ptscard hidden></div>
  <div class="dmsg" id="amsg" aria-live="polite"></div>
  <button type="button" class="btn gold" id="asave">حفظ</button>
  <button type="button" class="btn alt" id="aout" hidden>تسجيل الخروج</button>
