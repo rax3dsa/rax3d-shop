@@ -471,7 +471,7 @@ function orderCode(){if(!OREF){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=new U
 /* ريمدي (المالك 12-02): القطعة التي تُفتح من رمز QR على رف ريمدي (?p=<id>&src=REMEDY) تُحفظ بلا مدة (localStorage rax3d_src = {ids}) مع قطع تصميمها (vg).
    طلب كل قطعه من هذه القطع: استلام من فرع ريمدي فقط، بلا توصيل ولا دفع عند الاستلام (الكاش لغير قطع ريمدي فقط)، ويُسجَّل src=REMEDY. السلة المختلطة: قطع ريمدي تُستلم من فرعه، وبقية القطع تختار لها التوصيل أو الاستلام. */
 /* ريمدي: صفحة خاصة (رمز QR على الرف: ?src=REMEDY أو ?src=REMEDY&p=<id>). كل سطر يُضاف للسلة من داخل صفحة ريمدي (أو صفحات قطعها المفتوحة منها) يحمل rm:1 ويُحسب عليه العمولة؛ ما يُضاف من خارجها يبقى لراكس فقط. */
-const REMIDS=["drip","dripl","knobs","xkit","hdcookie","chips","pringles","clips","wilson","skel","ks1","ks2","ks3","kcm"];
+const REMIDS=["drip","dripl","knobs","xkit"];
 const RC=()=>!!(hist[hi]&&hist[hi].r);
 const RMDANY=()=>cart.some(o=>o.rm);
 const RMD=()=>cart.length>0&&cart.every(o=>o.rm);
