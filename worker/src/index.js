@@ -608,7 +608,7 @@ async function recovery(req, env, out) {
 // The customer opens https://rax3d.com/?c=<id>; the page reads it from GET /custom/<id> and pays online (/confirm, metadata.custom) or picks cash on delivery (POST /custom/cod).
 // The link works once: the file's status moves to 'paid' or 'cod'. The customer must pick delivery or pickup (mandatory, like the shop): delivery adds SHIP_FEE online (COD_SHIP_FEE on COD), pickup is free.
 const CID = /^[A-Za-z0-9]{16}$/;
-const customLog = (id, c, price, label, name, phone, payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), cod) => ({ num: label, date: riyadhDay(), online: true, ...(cod ? { cod: true } : {}), payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
+const customLog = (id, c, price, label, name, phone, payId, cod) => ({ num: label, date: riyadhDay(), online: true, ...(cod ? { cod: true } : {}), payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
   desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), qty: 1, disc: 0, total: price, profit: 0, sugg: 0, sub: price,
   items: [{ desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), color: '', q: 1, unit: price, line: price, cost: 0, w: 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 }] });
 async function customGet(id, env, out) {
