@@ -160,8 +160,9 @@ function render(scroll){
   const activeCat=v.v==="cat"?v.cat:(v.v==="item"||v.v==="edit")?ITEMS.find(i=>i.id===v.id).cat:null;
   rail(activeCat);
   cur=null;V.on=false;
-  document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
+  document.body.classList.remove("ltrp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else if(v.v==="rem")remView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.add("rdy");
   seoFor(v.v==="item"||v.v==="edit"?v.id:null);
+  {let m=document.querySelector('meta[name="robots"][data-r]');if(v.r){if(!m){m=document.createElement("meta");m.name="robots";m.dataset.r="1";document.head.appendChild(m)}m.content="noindex,nofollow"}else if(m)m.remove()}
   if(scroll){if(window.LENIS)LENIS.scrollTo(0,{immediate:true,force:true});else window.scrollTo(0,0)}
   if(window.motionView)motionView();
 }
@@ -177,7 +178,7 @@ const CARDOPEN={drip:"dripl"}; /* the card opens the newest design of a two-desi
 const card=(i,k)=>`<button type="button" class="item" data-open="${CARDOPEN[i.id]||i.id}">${isSale(i.id)?`<span class="stag">${LANG==="en"?"Special offer":"عرض خاص"}</span>`:""}${CUST?`<span class="fv" role="button" data-fav="${i.id}" aria-label="المفضلة">${isFav(i.id)?"♥":"♡"}</span>`:""}<img src="${CARDIMG[i.id]||IMG[i.id].thumb}" alt="${i.name}" width="320" height="320"${k<4?` fetchpriority="high"`:` loading="lazy"`}><span class="cap"><b>${i.name}</b><small>${i.use}</small>${PRICE[i.id]?`<em class="pr">${OLD[i.id]?`<s class="old">${SAR(OLD[i.id])}</s> `:""}${SAR(PRICE[i.id][0])}</em>`:(i.sp?`<em class="pr">${DISTOFF[i.id]?Object.entries(DISTOFF[i.id]).map(([q,p])=>(LANG==="en"?`Special offer: ${q} pcs for ${Math.round(p*q)} SAR`:`عرض خاص: ${q} حبة بـ ${Math.round(p*q)} ريال`)).join(" · "):"ابتداءً من 50 حبة · بالخاص"}</em>`:"")}</span></button>`;
 /* suggested pieces at the bottom of every item page (owner 11-20): complementary categories first, then the same category; never the piece itself, its variants or hidden variants */
 const CATX={"الإضاءات":["الديكور","إكسسوارات المكتب"],"الديكور":["الإضاءات","إكسسوارات المكتب"],"إكسسوارات المكتب":["إكسسوارات القهوة","الإضاءات","سناك وضيافة"],"إكسسوارات القهوة":["سناك وضيافة","إكسسوارات المكتب"],"سناك وضيافة":["إكسسوارات القهوة","إكسسوارات المكتب"],"ميداليات":["إكسسوارات السيارة","ألعاب وقيمرز"],"إكسسوارات السيارة":["ميداليات","ألعاب وقيمرز"],"ألعاب وقيمرز":["إكسسوارات المكتب","الإضاءات"],"التوزيعات":[]};
-function suggestIds(it,n=6){const h=[...it.id].reduce((a,c)=>a+c.charCodeAt(0),0),pool=c=>{const L=ITEMS.filter(i=>i.cat===c&&!i.hid&&i.id!==it.id&&!(it.vg&&i.vg===it.vg));return L.length?L.slice(h%L.length).concat(L.slice(0,h%L.length)):L},lists=(CATX[it.cat]||[]).map(pool).filter(l=>l.length).concat([pool(it.cat)]),out=[];for(let r=0;out.length<n&&lists.some(l=>l[r]);r++)lists.forEach(l=>{if(l[r]&&out.length<n&&!out.includes(l[r].id))out.push(l[r].id)});return out}
+function suggestIds(it,n=6){const h=[...it.id].reduce((a,c)=>a+c.charCodeAt(0),0),pool=c=>{const L=ITEMS.filter(i=>i.cat===c&&!i.hid&&i.id!==it.id&&!(it.vg&&i.vg===it.vg)&&(!RC()||REMIDS.includes(i.id)));return L.length?L.slice(h%L.length).concat(L.slice(0,h%L.length)):L},lists=(CATX[it.cat]||[]).map(pool).filter(l=>l.length).concat([pool(it.cat)]),out=[];for(let r=0;out.length<n&&lists.some(l=>l[r]);r++)lists.forEach(l=>{if(l[r]&&out.length<n&&!out.includes(l[r].id))out.push(l[r].id)});return out}
 const suggestHtml=it=>{const ids=suggestIds(it);return ids.length?`<section class="xs" aria-label="قطع مقترحة"><h2>${it.cat==="التوزيعات"?"توزيعات أخرى تناسب مناسبتك":"قطع تكمّل هذه القطعة"}</h2>${carousel(ids,6)}</section>`:""}
 const carousel=(ids,n=4)=>`<div class="car" data-car>${ids.slice(0,n).map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean).map(card).join("")}</div>`;
 /* شريط يتحرك لوحده كل 3.5 ثانية، يوقف عند اللمس أو خروجه من الشاشة أو لو الجوال مفعّل تقليل الحركة، والعميل يقدر يسحبه بإصبعه */
@@ -459,9 +460,9 @@ function qtyUI(){setTimeout(sumUI,0);const w=WQ(cur.it.id);$("#qv").textContent=
 const isSP=o=>/^🎨 طلب خاص/.test((o&&o.note)||"");   /* special order (mixed colours): no fixed price, confirmed by message */
 const PU=o=>isSP(o)?0:UP(o.id,o.qty);
 const TOT=()=>cart.reduce((a,o)=>a+(isSP(o)?0:LT(o)),0);
-function addLine(o){const ex=cart.find(x=>x.id===o.id&&x.ci===o.ci&&(x.size||"")===(o.size||"")&&(x.note||"")===(o.note||""));if(ex){ex.qty=Math.min(999,ex.qty+o.qty);return ex}cart.push(o);return o}   /* identical lines are merged so the wholesale quantity counts the total */
+function addLine(o){const ex=cart.find(x=>x.id===o.id&&x.ci===o.ci&&(x.size||"")===(o.size||"")&&(x.note||"")===(o.note||"")&&!!x.rm===!!o.rm);if(ex){ex.qty=Math.min(999,ex.qty+o.qty);return ex}cart.push(o);return o}   /* identical lines are merged so the wholesale quantity counts the total */
 function cartUI(){if(!cart.length)OREF="";$("#cartN").textContent=cart.reduce((a,o)=>a+o.qty,0);try{localStorage.setItem("rax3d_cart",JSON.stringify(cart))}catch(_){}}
-try{const s=JSON.parse(localStorage.getItem("rax3d_cart")||"[]");if(Array.isArray(s))s.forEach(o=>{if(o&&IMG[o.id]&&COLORS[o.ci]&&!HID.has(o.ci)&&Number.isInteger(o.qty)&&o.qty>0&&o.qty<=9999&&cart.length<30)addLine({id:o.id,name:String(o.name).slice(0,80),color:/^🎨 طلب خاص/.test(String(o.note||""))?"ألوان متعددة":COLORS[o.ci][0],ci:o.ci,qty:o.qty,size:o.size||undefined,note:String(o.note||"").slice(0,200)})});if(cart.length)cartUI()}catch(_){}
+try{const s=JSON.parse(localStorage.getItem("rax3d_cart")||"[]");if(Array.isArray(s))s.forEach(o=>{if(o&&IMG[o.id]&&COLORS[o.ci]&&!HID.has(o.ci)&&Number.isInteger(o.qty)&&o.qty>0&&o.qty<=9999&&cart.length<30)addLine({id:o.id,name:String(o.name).slice(0,80),color:/^🎨 طلب خاص/.test(String(o.note||""))?"ألوان متعددة":COLORS[o.ci][0],ci:o.ci,qty:o.qty,size:o.size||undefined,note:String(o.note||"").slice(0,200),rm:o.rm?1:undefined})});if(cart.length)cartUI()}catch(_){}
 /* ---------- order code: short and easy to keep (e.g. RX-7KM3Q). The order details travel in the message text itself,
    which the invoicing app reads when the whole message is pasted. Same code for the whole cart. ---------- */
 let OREF="";
@@ -469,13 +470,20 @@ function orderCode(){if(!OREF){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=new U
 /* شريك المبيعات (ريمدي): الرابط ?src=REMEDY (رمز QR على الرف) يحفظ المصدر 24 ساعة ويُرسل مع الطلب لتسجيله؛ لا خصم للعميل ولا شيء على الإيصال */
 /* ريمدي (المالك 12-02): القطعة التي تُفتح من رمز QR على رف ريمدي (?p=<id>&src=REMEDY) تُحفظ بلا مدة (localStorage rax3d_src = {ids}) مع قطع تصميمها (vg).
    طلب كل قطعه من هذه القطع: استلام من فرع ريمدي فقط، بلا توصيل ولا دفع عند الاستلام (الكاش لغير قطع ريمدي فقط)، ويُسجَّل src=REMEDY. السلة المختلطة: قطع ريمدي تُستلم من فرعه، وبقية القطع تختار لها التوصيل أو الاستلام. */
-const RIDS=()=>{try{const o=JSON.parse(localStorage.getItem("rax3d_src")||"null");return o&&Array.isArray(o.ids)?o.ids:[]}catch(_){return []}};
-const RID=id=>RIDS().includes(id);
-const RMDANY=()=>cart.some(o=>RID(o.id));
-const RMD=()=>cart.length>0&&cart.every(o=>RID(o.id));
+/* ريمدي: صفحة خاصة (رمز QR على الرف: ?src=REMEDY أو ?src=REMEDY&p=<id>). كل سطر يُضاف للسلة من داخل صفحة ريمدي (أو صفحات قطعها المفتوحة منها) يحمل rm:1 ويُحسب عليه العمولة؛ ما يُضاف من خارجها يبقى لراكس فقط. */
+const REMIDS=["drip","dripl","knobs","xkit","hdcookie","chips","pringles","clips","wilson","skel","ks1","ks2","ks3","kcm"];
+const RC=()=>!!(hist[hi]&&hist[hi].r);
+const RMDANY=()=>cart.some(o=>o.rm);
+const RMD=()=>cart.length>0&&cart.every(o=>o.rm);
 const RMIX=()=>RMDANY()&&!RMD();
 const SRC=()=>RMDANY()?"REMEDY":"";
-(()=>{try{const q=new URLSearchParams(location.search),s=(q.get("src")||"").toUpperCase(),p=q.get("p")||document.documentElement.dataset.p;if(s==="REMEDY"&&p){const it=ITEMS.find(x=>x.id===p);if(it){const add=ITEMS.filter(x=>x.id===p||(it.vg&&x.vg===it.vg)).map(x=>x.id),ids=[...new Set(RIDS().concat(add))];localStorage.setItem("rax3d_src",JSON.stringify({s:"REMEDY",ids}))}}}catch(_){}})();
+const RMIDX=()=>cart.map((o,i)=>o.rm?i:-1).filter(i=>i>=0).join(",");
+function remView(){
+  const L=LANG==="en",list=REMIDS.map(id=>ITEMS.find(i=>i.id===id)).filter(i=>i&&!i.hid);
+  $("#ttl").textContent=L?"RAX3D at Remedy":"قطع RAX3D في ريمدي";
+  $("#main").innerHTML=`<div class="sechd"><h2>${L?"RAX3D at Remedy":"قطع RAX3D في ريمدي"}</h2><small>${list.length} ${L?"pieces":"قطع"}</small></div><p class="inote">${L?"Pick your piece and colour, pay online, and collect it from the Remedy branch (no delivery).":"اختر قطعتك ولونك، وادفع أونلاين، واستلمها من فرع ريمدي (بدون توصيل)."}</p><div class="grid">${list.map(card).join("")}</div>`;
+}
+(()=>{try{const q=new URLSearchParams(location.search);if((q.get("src")||"").toUpperCase()==="REMEDY"){const p=q.get("p")||document.documentElement.dataset.p,h=[{v:"home"},{v:"rem",r:1}];if(p&&REMIDS.includes(p)&&ITEMS.some(x=>x.id===p))h.push({v:"item",id:p,r:1});hist=h;hi=h.length-1}}catch(_){}})();
 function sizeText(o,en){if(o.size)return o.size+(en?" mm":" مم");const it=ITEMS.find(i=>i.id===o.id);return it&&it.d?(en?"Original — ":"الأصلي — ")+it.d.join(" × ")+(en?" mm":" مم"):(en?"Original":"الأصلي")}
 function msgEN(){return "Hello RAX3D 👋\n\nI'd like to order the following:\n\n"+(CUST?`\n* Name: ${CUST.n}\n* Mobile: ${CUST.p}\n`:"")+cart.map(o=>`\n* Piece: ${tr(o.name)}\n* Colour: ${tr(o.color)}\n* Size: ${sizeText(o,true)}\n* Quantity: ${o.qty}${isW(o)?" (wholesale)":""}${isSP(o)?"\n* Price: to be confirmed by message (mixed colours)":UP(o.id,o.qty)?`\n* Price: ${LT(o)} SAR`:""}\n* Extra options: ${o.note||"None"}`).join("\n")+(cart.some(PU)?`\n\nTotal: ${TOT()} SAR`+(cart.some(isSP)?" (excluding the special order, priced by message)":""):"")+(cart.some(isW)?"\n\n* Wholesale order: we agree the deposit (25% of the order value) and the preparation time by message":"")+"\n\nThank you."}
 let REDEEM=null,DELIV=false;const DELIV_FEE=25;
@@ -503,8 +511,8 @@ document.addEventListener("click",e=>{
  if(t.id==="cartBtn"){if(hist[hi].v!=="cart")go({v:"cart"})}
  else if(t.hasAttribute("data-home")){closeDrawer();if(hist[hi].v!=="home")go({v:"home"})}
  else if(t.dataset.cat){closeDrawer();const v=hist[hi];if(!(v.v==="cat"&&v.cat===t.dataset.cat))go({v:"cat",cat:t.dataset.cat})}
- else if(t.dataset.var){hist[hi]={v:"item",id:t.dataset.var};render(false)}
- else if(t.dataset.open)go({v:"item",id:t.dataset.open})
+ else if(t.dataset.var){hist[hi]={v:"item",id:t.dataset.var,...(RC()?{r:1}:{})};render(false)}
+ else if(t.dataset.open)go({v:"item",id:t.dataset.open,...(RC()?{r:1}:{})})
  else if(t.dataset.del!==undefined){cart.splice(+t.dataset.del,1);cartUI();cartView()}
  else if(t.id==="copy"){navigator.clipboard.writeText(msg()).then(()=>{$("#toast").textContent="تم النسخ، الصقه في الخاص"}).catch(()=>{$("#toast").textContent=msg()})}
  else if(t.classList&&t.classList.contains("out")){toastMsg(COLORS[+(t.dataset.c||t.dataset.c3||t.dataset.mc)][0]+" غير متوفر حالياً")}
@@ -535,8 +543,8 @@ document.addEventListener("click",e=>{
   if(mcN.length){const mn=(($("#mcNote")||{}).value||"").trim().slice(0,110);nt=("🎨 طلب خاص — ألوان مختلفة: "+mcN.join("، ")+(mn?" | "+mn:"")+(nt?" | "+nt:"")).slice(0,200)}
   const lt=LT_IDS[cur.it.id]&&PRICE.dletters?(cur.lt||"").replace(/[^A-Z]/g,"").slice(0,3):"",lci=cur.lc||LTC;
   if(lt)nt=("✍️ الحروف: "+lt+" — لون الحروف: "+COLORS[lci][0]+(nt?" | "+nt:"")).slice(0,200);
-  const line={id:cur.it.id,name:cur.it.name+(cur.it.vl?` (${cur.it.vl})`:""),color:mcN.length?"ألوان متعددة":ctxt(),ci:cur.color,qty:cur.qty,size:sz,note:nt};
-  const same=cart.some(x=>x.id===line.id&&x.ci===line.ci&&(x.size||"")===(line.size||"")&&(x.note||"")===(line.note||""));
+  const line={id:cur.it.id,name:cur.it.name+(cur.it.vl?` (${cur.it.vl})`:""),color:mcN.length?"ألوان متعددة":ctxt(),ci:cur.color,qty:cur.qty,size:sz,note:nt,rm:RC()?1:undefined};
+  const same=cart.some(x=>x.id===line.id&&x.ci===line.ci&&(x.size||"")===(line.size||"")&&(x.note||"")===(line.note||"")&&!!x.rm===!!line.rm);
   if(!same&&cart.length>=40){toastMsg("السلة وصلت الحد الأقصى 40 سطرًا، أرسل الطلب بالخاص");return}
   const L=addLine(line);
   if(lt)addLine({id:"dletters",name:"إضافة كتابة حروف: "+lt,color:COLORS[lci][0],ci:lci,qty:line.qty,size:"",note:("✍️ "+lt+" على "+line.name).slice(0,200)});
@@ -1009,7 +1017,7 @@ async function orevUI(){const L=LANG==="en",box=document.createElement("div");bo
 (()=>{try{const q=new URLSearchParams(location.search);if(q.get("rv")){RVO=(q.get("rv")||"").replace(/\D/g,"").slice(0,8);RVI=/^\d$/.test(q.get("i")||"")?+q.get("i"):-1;if(RVO)setTimeout(()=>openPol("orev"),500)}}catch(_){}})();
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.distask){const it=ITEMS.find(x=>x.id===t.dataset.distask),L=LANG==="en";copyText(L?`Hello RAX3D 👋\n\nI'd like to order giveaways:\n\n* Piece: ${tr(it.name)}\n${$("#dpanel")&&+$("#dpanel").dataset.n?`* Design no.: ${$("#dpanel").dataset.n}\n`:""}* Add-on: ${dAdd()[1]}\n* Quantity (50 or more): ${$("#dpanel")?$("#dpanel").dataset.q:""}\n* Occasion / date: `:`مرحبًا RAX3D 👋\n\nأرغب بطلب توزيعات:\n\n* القطعة: ${it.name}\n${$("#dpanel")&&+$("#dpanel").dataset.n?`* رقم التصميم: ${$("#dpanel").dataset.n}\n`:""}* الإضافة: ${dAdd()[2]}\n* العدد (50 حبة فأكثر): ${$("#dpanel")?$("#dpanel").dataset.q:""}\n* المناسبة وموعدها: `);pickChannel(false);return}
- if(t.dataset.edit){go({v:"edit",id:t.dataset.edit});return}
+ if(t.dataset.edit){go({v:"edit",id:t.dataset.edit,...(RC()?{r:1}:{})});return}
  if(t.dataset.pol)openPol(t.dataset.pol);else if(t.id==="pclose"||t.id==="pok")$("#pbg").hidden=true;
  else if(t.hasAttribute("data-shop")){const h=document.getElementById("newHd");if(h)h.scrollIntoView({behavior:"smooth",block:"start"})}});
 document.getElementById("pbg").addEventListener("click",e=>{if(e.target.id==="pbg")e.target.hidden=true});
@@ -1191,7 +1199,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const b=document.body;if(window.LENIS)open?LENIS.stop():LENIS.start();if(open){y=scrollY;b.style.position="fixed";b.style.top=-y+"px";b.style.left="0";b.style.right="0";b.style.overflow="hidden"}
   else{b.style.position=b.style.top=b.style.left=b.style.right=b.style.overflow="";scrollTo(0,y)}};
  const mo=new MutationObserver(sync);ids.forEach(i=>{const e=document.getElementById(i);if(e)mo.observe(e,{attributes:true,attributeFilter:["hidden"]})})})();
-try{const pid=new URLSearchParams(location.search).get("p")||document.documentElement.dataset.p;if(pid&&ITEMS.some(i=>i.id===pid)){hist=[{v:"home"},{v:"item",id:pid}];hi=1}}catch(_){}
+try{const pid=new URLSearchParams(location.search).get("p")||document.documentElement.dataset.p;if(pid&&!hist[hi].r&&ITEMS.some(i=>i.id===pid)){hist=[{v:"home"},{v:"item",id:pid}];hi=1}}catch(_){}
 try{const kv=sessionStorage.getItem("rax3d_keepview");if(kv){sessionStorage.removeItem("rax3d_keepview");const h=JSON.parse(kv);if(h&&((h.v==="item"||h.v==="edit")&&ITEMS.some(i=>i.id===h.id)||h.v==="cat"&&typeof h.cat==="string")){hist=[{v:"home"},{v:h.v,id:h.id,cat:h.cat}];hi=1}}}catch(_){}
 /* ---- motion: GSAP + ScrollTrigger + Lenis (skipped for reduced-motion or if libs fail to load) ---- */
 (()=>{
@@ -1296,7 +1304,7 @@ document.addEventListener("click",async e=>{
  Moyasar.init({element:"#paymysr",amount:payTotal()*100,currency:"SAR",description:"RAX3D "+ref,publishable_api_key:PAY.pk,
   callback_url:location.origin+"/?pay=done",methods:PAY.methods,supported_networks:["visa","mastercard","mada"],
   ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
-  metadata:{ref,name:n,phone:p,...(SRC()?{src:SRC(),rm:cart.filter(o=>RID(o.id)).map(o=>o.id).join(",").slice(0,200)}:{}),...(PAY.modes||RMD()?{mode:PMODE}:{}),items:cart.map(o=>o.id+"x"+o.qty).join(",").slice(0,400),cols:cart.map(o=>o.id+":"+(o.color||"")).join(",").slice(0,250)},
+  metadata:{ref,name:n,phone:p,...(SRC()?{src:SRC(),rm:RMIDX()}:{}),...(PAY.modes||RMD()?{mode:PMODE}:{}),items:cart.map(o=>o.id+"x"+o.qty).join(",").slice(0,400),cols:cart.map(o=>o.id+":"+(o.color||"")).join(",").slice(0,250)},
   on_completed:async pay=>{await payConfirm(pay.id)}})
 });
 const FORMS={cod:$("#codform").innerHTML,pay:$("#payform").innerHTML};
@@ -1314,7 +1322,7 @@ document.addEventListener("click",async e=>{
  t.disabled=true;codMsg("جاري إرسال طلبك…");
  const ref=orderCode();
  let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){codMsg("تعذّر التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.",true);t.disabled=false;return}}
- try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:codCart().map(o=>({id:o.id,qty:o.qty,color:o.color})),...(SRC()?{src:SRC(),rm:cart.filter(o=>RID(o.id)).map(o=>o.id).join(",").slice(0,200)}:{})})});
+ try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:codCart().map(o=>({id:o.id,qty:o.qty,color:o.color})),...(SRC()?{src:SRC(),rm:RMIDX()}:{})})});
   const j=await r.json();
   if(j.ok){const RL=rcptLines(codCart());cart.length=0;OREF="";cartUI();$("#codform").innerHTML=`<p class="total">وصلنا طلبك ✓</p><p class="inote">رقم طلبك <b dir="ltr">ORD-${+j.num}</b>. بنتواصل معك لتأكيد التجهيز وموعد الاستلام، وتدفع عند الاستلام.</p>`+(RL.length?receiptHtml(+j.num,RL,codFee(),false):"");render(false);return}
   codMsg(j.reason==="captcha"?"ما تم التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.":j.reason==="fields"?"تأكد من الاسم والجوال.":j.reason==="limit"?"وصلت للحد اليومي لطلبات الدفع عند الاستلام. تواصل معنا بالخاص.":j.reason==="max"?"الطلبات الكبيرة ما تمشي بالدفع عند الاستلام، ادفع أونلاين أو أرسل الطلب بالخاص.":"ما تم إرسال الطلب، جرّب مرة ثانية أو أرسله بالخاص.",true)

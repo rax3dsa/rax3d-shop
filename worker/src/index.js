@@ -525,7 +525,7 @@ async function cod(req, env, out) {
     if (!u || !(q >= 1 && q <= 500)) return out({ ok: false, reason: 'item' }, 400);
     sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) });
   }
-  const rmdTotal = srcIn ? rows.filter(r => !rmIds.length || rmIds.includes(r.id)).reduce((a, r) => a + r.u * r.q, 0) : 0, src = rmdTotal > 0 ? srcIn : '';
+  const rmdTotal = srcIn ? rows.filter((r, i) => rmIds.includes(String(i))).reduce((a, r) => a + r.u * r.q, 0) : 0, src = rmdTotal > 0 ? srcIn : '';
   const ship = COD_SHIP_FEE, total = sub + ship;
   // unpaid COD orders earn loyalty points at once, so one fake order of 40 items x 500 pcs could mint huge points.
   // Cap the COD order value (COD_MAX riyals, default 1500, 0 = no cap); bigger orders pay online or go by DM.
@@ -754,7 +754,7 @@ async function confirmCore(b, env, out, flag) {
       return out({ ok: false, reason, paid: true }, 400);
     };
     const md = p.metadata || {}, rmd = srcOf(md.src);   // ريمدي: قطع قائمة الشراكة (md.rm) تُستلم من فرعه بلا توصيل، وبقية القطع بحسب اختيار العميل
-    const rmIds = String(md.rm || '').split(',').filter(Boolean), isR = id => !!rmd && (rmIds.length ? rmIds.includes(id) : true);
+    const rmIds = String(md.rm || '').split(',').filter(Boolean), isR = i => !!rmd && rmIds.includes(String(i));   // rm = أرقام أسطر السلة التي أُضيفت من صفحة ريمدي
     if (md.custom) return customPaid(b, p, md, env, out, refuse);
     if (!/^RX-[A-Z0-9]{5}$/.test(b.ref || '')) b.ref = md.ref;
     if (!Array.isArray(b.cart) || !b.cart.length) {
@@ -766,12 +766,12 @@ async function confirmCore(b, env, out, flag) {
 
     // 2) what the cart should cost, from the live site prices
     const pr = await prices(); let total = 0, rmdTotal = 0; const lines = [], rows = [];
-    for (const o of b.cart) {
+    for (const [ix, o] of b.cart.entries()) {
       const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
-      total += u * q; if (isR(String(o.id))) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 30))}) = ${u * q} ريال`);
+      total += u * q; if (isR(ix)) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 30))}) = ${u * q} ريال`);
     }
-    const hasOther = rows.some(r => !isR(r.id)), mode = ((rmd && !hasOther) || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
+    const hasOther = rows.some((r, i) => !isR(i)), mode = ((rmd && !hasOther) || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
     total += ship;
 
     const info = `<p>طريقة الاستلام: <b>${mode === 'pickup' ? ((rmd && !hasOther) ? '🏪 استلام من فرع ريمدي (REMEDY): بدون توصيل' : '🏪 استلام مباشر (بدون رسوم توصيل)') : '🚚 توصيل (' + SHIP_FEE + ' ريال)'}</b>${rmdTotal > 0 && hasOther ? '<br>🏪 قطع ريمدي (REMEDY): تُستلم من فرع ريمدي بلا توصيل' : ''}<br>رقم الطلب: <b>${esc(b.ref)}</b><br>الاسم: ${esc((c.name || '').slice(0, 60))}<br>الجوال: ${esc((c.phone || '').slice(0, 20))}<br>المدينة: ${esc((c.city || '').slice(0, 40))}<br>العنوان: ${esc((c.address || '').slice(0, 200))}</p><p>${lines.join('<br>')}</p><p>المدفوع: <b>${p.amount / 100} ${esc(p.currency)}</b> · طريقة الدفع: ${esc(p.source?.type || '')} · رقم الدفعة: ${esc(p.id)}</p>`;
