@@ -481,8 +481,8 @@ const SRC=()=>RMDANY()?"REMEDY":"";
 const RMIDX=()=>cart.map((o,i)=>o.rm?i:-1).filter(i=>i>=0).join(",");
 function remView(){
   const L=LANG==="en",list=REMIDS.map(id=>ITEMS.find(i=>i.id===id)).filter(i=>i&&!i.hid);
-  $("#ttl").textContent=L?"RAX3D at Remedy":"قطع RAX3D في ريمدي";
-  $("#main").innerHTML=`<div class="sechd"><h2>${L?"RAX3D at Remedy":"قطع RAX3D في ريمدي"}</h2><small>${list.length} ${L?"pieces":"قطع"}</small></div><p class="inote">${L?"Pick your piece and colour, pay online, and collect it from the Remedy branch (no delivery).":"اختر قطعتك ولونك، وادفع أونلاين، واستلمها من فرع ريمدي (بدون توصيل)."}</p><div class="grid">${list.map(card).join("")}</div>`;
+  $("#ttl").textContent=L?"RAX3D at Remedy":"قطع RAX3D في Remedy";
+  $("#main").innerHTML=`<div class="sechd"><h2>${L?"RAX3D at Remedy":"قطع RAX3D في Remedy"}</h2><small>${list.length} ${L?"pieces":"قطع"}</small></div><p class="inote">${L?"Pick your piece and colour, pay online, and collect it from the Remedy branch (no delivery).":"اختر قطعتك ولونك، وادفع أونلاين، واستلمها من فرع ريمدي (بدون توصيل)."}</p><div class="grid">${list.map(card).join("")}</div>`;
 }
 (()=>{try{const q=new URLSearchParams(location.search);if((q.get("src")||"").toUpperCase()==="REMEDY"){const p=q.get("p")||document.documentElement.dataset.p,h=[{v:"home"},{v:"rem",r:1}];if(p&&REMIDS.includes(p)&&ITEMS.some(x=>x.id===p))h.push({v:"item",id:p,r:1});hist=h;hi=h.length-1}}catch(_){}})();
 function sizeText(o,en){if(o.size)return o.size+(en?" mm":" مم");const it=ITEMS.find(i=>i.id===o.id);return it&&it.d?(en?"Original — ":"الأصلي — ")+it.d.join(" × ")+(en?" mm":" مم"):(en?"Original":"الأصلي")}
