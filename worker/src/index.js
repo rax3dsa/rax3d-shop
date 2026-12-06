@@ -531,7 +531,7 @@ async function cod(req, env, out) {
   for (const o of b.cart) {
     const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
     if (!u || !(q >= 1 && q <= 500)) return out({ ok: false, reason: 'item' }, 400);
-    sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) });
+    sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) });
   }
   const ship = COD_SHIP_FEE, total = sub + ship;
   // unpaid COD orders earn loyalty points at once, so one fake order of 40 items x 500 pcs could mint huge points.
@@ -776,7 +776,7 @@ async function confirmCore(b, env, out, flag) {
     for (const o of b.cart) {
       const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
-      total += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 30))}) = ${u * q} ريال`);
+      total += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 160))}) = ${u * q} ريال`);
     }
     const mode = (p.metadata && p.metadata.mode === 'pickup') ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
     total += ship;
@@ -796,7 +796,7 @@ async function confirmCore(b, env, out, flag) {
         if (done) { num = done.data.num; dup = true }
         else {
           num = await reserveNumber(env);
-          const order = { num, paymentId: b.paymentId, ref: b.ref, amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 30) })), at: new Date().toISOString() };
+          const order = { num, paymentId: b.paymentId, ref: b.ref, amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 160) })), at: new Date().toISOString() };
           // the payment marker is created first and acts as a lock: a second confirm for the same payment (double tap, or the paid webhook) stops here
           if (!(await ghCreate(env, 'online/pay_' + b.paymentId + '.json', { num }, 'ربط الدفعة بالطلب ORD-' + num))) { const w = await ghRead(env, 'online/pay_' + b.paymentId + '.json'); return out({ ok: true, num: w ? w.data.num : null, dup: true }) }
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
@@ -815,7 +815,7 @@ async function confirmCore(b, env, out, flag) {
     const nm = await names();
     const label = num ? 'ORD-' + num : b.ref;
     const msg = [`طلب مدفوع ${label}`, `* الاسم: ${(c.name || '').slice(0, 60)}`, `* الجوال: ${(c.phone || '').slice(0, 20)}`,
-      ...b.cart.map(o => `\n* القطعة: ${nm[o.id]?.n || o.id}\n* اللون: ${String(o.color || 'كما بالصورة').slice(0, 30)}\n* الكمية: ${Math.floor(+o.qty)}`)].join('\n');
+      ...b.cart.map(o => `\n* القطعة: ${nm[o.id]?.n || o.id}\n* اللون: ${String(o.color || 'كما بالصورة').slice(0, 160)}\n* الكمية: ${Math.floor(+o.qty)}`)].join('\n');
     const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
     const invoice = invoiceHtml({ label, date: today, name: c.name || '', phone: c.phone || '', rows: rows.map(r => ({ ...r, name: nm[r.id]?.n || r.id })), sub: total - ship, ship, total, bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : (p.source?.type || '')) });
     const html = invoice + `<hr style="margin:26px 0;border:0;border-top:1px dashed #ccc"><p>طلب مدفوع <b>${esc(label)}</b>${num ? '' : ' (بدون رقم فاتورة، تعذّر حجز الرقم)'}</p>` + info.replace(esc(b.ref), esc(label)) +

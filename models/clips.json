@@ -1,1 +1,1 @@
-{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/clips.bin","nv":30051,"ni":[181422],"hasKeep":false}
+{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/clips.bin","nv":30051,"ni":[101730,79692],"hasKeep":false,"keeps":[{"color":"#8f969a","name":"keep-p1"}]}
