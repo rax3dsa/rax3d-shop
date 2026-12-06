@@ -920,7 +920,18 @@ let PTS=null;
 const TIERS=[["برونزي","Bronze","🥉",0],["ذهبي","Gold","🥇",1000],["أسطوري","Legendary","👑",3000]];let TIER=null,SPEND=0;
 const tierTxt=()=>{if(TIER==null)return"";const L=LANG==="en",t=TIERS[TIER],nx=TIERS[TIER+1];return t[2]+" "+(L?t[1]:t[0])+(nx?" · "+(L?nx[1]+" in "+Math.max(0,nx[3]-SPEND)+" SAR more":"باقي "+Math.max(0,nx[3]-SPEND)+" ريال للمستوى "+nx[0]):" · "+(L?"top tier":"أعلى مستوى"))};
 const ptsTxt=()=>PTS==null?"":(LANG==="en"?"⭐ Your balance: "+PTS+" points":"⭐ رصيدك: "+PTS+" نقطة")+(TIER!=null?" · "+tierTxt():"");
-function paintPts(){const t=ptsTxt();document.querySelectorAll("[data-pts]").forEach(e=>{e.textContent=t;e.hidden=!t});document.querySelectorAll("[data-ptsn]").forEach(e=>{e.textContent=PTS==null?"":" · ⭐ "+PTS})}
+/* loyalty card in the account window: tier colours, big balance, progress to the next reward (1000 / 3000 / 5000, same limits as openPtsOffer) and to the next tier */
+const LOYR=[[1000,"خصم 10 ريال","SAR 10 off"],[3000,"توصيل مجاني","Free delivery"],[5000,"قطعة مجانية حتى 250 ريال","A free piece up to 250 SAR"]];
+function ptsCard(){if(PTS==null)return"";const L=LANG==="en",t=TIER==null?0:TIER,T=TIERS[t],nx=TIERS[t+1],max=LOYR[LOYR.length-1][0],pct=Math.min(100,PTS/max*100);
+ const nr=LOYR.find(r=>PTS<r[0]);let msg;
+ if(nr)msg=L?`<b>${nr[0]-PTS}</b> points left for: ${nr[2]}`:`باقي <b>${nr[0]-PTS}</b> نقطة على: ${nr[1]}`;
+ else msg=L?"🎁 You can redeem a free piece with this order":"🎁 تقدر تستبدل قطعة مجانية مع طلبك";
+ const ticks=LOYR.map(r=>`<i class="${PTS>=r[0]?"on":""}" style="inset-inline-start:${r[0]/max*100}%"></i>`).join("");
+ const lab=LOYR.map(r=>`<span style="inset-inline-start:${r[0]/max*100}%">${r[0]}</span>`).join("");
+ let tier="";if(TIER!=null){const tp=nx?Math.min(100,Math.max(0,(SPEND-T[3])/(nx[3]-T[3])*100)):100;
+  tier=`<div class="lt"><span>${nx?(L?`${Math.max(0,nx[3]-SPEND)} SAR to ${nx[1]} ${nx[2]}`:`باقي ${Math.max(0,nx[3]-SPEND)} ريال للمستوى ${nx[0]} ${nx[2]}`):(L?"Top tier reached ✨":"وصلت لأعلى مستوى ✨")}</span><span class="lb"><u style="width:${tp}%"></u></span></div>`}
+ return`<div class="lc-h"><span class="lc-t">${TIER!=null?T[2]+" "+(L?T[1]:T[0]):"⭐"}</span><span class="lc-l">${L?"Loyalty balance":"رصيد الولاء"}</span></div><div class="lc-n"><b>${PTS}</b><span>${L?"points":"نقطة"}</span></div><div class="lc-bar"><span class="lb"><u style="width:${pct}%"></u>${ticks}</span><span class="lc-k">${lab}</span></div><div class="lc-m">${msg}</div>${tier}`}
+function paintPts(){const cd=ptsCard();document.querySelectorAll("[data-ptscard]").forEach(e=>{e.innerHTML=cd;e.dataset.t=TIER==null?0:TIER;e.hidden=!cd});const t=ptsTxt();document.querySelectorAll("[data-pts]").forEach(e=>{e.textContent=t;e.hidden=!t});document.querySelectorAll("[data-ptsn]").forEach(e=>{e.textContent=PTS==null?"":" · ⭐ "+PTS})}
 /* key = PBKDF2-SHA256(normalised mobile, fixed app-wide salt, 300k iterations, 32-byte hex). MUST match ptsKey() in the invoicing app (/index.html). */
 const PTS_SALT="RAX3D|loyalty-points|v2|7f3c9a1e",PTS_ITER=300000;
 async function ptsKey(ph){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(normPhone(ph)),"PBKDF2",false,["deriveBits"]);
