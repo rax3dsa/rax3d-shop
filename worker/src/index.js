@@ -530,6 +530,7 @@ async function cod(req, env, out) {
   { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
   if (name.length < 2 || !/^(05\d{8}|\+?9665\d{8})$/.test(phone)) return out({ ok: false, reason: 'fields' }, 400);
   if (!(await turnstileOk(env, b.ts, req.headers.get('CF-Connecting-IP') || ''))) return out({ ok: false, reason: 'captcha' }, 403);
+  if (srcIn && rmIds.length) return out({ ok: false, reason: 'rmcod' }, 400);   // عقد ريمدي 2.2: لا دفع عند الاستلام لقطع الرف
   const pr = await prices(); let sub = 0; const rows = [];
   for (const o of b.cart) {
     const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
