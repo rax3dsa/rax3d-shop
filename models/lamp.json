@@ -1,1 +1,1 @@
-{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/lamp.bin","nv":21411,"ni":[128568],"hasKeep":false}
+{"type":"mesh","scale":0.01,"fmt":"dv1","bin":"models/lamp.bin","nv":21411,"ni":[120000,4638,3930],"hasKeep":false,"keeps":[{"color":"#8f969a","name":"keep-p1"},{"color":"#8f969a","name":"keep-p2"}]}

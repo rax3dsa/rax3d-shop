@@ -284,6 +284,17 @@ async function pollState(env) {
   return PLC;
 }
 const pollOpen = p => p && p.id && Array.isArray(p.opts) && p.opts.length >= 2 && typeof p.end === 'string' && riyadhDay() <= p.end;
+// loyalty.json (written by the invoicing app): { v:1, cards:[{id,on,t,s,l:[..],te,se,le:[..]}], notes:[..], ne:[..] }. Display text only; the redeem thresholds stay fixed in the apps.
+let LYC = { t: 0, d: null };
+const lyClean = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, n).map(x => String(x == null ? '' : x).slice(0, m)).filter(x => x.trim());
+async function loyaltyGet(env, out) {
+  if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, cfg: null });
+  const now = Date.now();
+  if (now - LYC.t > 60000) { try { const a = await ghRead(env, 'loyalty.json'); LYC = { t: now, d: a ? a.data : null } } catch (e) { return out({ ok: false, reason: 'error' }, 502) } }
+  const d = LYC.d; if (!d || !Array.isArray(d.cards)) return out({ ok: true, cfg: null });
+  const cards = d.cards.slice(0, 3).map(c => ({ id: String(c.id || '').slice(0, 10), on: c.on !== false, t: String(c.t || '').slice(0, 60), s: String(c.s || '').slice(0, 80), l: lyClean(c.l, 8, 160), te: String(c.te || '').slice(0, 60), se: String(c.se || '').slice(0, 80), le: lyClean(c.le, 8, 160) }));
+  return out({ ok: true, cfg: { cards, notes: lyClean(d.notes, 6, 160), ne: lyClean(d.ne, 6, 160) } });
+}
 async function pollGet(env, out) {
   if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: true, poll: null });
   let st; try { st = await pollState(env) } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
@@ -523,7 +534,7 @@ async function cod(req, env, out) {
   for (const o of b.cart) {
     const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
     if (!u || !(q >= 1 && q <= 500)) return out({ ok: false, reason: 'item' }, 400);
-    sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) });
+    sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) });
   }
   const rmdTotal = srcIn ? rows.filter((r, i) => rmIds.includes(String(i))).reduce((a, r) => a + r.u * r.q, 0) : 0, src = rmdTotal > 0 ? srcIn : '';
   const ship = COD_SHIP_FEE, total = sub + ship;
@@ -707,6 +718,7 @@ async function handle(req, env, ctx) {
     if (req.method === 'POST' && path === '/points') return points(req, env, out);
     if (req.method === 'POST' && path === '/orders') return ordersPost(req, env, out);
     if (req.method === 'GET' && path === '/poll') return pollGet(env, out);
+    if (req.method === 'GET' && path === '/loyalty') return loyaltyGet(env, out);
     if (req.method === 'POST' && path === '/vote') return votePost(req, env, out);
     if (req.method === 'POST' && path === '/review') return reviewPost(req, env, out);
     if (req.method === 'POST' && path === '/review/order') return orderReviewPost(req, env, out);
@@ -769,7 +781,7 @@ async function confirmCore(b, env, out, flag) {
     for (const [ix, o] of b.cart.entries()) {
       const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
-      total += u * q; if (isR(ix)) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 30) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 30))}) = ${u * q} ريال`);
+      total += u * q; if (isR(ix)) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 160))}) = ${u * q} ريال`);
     }
     const hasOther = rows.some((r, i) => !isR(i)), mode = ((rmd && !hasOther) || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
     total += ship;
@@ -789,7 +801,7 @@ async function confirmCore(b, env, out, flag) {
         if (done) { num = done.data.num; dup = true }
         else {
           num = await reserveNumber(env);
-          const src = rmdTotal > 0 ? srcOf(md.src) : '', order = { num, paymentId: b.paymentId, ref: b.ref, ...(src ? { src, rmdTotal } : {}), amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 30) })), at: new Date().toISOString() };
+          const src = rmdTotal > 0 ? srcOf(md.src) : '', order = { num, paymentId: b.paymentId, ref: b.ref, ...(src ? { src, rmdTotal } : {}), amount: p.amount / 100, currency: p.currency, method: p.source?.type || '', customer: { name: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), city: (c.city || '').slice(0, 40), address: (c.address || '').slice(0, 200) }, cart: b.cart.map(o => ({ id: String(o.id), qty: Math.floor(+o.qty), color: String(o.color || '').slice(0, 160) })), at: new Date().toISOString() };
           // the payment marker is created first and acts as a lock: a second confirm for the same payment (double tap, or the paid webhook) stops here
           if (!(await ghCreate(env, 'online/pay_' + b.paymentId + '.json', { num }, 'ربط الدفعة بالطلب ORD-' + num))) { const w = await ghRead(env, 'online/pay_' + b.paymentId + '.json'); return out({ ok: true, num: w ? w.data.num : null, dup: true }) }
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
@@ -808,7 +820,7 @@ async function confirmCore(b, env, out, flag) {
     const nm = await names();
     const label = num ? 'ORD-' + num : b.ref;
     const msg = [`طلب مدفوع ${label}`, `* الاسم: ${(c.name || '').slice(0, 60)}`, `* الجوال: ${(c.phone || '').slice(0, 20)}`,
-      ...b.cart.map(o => `\n* القطعة: ${nm[o.id]?.n || o.id}\n* اللون: ${String(o.color || 'كما بالصورة').slice(0, 30)}\n* الكمية: ${Math.floor(+o.qty)}`)].join('\n');
+      ...b.cart.map(o => `\n* القطعة: ${nm[o.id]?.n || o.id}\n* اللون: ${String(o.color || 'كما بالصورة').slice(0, 160)}\n* الكمية: ${Math.floor(+o.qty)}`)].join('\n');
     const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
     const invoice = invoiceHtml({ label, date: today, name: c.name || '', phone: c.phone || '', rows: rows.map(r => ({ ...r, name: nm[r.id]?.n || r.id })), sub: total - ship, ship, total, bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : (p.source?.type || '')) });
     const html = invoice + `<hr style="margin:26px 0;border:0;border-top:1px dashed #ccc"><p>طلب مدفوع <b>${esc(label)}</b>${num ? '' : ' (بدون رقم فاتورة، تعذّر حجز الرقم)'}</p>` + info.replace(esc(b.ref), esc(label)) +
