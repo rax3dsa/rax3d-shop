@@ -20,6 +20,18 @@ const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
       n++;
     }
     console.log('sitemap urls checked:', n);
+
+    // 1b) static pages must carry the same CSS as index.html (they embed a copy; stale copies show old styling to visitors who land on them)
+    const css = (h) => [...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].replace(/\s+/g, ' ').trim()).join('\n');
+    const ref = css(await (await ctx.request.get(BASE + '/index.html')).text());
+    const stat = urls.filter(u => /\/(p-[^/]+|c-[^/]+|en|en-[^/]+)\.html$/.test(u));
+    let stale = 0;
+    for (const u of stat) {
+      const r = await ctx.request.get(u).catch(() => null);
+      if (r && r.status() < 400 && css(await r.text()) !== ref) { stale++; if (stale <= 10) note('static page CSS differs from index.html: ' + u.replace(BASE, '')); }
+    }
+    if (stale > 10) note('... and ' + (stale - 10) + ' more static pages with stale CSS (regenerate them with the SEO build)');
+    console.log('static pages compared:', stat.length, 'stale:', stale);
   } catch (e) { note('sitemap: ' + e.message); }
 
   // 2) piece list from the live page
