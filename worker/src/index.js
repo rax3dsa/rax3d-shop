@@ -618,7 +618,7 @@ async function customGet(id, env, out) {
   if (!f) return out({ ok: false, reason: 'none' }, 404);
   const c = f.data;
   const lp = /^05\d{8}$/.test(String(c.phone || '')) ? String(c.phone).slice(0, 2) + '•••••' + String(c.phone).slice(-3) : '';
-  return out({ ok: true, status: c.status || 'open', name: String(c.name || '').slice(0, 60), phoneMask: lp, desc: String(c.desc || '').slice(0, 1200), price: +c.price, img: String(c.img || '').slice(0, 400000), num: c.status && c.status !== 'open' ? c.num || null : null });
+  return out({ ok: true, status: c.status || 'open', name: String(c.name || '').slice(0, 60), phoneMask: lp, desc: String(c.desc || '').slice(0, 1200), price: +c.price, nocod: c.rem === 1 ? 1 : 0, img: String(c.img || '').slice(0, 400000), num: c.status && c.status !== 'open' ? c.num || null : null });
 }
 // the order number is only handed out after the payment/COD, so the record also keeps it for the second visit to the link
 async function customDone(env, id, status, num, extra) {
@@ -637,6 +637,7 @@ async function customCod(req, env, out) {
   if (!f) return out({ ok: false, reason: 'none' }, 404);
   const c = f.data, price = Math.round(+c.price);
   if (!(price >= 1 && price <= 50000)) return out({ ok: false, reason: 'bad' }, 400);
+  if (c.rem === 1) return out({ ok: false, reason: 'nocod' }, 403);   // عقد الرف 2.2: لا دفع عند الاستلام
   if ((c.status || 'open') !== 'open') return out({ ok: false, reason: 'used', num: c.num || null }, 409);
   // the client the owner typed in the invoicing app wins: loyalty points follow that phone
   if (/^05\d{8}$/.test(String(c.phone || ''))) { name = String(c.name || name).slice(0, 60); phone = String(c.phone) }

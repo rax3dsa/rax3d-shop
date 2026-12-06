@@ -482,7 +482,9 @@ function flashPart(k){if(!V.obj||!V.on||V.id!==(cur&&cur.it.id))return;const ms=
 const FIXED_PARTS=new Set(["snoopy"]); /* parts that keep their colour; only the main mesh changes */
 const PARTCOL=new Set(["nutbowl","clips","knobs","xkit","lamp","ks1","ks2","ks3","batbox","ttt"]); /* PARTCOL: every piece made of several physical parts: the customer colours each part (owner 12-06); parts named keep-p* follow the main colour until coloured */
 /* old note: */ /* part tabs switched off by the owner (11-07) */
-function partsUI(){const b=$("#partsBox"),mo=$("#mainOpt"),ph=$("#partHint");if(ph)ph.hidden=!(cur&&V.id===cur.it.id&&((V.parts&&V.parts.length)||(MODELS[cur.it.id]&&MODELS[cur.it.id].two)));if(!b)return;
+function partsUI(){const b=$("#partsBox"),y=window.scrollY,h=b?b.offsetHeight:0;if(b&&h)b.style.minHeight=h+"px";try{partsUI0()}finally{const fix=()=>{if(Math.abs(window.scrollY-y)>2){if(window.LENIS)LENIS.scrollTo(y,{immediate:true,force:true});else window.scrollTo(0,y)}};fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(()=>{fix();if(b)b.style.minHeight=""})})}}
+/* the part tabs are re-rendered on every tap; keep the page where it was (iOS Safari jumped to the top) */
+function partsUI0(){const b=$("#partsBox"),mo=$("#mainOpt"),ph=$("#partHint");if(ph)ph.hidden=!(cur&&V.id===cur.it.id&&((V.parts&&V.parts.length)||(MODELS[cur.it.id]&&MODELS[cur.it.id].two)));if(!b)return;
  if(!cur||!V.parts||V.id!==cur.it.id||!PARTCOL.has(cur.it.id)){b.hidden=true;if(mo)mo.hidden=false;const st0=$("#v3dStage"),pv0=$("#pv");if(V.on&&cur&&V.id===cur.it.id){if(st0)st0.hidden=false;if(pv0)pv0.style.visibility="hidden"}return}
 
  if(!V.parts.length||FIXED_PARTS.has(cur.it.id)){/* single-part model: base colour (photo look) or another colour (3D preview) */

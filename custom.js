@@ -31,7 +31,7 @@
     <label class="mode"><input type="radio" name="cuMode" value="pickup"><span><span class="mt">🏪 استلام مباشر</span><small class="mf">مجاني، نتفق معك على المكان والموعد</small></span></label></fieldset>
    <div class="dmsg" id="cumsg" aria-live="polite"></div>
    <button type="button" class="btn gold" id="cuPay" style="width:100%">ادفع الآن (بطاقة / Apple Pay)</button>
-   <button type="button" class="btn alt" id="cuCod" style="margin-top:8px;width:100%">الدفع عند الاستلام</button></div>
+   ${c.nocod?"":`<button type="button" class="btn alt" id="cuCod" style="margin-top:8px;width:100%">الدفع عند الاستلام</button>`}</div>
    <div class="mysr-form" id="cumysr" hidden></div><p class="inote">الدفع عبر ميسر (مدى، البطاقات، Apple Pay). ما نحفظ بيانات بطاقتك. الرابط يعمل مرة واحدة.</p>`;
   const mode=()=>{const r=document.querySelector("input[name=cuMode]:checked");return r?r.value:""};
   const feeOf=(m,cod)=>m==="pickup"?0:(cod?(PAY.codShip==null?PAY.ship:PAY.codShip):PAY.ship);
@@ -44,7 +44,7 @@
    Moyasar.init({element:"#cumysr",amount:(c.price+v.fee)*100,currency:"SAR",description:"RAX3D custom "+id.slice(0,5),publishable_api_key:PAY.pk,callback_url:location.origin+"/?c="+id,methods:PAY.methods,supported_networks:["visa","mastercard","mada"],
     ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
     metadata:{custom:id,name:v.n,phone:v.p,mode:v.m},on_completed:async pay=>{await confirm(pay.id,c)}})};
-  document.getElementById("cuCod").onclick=async e=>{const v=read(true);if(!v)return;const t=e.currentTarget;t.disabled=true;msg("جاري إرسال طلبك…");
+  const cb=document.getElementById("cuCod");if(cb)cb.onclick=async e=>{const v=read(true);if(!v)return;const t=e.currentTarget;t.disabled=true;msg("جاري إرسال طلبك…");
    let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){msg("تعذّر التحقق الأمني. جرّب مرة ثانية.",true);t.disabled=false;return}}
    try{const r=await fetch(PAY.api+"/custom/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,ts,mode:v.m,customer:{name:v.n,phone:v.p}})});const j=await r.json();
     if(j.ok){B().innerHTML=receipt(j.num,c.price,false,v.m,v.fee);return}
