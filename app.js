@@ -1079,6 +1079,7 @@ const POL={
   <li><b>من نحن:</b> RAX3D، نشاط بوثيقة العمل الحر <span dir="ltr">FL-255870895</span>، السعودية. للتواصل: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>وش نجمع وليش:</b> الاسم ورقم الجوال لتجهيز طلبك وفاتورتك ونقاط الولاء ومتابعة الطلب. المدينة والعنوان فقط إذا اخترت التوصيل. التقييم (النجوم والتعليق) لعرضه بعد اعتمادنا له. تسجيل الدخول اختياري.</li>
   <li><b>بيانات الدفع:</b> رقم بطاقتك ما نشوفه ولا نحفظه، تعالجه بوابة الدفع ميسر مباشرة.</li>
+  <li><b>إشعارات الطلب (اختيارية):</b> لو فعّلتها من صفحة متابعة الطلب نحفظ رقم جوالك مع عنوان إشعارات جهازك فقط لنرسل لك مرحلة طلبك. نص الإشعار ثابت ولا فيه بياناتك، وتقدر توقفها من إعدادات جوالك في أي وقت.</li>
   <li><b>إحصاءات الزيارات:</b> نستخدم أداة إحصاء بلا ملفات تعريف ولا تتبّع لك بين المواقع، لنعرف عدد الزيارات والصفحات الأكثر مشاهدة فقط.</li>
   <li><b>أين تنحفظ:</b> على جهازك ولدى مزوّدي خدمات الدفع والتخزين الذين نتعامل معهم، وقد تكون خوادمهم خارج المملكة.</li>
   <li><b>كم نحفظها:</b> الطلبات والفواتير 5 سنوات لأغراض محاسبية ونظامية. الحساب والنقاط والتقييمات إلى أن تطلب حذفها (وكل نقطة تنتهي بعد 12 شهراً). سجلات الحماية من التكرار تُحذف خلال 24 ساعة.</li>
@@ -1141,6 +1142,7 @@ const POL_EN={
   <li><b>Who we are:</b> RAX3D, a freelance-licensed business (<span dir="ltr">FL-255870895</span>), Saudi Arabia. Contact: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>What we collect and why:</b> your name and mobile number to prepare your order, invoice, loyalty points and order tracking. City and address only if you choose delivery. Your review (stars and comment) to show it once we approve it. Signing in is optional.</li>
   <li><b>Payment data:</b> we never see or store your card number; the payment gateway Moyasar processes it directly.</li>
+  <li><b>Order notifications (optional):</b> if you turn them on from the order tracking page we keep your mobile number with your device's notification address, only to send you your order stage. The text is fixed and holds none of your details, and you can stop them any time from your phone settings.</li>
   <li><b>Visit statistics:</b> we use a cookie-free analytics tool that does not track you across sites, only to count visits and the most viewed pages.</li>
   <li><b>Where it is kept:</b> on your device and with the payment and storage providers we use, whose servers may be outside the Kingdom.</li>
   <li><b>How long:</b> orders and invoices 5 years (accounting and legal needs). Account, points and reviews until you ask us to delete them (each point expires after 12 months). Anti-abuse logs are deleted within 24 hours.</li>
@@ -1288,10 +1290,27 @@ async function trackUI(){const L=LANG==="en",box=document.createElement("div");b
    if(!l.length||(TRKO&&!l.some(o=>String(o.n)===TRKO))){ask(l.length&&TRKO?(L?"ORD-"+esc(TRKO)+" is not on this mobile. Use the mobile written on the invoice.":"ORD-"+esc(TRKO)+" مو على هذا الجوال. اكتب الجوال المكتوب في الفاتورة."):(L?"No orders found on this mobile yet. Check the number or try the one on the invoice.":"ما لقينا طلبات على هذا الجوال بعد. تأكد من الرقم أو جرّب الجوال المكتوب في الفاتورة."));return}
    try{if(phone&&!(CUST&&normPhone(CUST.p)===phone))localStorage.setItem("rax3d_trkph",phone)}catch(_){}
    box.innerHTML=`<label class="flab" for="trkSel">${L?"Choose your order":"اختر طلبك"}</label><select class="fin" id="trkSel">${l.map((o,i)=>`<option value="${i}">ORD-${esc(String(o.n))} · ${esc(o.d)}</option>`).join("")}</select><div id="trkOut"></div>`;
-   const k=l.findIndex(o=>String(o.n)===TRKO);if(k>=0)$("#trkSel").value=k;TRKO="";const show=()=>{$("#trkOut").innerHTML=trkDetail(l[+$("#trkSel").value])};$("#trkSel").onchange=show;show()}
+   const k=l.findIndex(o=>String(o.n)===TRKO);if(k>=0)$("#trkSel").value=k;TRKO="";const show=()=>{$("#trkOut").innerHTML=trkDetail(l[+$("#trkSel").value])};$("#trkSel").onchange=show;show();trkBell(box,phone)}
   catch(_){box.textContent=L?"Could not fetch your orders now, try again.":"تعذّر جلب طلباتك الآن، جرّب مرة ثانية."}};
  let sv="";try{sv=localStorage.getItem("rax3d_trkph")||""}catch(_){}
  if(CUST&&CUST.p)run(normPhone(CUST.p));else if(/^05\d{8}$/.test(sv))run(sv);else ask("")}
+/* order-status notifications (Web Push): opt-in from the tracking page. The worker only accepts a mobile that has an order; iPhone needs the store installed on the Home Screen first */
+async function trkBell(box,phone){const L=LANG==="en";if(!PAY.api||$("#trkBell"))return;
+ const d=document.createElement("div");d.id="trkBell";d.className="note";box.appendChild(d);
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(!("serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window)){d.textContent=ios&&!standalone?(L?"To get order notifications on iPhone, install the store on your Home Screen first, then open it from the icon.":"عشان توصلك إشعارات الطلب على الآيفون، ثبّت المتجر على الشاشة الرئيسية ثم افتحه من الأيقونة."):"";return}
+ const b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent=L?"🔔 Notify me when my order status changes":"🔔 أبلغني عند تغيّر حالة طلبي";d.appendChild(b);
+ b.onclick=async()=>{b.disabled=true;try{
+  if(await Notification.requestPermission()!=="granted"){b.disabled=false;toastMsg(L?"Notifications are blocked: allow them from the phone settings":"الإشعارات محظورة: اسمح بها من إعدادات الجوال");return}
+  const reg=await navigator.serviceWorker.ready,k=await(await fetch(PAY.api+"/push/key",{cache:"no-store"})).json();if(!k||!k.ok)throw 0;
+  const key=Uint8Array.from(atob(k.key.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.key.length%4)%4)),c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey&&String(new Uint8Array(sub.options.applicationServerKey))!==String(key)){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const ts=PAY.ts?await tsToken():null,j=sub.toJSON();
+  const r=await fetch(PAY.api+"/push/cust",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,endpoint:j.endpoint,keys:j.keys,ts})}).then(x=>x.json());
+  if(!r.ok)throw 0;d.textContent=L?"✓ Notifications are on for this phone":"✓ فُعّلت الإشعارات على هذا الجوال"
+ }catch(_){b.disabled=false;toastMsg(L?"Could not turn on notifications, try again":"تعذّر تفعيل الإشعارات، جرّب مرة ثانية")}}}
 /* ?rv=<order> (link sent on WhatsApp at delivery): the customer types the order's mobile, rates every piece (site pieces and special orders); each review waits for the owner's approval */
 let RVO="",RVI=-1,OREVPEND=0;
 async function orevUI(){const L=LANG==="en",box=document.createElement("div");box.id="orv";box.className="trk";$("#pbody").prepend(box);

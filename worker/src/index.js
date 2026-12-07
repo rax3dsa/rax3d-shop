@@ -686,11 +686,58 @@ async function customPaid(b, p, md, env, out, refuse) {
   return out({ ok: true, num, price, mode, fee, emailed: sent });
 }
 
+// ---- customer order-status notifications (Web Push) ----
+// The customer opts in from the store's tracking page (his mobile number already found an order there); the invoicing app (owner or partner) then fires ONE fixed message per stage.
+// Notification texts are fixed and carry only the order number (no names, prices or addresses). Subscriptions live in cust_push.json of the private data repo (max 500, newest kept).
+const CUST_PUSH_TXT = [
+  ['✅ تم اعتماد طلبك', 'وبدأنا نجهّزه'],
+  ['🖨️ طلبك قيد الطباعة', 'نخبرك لما تخلص'],
+  ['👌 خلصت الطباعة', 'الآن التجميع والفحص قبل التسليم'],
+  ['🎉 طلبك جاهز للتسليم', 'نتواصل معك لتحديد الاستلام'],
+  ['💛 تم تسليم طلبك', 'شكراً لتعاملك مع RAX3D']
+];
+async function custPushSub(req, env, out) {
+  { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
+  let b; try { b = await req.json() } catch { return out({ ok: false, reason: 'bad' }, 400) }
+  const ph = normPhone(b && b.phone), ep = String((b && b.endpoint) || ''), k = (b && b.keys) || {};
+  if (!/^05\d{8}$/.test(ph) || !/^https:\/\/\S{10,500}$/.test(ep) || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 200 || k.auth.length > 100) return out({ ok: false, reason: 'bad' }, 400);
+  if (!env.GH_TOKEN || !env.GH_REPO) return out({ ok: false, reason: 'off' }, 503);
+  if (!(await turnstileOk(env, b.ts, req.headers.get('CF-Connecting-IP') || ''))) return out({ ok: false, reason: 'captcha' }, 403);
+  if (!(await hourCap(env, 'rl_00000005', 60))) return out({ ok: false, reason: 'limit' }, 429);
+  let list; try { list = await ordersOf(env, ph) } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
+  if (!list.length) return out({ ok: false, reason: 'none' }, 404);   // only a mobile that has an order can subscribe
+  try {
+    await ghUpdate(env, 'cust_push.json', [], a => { a = (Array.isArray(a) ? a : []).filter(x => x && x.endpoint !== ep); a.push({ endpoint: ep, keys: { p256dh: k.p256dh, auth: k.auth }, phone: ph, t: Date.now() }); return a.slice(-500) }, 'اشتراك إشعارات عميل');
+  } catch (e) { return out({ ok: false, reason: 'error' }, 502) }
+  return out({ ok: true });
+}
+async function custPushStatus(req, env, out, og) {
+  if (og !== APP_ORIGIN) return out({ ok: false }, 403);
+  let b; try { b = await req.json() } catch { return out({ ok: false }, 400) }
+  const n = Number(b && b.n), st = Number(b && b.st), ph = normPhone(b && b.phone), ep = String((b && b.endpoint) || '');
+  if (!Number.isInteger(n) || n < 1 || !Number.isInteger(st) || st < 0 || st > 4 || !/^05\d{8}$/.test(ph)) return out({ ok: false, reason: 'bad' }, 400);
+  try {
+    const s = await ghRead(env, 'push_subs.json');   // the caller must be a phone already registered in the app (owner or partner)
+    if (!(s && Array.isArray(s.data) && s.data.some(x => x && x.endpoint === ep))) return out({ ok: false, reason: 'unknown' }, 404);
+    if (!(await hourCap(env, 'rl_00000006', 60))) return out({ ok: false, reason: 'limit' }, 429);
+    const list = await ordersOf(env, ph);
+    if (!list.some(o => Number(o.n) === n)) return out({ ok: false, reason: 'order' }, 404);   // the order must really belong to this mobile
+    const c = await ghRead(env, 'cust_push.json');
+    const subs = c && Array.isArray(c.data) ? c.data.filter(x => x && x.phone === ph && x.endpoint && x.keys && x.keys.p256dh && x.keys.auth).slice(0, 5) : [];
+    if (!subs.length) return out({ ok: true, sent: 0 });
+    const v = await pushKeys(env), subject = 'mailto:' + (env.MAIL_TO || 'rax3d.sa@hotmail.com'), dead = new Set(); let sent = 0;
+    const m = CUST_PUSH_TXT[st], text = JSON.stringify({ t: m[0], b: 'ORD-' + n + ' · ' + m[1], u: '/?track=1&o=' + n });
+    await Promise.all(subs.map(async sub => { try { const r = await sendPush(sub, text, v, subject); if (r.ok) sent++; else if (r.status === 404 || r.status === 410) dead.add(sub.endpoint) } catch (_) {} }));
+    if (dead.size) await ghUpdate(env, 'cust_push.json', [], a => (Array.isArray(a) ? a : []).filter(x => x && !dead.has(x.endpoint)), 'تنظيف اشتراكات العملاء').catch(() => {});
+    return out({ ok: true, sent });
+  } catch (_) { return out({ ok: false }, 500) }
+}
+
 async function handle(req, env, ctx) {
   {
     // answer CORS for both the bare domain and www (the origin checks below already accept both)
     const og0 = req.headers.get('Origin'), path = new URL(req.url).pathname;
-    const allow = og0 === 'https://www.rax3d.com' ? og0 : (og0 === APP_ORIGIN && (path === '/recovery' || path === '/push/key' || path === '/push/test' || path === '/push/notify')) ? og0 : SITE;
+    const allow = og0 === 'https://www.rax3d.com' ? og0 : (og0 === APP_ORIGIN && (path === '/recovery' || path === '/push/key' || path === '/push/test' || path === '/push/notify' || path === '/push/status')) ? og0 : SITE;
     const cors = { 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
     const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -712,6 +759,8 @@ async function handle(req, env, ctx) {
         if (!(await hourCap(env, 'rl_00000004', 60))) return out({ ok: false, reason: 'limit' }, 429);
         const n = await pushAll(env, JSON.stringify({ t: m[0], b: m[1], u: m[2] }), x => (x.who === 'partner') !== (m[3] === 'p'));
         return out({ ok: true, sent: n }) } catch (_) { return out({ ok: false }, 500) } }
+    if (req.method === 'POST' && path === '/push/cust') return custPushSub(req, env, out);
+    if (req.method === 'POST' && path === '/push/status') return custPushStatus(req, env, out, og0);
     if (req.method === 'POST' && path === '/recovery') return recovery(req, env, out);
     if (req.method === 'POST' && path === '/webhook') return hook(req, env, out, ctx);
     if (req.method === 'POST' && path === '/cod') return cod(req, env, out);
