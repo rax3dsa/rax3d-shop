@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v418', M = 'rax3d-models-v104', MAX_MODELS = 8;
-self.addEventListener('install', e => self.skipWaiting());
+const C = 'rax3d-shop-v419', M = 'rax3d-models-v104', MAX_MODELS = 8;
+// v419: offline page (shown instead of the browser error when a page cannot be reached) + order-status push notifications.
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.add('/offline.html')).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== M).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
@@ -23,5 +24,15 @@ self.addEventListener('fetch', e => {
       e.waitUntil(caches.open(name).then(c => c.delete(key).then(() => c.put(key, cp))).then(() => isModel ? trimModels() : 0));
     }
     return res;
-  }).catch(() => caches.match(key)));
+  }).catch(() => caches.match(key).then(m => m || (r.mode === 'navigate' ? caches.match('/offline.html') : undefined))));
+});
+// Order-status notifications: the worker sends { t: title, b: body, u: '/?track=1&o=<n>' }. Only same-site paths are opened.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { b: e.data ? e.data.text() : '' }; }
+  const u = typeof d.u === 'string' && /^\/(\?|$)/.test(d.u) ? d.u : '/';
+  e.waitUntil(self.registration.showNotification(d.t || 'RAX3D', { body: d.b || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: 'rax3d-order', renotify: true, data: { u } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = (e.notification.data && e.notification.data.u) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) { if ('focus' in c && 'navigate' in c) return c.focus().then(() => c.navigate(u)); } return self.clients.openWindow(u); }));
 });
