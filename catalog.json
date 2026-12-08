@@ -21,13 +21,13 @@
       "g": 14
     },
     "glring": {
-      "n": "خاتم الفانوس الأخضر",
-      "en": "Green Lantern Ring",
+      "n": "خاتم الفانوس",
+      "en": "Lantern Ring",
       "g": 9.1
     },
     "batspin": {
-      "n": "سبينر البات مان",
-      "en": "Batman Fidget Spinner",
+      "n": "سبينر الخفاش",
+      "en": "Bat Fidget Spinner",
       "g": 7.8
     },
     "eidcard": {
@@ -43,8 +43,8 @@
       "en": "Cool Duck"
     },
     "hdcookie": {
-      "n": "قاطعة كوكيز هارلي",
-      "en": "Harley Cookie Cutter",
+      "n": "قاطعة كوكيز مجنّحة",
+      "en": "Winged Cookie Cutter",
       "g": 14.27
     },
     "d1": {
@@ -121,8 +121,8 @@
       "g": 55
     },
     "pringles": {
-      "n": "حامل البرينجلز مع صينية",
-      "en": "Pringles holder with tray",
+      "n": "حامل العلب الأسطوانية مع صينية",
+      "en": "Tube-chip holder with tray",
       "g": 66
     },
     "clips": {
@@ -206,14 +206,14 @@
       "g": 85
     },
     "drip": {
-      "n": "أومني دريبر (نيقوشيتر) xBloom Studio (تصميم 1)",
+      "n": "نيقوشيتر لأومني دريبر xBloom (تصميم 1)",
       "g": 39,
-      "en": "Omni Dripper (Negociator) xBloom Studio (Design 1)"
+      "en": "Negotiator for xBloom Omni Dripper (Design 1)"
     },
     "dripl": {
-      "n": "أومني دريبر (نيقوشيتر) xBloom Studio (تصميم 2)",
+      "n": "نيقوشيتر لأومني دريبر xBloom (تصميم 2)",
       "g": 35.6,
-      "en": "Omni Dripper (Negociator) xBloom Studio (Design 2)"
+      "en": "Negotiator for xBloom Omni Dripper (Design 2)"
     },
     "dflowers": {
       "n": "إضافة زهور طبيعية",
@@ -246,9 +246,9 @@
       "en": "Tic-Tac-Toe Game"
     },
     "fncs": {
-      "n": "كأس بطولة FNCS",
+      "n": "كأس البطولة",
       "g": 56.96,
-      "en": "FNCS Championship Trophy"
+      "en": "Championship Trophy"
     },
     "fish": {
       "n": "كأس السمكة الأسطورية",
@@ -261,9 +261,9 @@
       "en": "Victory Crown"
     },
     "disney": {
-      "n": "لوحة ميكي وميني الجدارية",
+      "n": "لوحة الفأرين الجدارية",
       "g": 25.82,
-      "en": "Mickey & Minnie Wall Panel"
+      "en": "Mouse Duo Wall Panel"
     },
     "gmug": {
       "n": "كوب الجمجمة الصارخة",
@@ -271,13 +271,13 @@
       "g": 93.35
     },
     "pcorn": {
-      "n": "كوب أقلام أفنجرز",
-      "en": "AVENGERS Pen Holder",
+      "n": "كوب أقلام الأبطال",
+      "en": "Heroes Pen Holder",
       "g": 123
     },
     "snoopy": {
-      "n": "لوحة سنوبي تشيل",
-      "en": "Snoopy Chill Wall Panel",
+      "n": "لوحة تشيل الجدارية",
+      "en": "Chill Wall Panel",
       "g": 65
     },
     "pmaskl": {
@@ -296,23 +296,23 @@
       "en": "Pumpkin mask (size S)"
     },
     "wilson": {
-      "n": "كوب ويلسون تيكي",
-      "en": "Wilson Tiki Mug",
+      "n": "كوب تيكي بالوجه",
+      "en": "Face Tiki Mug",
       "g": 230
     },
     "hdclock": {
-      "n": "ساعة هارلي ديفيدسون الجدارية",
-      "en": "Harley-Davidson Wall Clock",
+      "n": "ساعة جدارية لعشاق الدراجات",
+      "en": "Wall Clock for Motorcycle Fans",
       "g": 280
     },
     "hdtray": {
-      "n": "صينية هارلي لحفظ الأغراض",
-      "en": "Harley Catch-All Tray",
+      "n": "صينية مجنّحة لحفظ الأغراض",
+      "en": "Winged Catch-All Tray",
       "g": 135
     },
     "hdbuddy": {
-      "n": "مجسم هارلي المتحرك",
-      "en": "Articulated Harley Buddy",
+      "n": "مجسم الدراجين المتحرك",
+      "en": "Articulated Rider Buddy",
       "g": 11
     },
     "batbox": {
