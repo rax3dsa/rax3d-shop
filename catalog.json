@@ -11,13 +11,13 @@
       "g": 362
     },
     "wastedcd": {
-      "n": "غطاء جانبي بنقش WASTED (بقارئ الأقراص)",
-      "en": "WASTED Side Cover (Disc Edition)",
+      "n": "غطاء PS5 WASTED (بقارئ الأقراص)",
+      "en": "PS5 WASTED Cover (Disc Edition)",
       "g": 31
     },
     "wasteddg": {
-      "n": "غطاء جانبي بنقش WASTED (النسخة الرقمية)",
-      "en": "WASTED Side Cover (Digital Edition)",
+      "n": "غطاء PS5 WASTED (النسخة الرقمية)",
+      "en": "PS5 WASTED Cover (Digital Edition)",
       "g": 14
     },
     "glring": {
@@ -96,24 +96,24 @@
       "g": 20
     },
     "frame": {
-      "n": "ستاند بـ 7 فتحات",
-      "en": "7-slot stand"
+      "n": "ستاند xBloom بـ 7 فتحات",
+      "en": "xBloom 7-slot stand"
     },
     "hop": {
-      "n": "هوبر",
-      "en": "Hopper"
+      "n": "هوبر xBloom",
+      "en": "xBloom hopper"
     },
     "cup": {
-      "n": "قاعدة فلاتر",
-      "en": "Filter base"
+      "n": "قاعدة فلاتر xBloom",
+      "en": "xBloom filter base"
     },
     "ring": {
-      "n": "قاعدة علبة الطحن",
-      "en": "Grinder cup base"
+      "n": "قاعدة علبة الطحن xBloom",
+      "en": "xBloom grinder cup base"
     },
     "pbase": {
-      "n": "قاعدة جوال",
-      "en": "Phone base"
+      "n": "قاعدة جوال xBloom",
+      "en": "xBloom phone base"
     },
     "chips": {
       "n": "حامل علبة الشيبس",
@@ -206,12 +206,12 @@
       "g": 85
     },
     "drip": {
-      "n": "أومني دريبر (نيقوشيتر) (تصميم 1)",
+      "n": "أومني دريبر (نيقوشيتر) xBloom Studio (تصميم 1)",
       "g": 39,
       "en": "Omni Dripper (Negociator) xBloom Studio (Design 1)"
     },
     "dripl": {
-      "n": "أومني دريبر (نيقوشيتر) (تصميم 2)",
+      "n": "أومني دريبر (نيقوشيتر) xBloom Studio (تصميم 2)",
       "g": 35.6,
       "en": "Omni Dripper (Negociator) xBloom Studio (Design 2)"
     },
@@ -231,12 +231,12 @@
       "en": "Letters on top of the Omni Dripper"
     },
     "knobs": {
-      "n": "طقم 3 مقابض ريترو لمكينة القهوة",
+      "n": "طقم 3 مقابض ريترو xBloom Studio",
       "g": 6,
       "en": "3 Retro Knobs Set xBloom Studio"
     },
     "xkit": {
-      "n": "طقم حامل وكوب جانبي مع غطاء",
+      "n": "طقم حامل وكوب جانبي مع غطاء xBloom",
       "g": 152,
       "en": "xBloom Holder & Side Cup Set with Lid"
     },
