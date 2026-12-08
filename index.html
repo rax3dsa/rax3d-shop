@@ -673,6 +673,10 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 <li><a href="p-drip.html">نيقوشيتر لأومني دريبر xBloom</a> - من 35 ريال. نيقوشيتر لأومني دريبر xBloom Studio بتصميمين: عامود قصير أو أطول، وتقدر تضيف حتى 3 حروف بلون تختاره.</li>
 <li><a href="p-knobs.html">طقم 3 مقابض ريترو xBloom Studio</a> - من 17 ريال. طقم 3 مقابض بطابع ريترو لجهاز xBloom Studio، يعطي جهازك روحًا كلاسيكية ولمسة تميّزه. تختار الألوان.</li>
 <li><a href="p-xkit.html">طقم حامل وكوب جانبي مع غطاء xBloom</a> - من 113 ريال. طقم حامل وكوب جانبي مع غطاء لمكينة xBloom، يرتّب ركن القهوة ويجمع أغراضك في مكان واحد.</li>
+<li><a href="p-beancup.html">وعاء البن</a> - من 36 ريال. وعاء بحافة مائلة يحمل حبوب البن ويصبّها بسهولة، قطعة واحدة بلون تختاره.</li>
+<li><a href="p-fholder.html">حامل فلتر القهوة بغطاء</a> - من 32 ريال. حامل بغطاء مفصلي يحفظ فلتر القهوة الورقي نظيفًا وجاهزًا، بلونين تختارهما.</li>
+<li><a href="p-xhopper.html">قمع حبوب البن بغطاء</a> - من 24 ريال. قمع بغطاء مفصلي وفتحة سفلية يسهّل تعبئة حبوب البن دون تناثر، بلونين.</li>
+<li><a href="p-filtrack.html">رف فلاتر القهوة</a> - من 58 ريال. رف بخانتين يحفظ أكوام فلاتر القهوة الورقية منظمة وسهلة الالتقاط، قطعة واحدة.</li>
 </ul>
 <h2><a href="c-snacks.html">سناك وضيافة</a></h2><ul>
 <li><a href="p-hdcookie.html">قاطعة كوكيز مجنّحة</a> - من 24 ريال. قاطعة كوكيز بشعار مجنّح تقص العجين وتطبع الشعار بارزًا على كل قطعة، مقاسها 10×7 سم تقريبًا.</li>
@@ -729,8 +733,8 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 <script type="text/plain" id="pdata">
 /* STANDING RULE (Nov 10 2026): if the wholesale price would cause a loss, set wholesale = single price ([p,p]); the shop then hides the wholesale line automatically (WQ=Infinity in app.js). */
 /* source of truth for prices and weights. Read by app.js and by the payment worker (worker/src/index.js); keep the two declarations below in exactly this shape. */
-const PRICE={"nutbowl":[148,115],"dflowers":[50,50],"dflowersa":[30,30],"rubyr":[169,132],"wastedcd":[44,35],"wasteddg":[30,23],"glring":[25,20],"batspin":[24,19],"hdcookie":[30,24],"batbox":[77,59],"hdbuddy":[24,16],"hdtray":[124,97],"hdclock":[124,97],"wilson":[221,175],"snoopy":[72,56],"pcorn":[94,74],"gmug":[86,68],"d2":[25,20],"drip":[44,35],"dripl":[48,38],"dletters":[10,10],"knobs":[19,17],"xkit":[145,113],"kcm":[24,20],"ttt":[51,41],"fncs":[69,53],"fish":[121,94],"disney":[32,25],"crown":[66,51],"d5":[20,16],"d6":[28,21],"skel":[29,23],"lamp":[112,87],"lampman":[144,113],"cubea":[134,105],"cubeb":[205,160],"pmaskl":[164,128],"pmaskm":[145,113],"pmasks":[100,78],"ltr":[92,72],"w1":[34,27],"abst":[102,81],"chips":[43,34],"clips":[46,40],"ghost":[87,69],"ks1":[25,20],"ks2":[30,23],"ks3":[24,19],"monk":[86,68],"pringles":[50,44],"vase":[123,96],"vase2":[63,49],"vase3":[30,23],"w2":[40,32],"w4":[25,20],"w5":[43,34]};
-const WEIGHT={
+const PRICE={"beancup":[46, 36],"fholder":[41, 32],"xhopper":[31, 24],"filtrack":[74, 58],"nutbowl":[148,115],"dflowers":[50,50],"dflowersa":[30,30],"rubyr":[169,132],"wastedcd":[44,35],"wasteddg":[30,23],"glring":[25,20],"batspin":[24,19],"hdcookie":[30,24],"batbox":[77,59],"hdbuddy":[24,16],"hdtray":[124,97],"hdclock":[124,97],"wilson":[221,175],"snoopy":[72,56],"pcorn":[94,74],"gmug":[86,68],"d2":[25,20],"drip":[44,35],"dripl":[48,38],"dletters":[10,10],"knobs":[19,17],"xkit":[145,113],"kcm":[24,20],"ttt":[51,41],"fncs":[69,53],"fish":[121,94],"disney":[32,25],"crown":[66,51],"d5":[20,16],"d6":[28,21],"skel":[29,23],"lamp":[112,87],"lampman":[144,113],"cubea":[134,105],"cubeb":[205,160],"pmaskl":[164,128],"pmaskm":[145,113],"pmasks":[100,78],"ltr":[92,72],"w1":[34,27],"abst":[102,81],"chips":[43,34],"clips":[46,40],"ghost":[87,69],"ks1":[25,20],"ks2":[30,23],"ks3":[24,19],"monk":[86,68],"pringles":[50,44],"vase":[123,96],"vase2":[63,49],"vase3":[30,23],"w2":[40,32],"w4":[25,20],"w5":[43,34]};
+const WEIGHT={ beancup:45.11, fholder:40.7, xhopper:23.2, filtrack:140.5,
  nutbowl:362,rubyr:320,
  wastedcd:31,wasteddg:14,
  glring:9.1,batspin:7.8,
