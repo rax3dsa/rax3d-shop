@@ -1084,7 +1084,7 @@ const POL={
   <li><b>أين تنحفظ:</b> على جهازك ولدى مزوّدي خدمات الدفع والتخزين الذين نتعامل معهم، وقد تكون خوادمهم خارج المملكة.</li>
   <li><b>كم نحفظها:</b> الطلبات والفواتير 5 سنوات لأغراض محاسبية ونظامية. الحساب والنقاط والتقييمات إلى أن تطلب حذفها (وكل نقطة تنتهي بعد 12 شهراً). سجلات الحماية من التكرار تُحذف خلال 24 ساعة.</li>
   <li><b>مع من نشاركها:</b> لا نبيعها ولا نشاركها مع أي جهة إعلانية. فقط مزوّدو الخدمة اللازمون لتنفيذ طلبك (مثل بوابة الدفع والبريد)، أو الجهات الرسمية إذا ألزمنا النظام.</li>
-  <li><b>التتبع والإعلانات:</b> لا إعلانات، ولا بكسلات، ولا أدوات تحليل، وخطوط الموقع تُحمَّل من الموقع نفسه.</li>
+  <li><b>التتبع والإعلانات:</b> لا إعلانات ولا بكسلات ولا أدوات تتبع، عدا أداة الإحصاء المذكورة أعلاه (بلا ملفات تعريف). وخطوط الموقع تُحمَّل من الموقع نفسه.</li>
   <li><b>الرسائل التسويقية:</b> ما نرسل رسائل تسويقية. وإن وُجدت يوماً فبموافقتك الصريحة والاختيارية، مع طريقة إيقاف في كل رسالة.</li>
   <li><b>حقوقك:</b> تطلب نسخة من بياناتك أو تصحيحها أو حذفها من «حسابي» (أزرار الطلب)، ونرد خلال 30 يوماً. بعض سجلات الطلبات والفواتير نحتفظ بها المدة النظامية أعلاه.</li>
   <li><b>الأطفال:</b> الموقع موجّه لمن عمره 18 سنة فأكثر. ما نجمع عمداً بيانات من هم دون 18، وإذا كنت ولي أمر ولاحظت ذلك راسلنا ونحذفها.</li>
@@ -1147,7 +1147,7 @@ const POL_EN={
   <li><b>Where it is kept:</b> on your device and with the payment and storage providers we use, whose servers may be outside the Kingdom.</li>
   <li><b>How long:</b> orders and invoices 5 years (accounting and legal needs). Account, points and reviews until you ask us to delete them (each point expires after 12 months). Anti-abuse logs are deleted within 24 hours.</li>
   <li><b>Who we share with:</b> we never sell it and never share it with advertisers. Only the service providers needed to fulfil your order (such as the payment gateway and email), or official bodies if the law requires.</li>
-  <li><b>Tracking and ads:</b> no ads, no pixels, no analytics tools, and the site fonts load from the site itself.</li>
+  <li><b>Tracking and ads:</b> no ads, no pixels and no tracking tools, apart from the cookie-free statistics tool mentioned above. The site fonts load from the site itself.</li>
   <li><b>Marketing messages:</b> we send none. If we ever do, it will be with your explicit, optional consent and a way to stop in every message.</li>
   <li><b>Your rights:</b> request a copy of your data, a correction or deletion from “My account” (request buttons); we reply within 30 days. Some order and invoice records are kept for the legal period above.</li>
   <li><b>Children:</b> the site is for people aged 18 or over. We do not knowingly collect data from under 18s; if you are a guardian and notice it, message us and we delete it.</li>
@@ -1499,7 +1499,7 @@ const RX=[
  [/^(\d+) حبة$/,(m,a)=>a+" pcs"],[/^مقاس (.+)$/,(m,a)=>"Size "+a],[/^(.{2,20}): (.+)$/,(m,a,b)=>PNAMES.includes(a)||/^الجزء \d+$/.test(a)?(EN[a]||a.replace("الجزء ","Part "))+": "+tr(b):m]
 ];
 /* إحصاءات Cloudflare Web Analytics: لا تعمل إلا بعد وضع التوكن هنا (لوحة Cloudflare ← Web Analytics) */
-const CF_WA="";if(CF_WA){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:CF_WA}));document.head.appendChild(s)}
+const CF_WA="4f2bc23dc86b49e68be25fba12c1cce0";if(CF_WA){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:CF_WA}));document.head.appendChild(s)}
 let LANG="ar";try{LANG=localStorage.getItem("rax3d_lang")==="en"?"en":"ar"}catch(_){}if(FORCEEN)LANG="en";
 Object.assign(EN,{"✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.":"✍️ Your order has a note or customisation on the piece, so we confirm it by message before payment (price, delivery or pickup agreed with you). Tap “Send order by message”. To pay directly, remove the note from the piece."});
 Object.assign(EN,{"تعديل":"Edit","احفظ التعديل":"Save changes"});
