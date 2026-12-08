@@ -319,6 +319,26 @@
       "n": "علبة تخزين البطاريات",
       "en": "Battery Storage Box",
       "g": 258.5
+    },
+    "beancup": {
+      "n": "وعاء البن",
+      "en": "Coffee Bean Bowl",
+      "g": 45.11
+    },
+    "fholder": {
+      "n": "حامل فلتر القهوة بغطاء",
+      "en": "Coffee Filter Holder with Lid",
+      "g": 40.7
+    },
+    "xhopper": {
+      "n": "قمع حبوب البن بغطاء",
+      "en": "Coffee Bean Hopper with Lid",
+      "g": 23.2
+    },
+    "filtrack": {
+      "n": "رف فلاتر القهوة",
+      "en": "Coffee Filter Rack",
+      "g": 140.5
     }
   },
   "colors": [
