@@ -9,7 +9,7 @@ const CAT={
  'سناك وضيافة':{ar:['#ضيافة','#سناك','#تقديم','#سفرة'],en:['#hosting','#snacks','#tableware','#serveware']},
  'ميداليات':{ar:['#ميدالية','#ميداليات_مفاتيح','#هدايا_صغيرة','#تذكار'],en:['#keychain','#keychains','#smallgifts','#giftideas']},
  'إكسسوارات السيارة':{ar:['#اكسسوارات_سيارات','#ديكور_سيارة','#تزيين_السيارة','#سيارات'],en:['#caraccessories','#cardecor','#cargram','#cars']},
- 'ألعاب وقيمرز':{ar:['#قيمرز','#ألعاب','#هدايا_قيمرز','#عشاق_الأبطال'],en:['#gamer','#gaming','#collectibles','#fanart']},
+ 'ألعاب وقيمرز':{ar:['#قيمرز','#ألعاب','#هدايا_قيمرز','#عشاق_الأبطال'],en:['#gamer','#gaming','#collectibles','#giftideas']},
  'التوزيعات':{ar:['#توزيعات','#توزيعات_مناسبات','#توزيعات_جملة','#هدايا_مناسبات'],en:['#giveaways','#partyfavors','#wholesale','#eventfavors']},
 };
 function build(it,d){
