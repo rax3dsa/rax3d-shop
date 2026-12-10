@@ -1,11 +1,13 @@
 /* RAX3D live 3D: one WebGL renderer that follows the piece on screen. Real models from the shop (models/*). */
 (function () {
   if (!window.THREE) return;
-  var HEX = ['', '#f3f1ec', '#242424', '#8f969a', '#cc2f2f', '#ee7a1f', '#f2c22c', '#2f9a57', '#2a5cc8', '#7a4cc2', '#ee6f9e', '#c79a32', '#6e4a2e'];
-  var SW = [["أبيض","#f3f1ec"],["أسود","#242424"],["أحمر","#cc2f2f"],["برتقالي","#ee7a1f"],["أصفر","#f2c22c"],["أخضر","#2f9a57"],["أزرق","#2a5cc8"],["بنفسجي","#7a4cc2"],["وردي","#ee6f9e"],["ذهبي","#c79a32"]];
+  var HEXL = ['', '#f3f1ec', '#242424', '#8f969a', '#cc2f2f', '#ee7a1f', '#f2c22c', '#2f9a57', '#2a5cc8', '#7a4cc2', '#ee6f9e', '#c79a32', '#6e4a2e'];
+  var SW = [["أبيض","#f3f1ec"],["أسود","#242424"],["أحمر","#cc2f2f"],["برتقالي","#ee7a1f"],["أصفر","#f2c22c"],["أخضر","#2f9a57"],["أزرق","#2a5cc8"],["بنفسجي","#7a4cc2"],["وردي","#ee6f9e"],["ذهبي","#c79a32"],["رمادي","#8f969a"],["بني","#6e4a2e"]];
   var DEF = { lamp: 1, crown: 11, fish: 11, drip: 2, snoopy: 2, pcorn: 1, cubea: 2, wilson: 1, gmug: 1 };
-  var UP = { snoopy: 1 };          // already face-forward (Y-up); the rest are Z-up
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var UP = { snoopy: 1 };
+  var AZ = { crown: 1.2 };         // y rotation (rad) so each piece first shows its best side
+  var OWN = { crown: '#c98a2b' };          // already face-forward (Y-up); the rest are Z-up
+  var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]poster=1/.test(location.search);
   var cache = {};
 
   function b64(s) { var r = atob(s), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b.buffer; }
@@ -43,7 +45,7 @@
     var box = new THREE.Box3(); geoms.forEach(function (g) { g.computeBoundingBox(); box.union(g.boundingBox); });
     var size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = 2.7 / Math.max(size.x, size.y, size.z);
     grp.children.forEach(function (me) { me.geometry.translate(-c.x, -c.y, -c.z); me.geometry.scale(k, k, k); me.geometry.computeVertexNormals(); });
-    return { group: grp, mains: mains, height: size.y * k };
+    return { group: grp, mains: mains, height: size.y * k, foot: Math.max(size.x, size.z) * k };
   }
 
   var V = null;
@@ -75,30 +77,36 @@
   }
   function size() { if (!V || !V.box) return; var w = V.box.clientWidth, h = V.box.clientHeight; if (!w || !h) return; V.r.setSize(w, h, false); V.cam.aspect = w / h; V.cam.updateProjectionMatrix(); }
 
-  function mount(box) {
-    var key = box.getAttribute('data-model'), v = init(); if (!v || v.box === box) return;
+  function mount(box, force) {
+    var key = box.getAttribute('data-model'), v = init(); if (!v || (v.box === box && !force)) return;
     load(key).then(function (m) {
       if (v.cur && v.cur !== box) { /* a newer box asked meanwhile */ }
       var prev = v.box; if (prev) prev.classList.remove('ready');
       if (v.obj) v.scene.remove(v.obj);
       var o = build(m, key), hero = box.hasAttribute('data-hero');
-      v.obj = o.group; v.mains = o.mains; v.scene.add(o.group);
+      v.obj = o.group; o.group.rotation.y = AZ[key] || 0; v.mains = o.mains; v.scene.add(o.group);
       var y = hero ? -1.35 + o.height / 2 : 0; o.group.position.y = y;
-      v.sh.visible = hero; v.sh.position.y = y - o.height / 2 + 0.01; v.glow.visible = key === 'lamp'; v.glow.position.set(0, y - o.height / 2 + 0.8, 0);
-      var def = DEF[key] || 1, hex = HEX[def];
-      var cur = box._hex || hex; v.target.set(cur).convertSRGBToLinear(); o.mains.forEach(function (mt) { mt.color.copy(v.target); });
+      v.sh.visible = true; v.sh.position.y = y - o.height / 2 + 0.01; var sc = hero ? 1 : Math.max(0.7, Math.min(1.5, o.foot * 0.62)); v.sh.scale.set(sc, sc, sc); v.glow.visible = key === 'lamp'; v.glow.position.set(0, y - o.height / 2 + 0.8, 0);
+      var def = DEF[key] || 1, hex = (OWN[key]) || HEXL[def];
+      var cur = box._hex || hex; box._hex = cur; v.target.set(cur).convertSRGBToLinear(); o.mains.forEach(function (mt) { mt.color.copy(v.target); });
       v.box = box; box.insertBefore(v.r.domElement, box.firstChild); size(); v.ctl.reset(); v.cam.position.set(0, 0.6, 7.6); v.ctl.update();
-      box.classList.add('ready');
+      box.classList.add('ready'); box.dispatchEvent(new CustomEvent('rax-ready'));
       var bar = box.querySelector('.v3d__sw');
-      if (bar && !bar.children.length) SW.forEach(function (cl, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (i ? '' : ' on'); b.style.background = cl[1];
+      if (bar && !bar.children.length) SW.forEach(function (cl) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = cl[1]; b.setAttribute('data-hex', cl[1]);
         b.setAttribute('aria-label', 'اللون ' + cl[0]); b.title = cl[0];
-        b.addEventListener('click', function () { box._hex = cl[1]; if (V.box === box) V.target.set(cl[1]).convertSRGBToLinear(); bar.querySelectorAll('.sw').forEach(function (e) { e.classList.remove('on'); }); b.classList.add('on'); });
+        b.addEventListener('click', function () { box._hex = cl[1]; if (V.box === box) V.target.set(cl[1]).convertSRGBToLinear(); mark(box); box.dispatchEvent(new CustomEvent('rax-colour', { detail: { name: cl[0], hex: cl[1] } })); });
         bar.appendChild(b);
       });
+      mark(box);
     }).catch(function () { box.classList.add('no3d'); });
   }
 
+  function mark(box) {   // ring on the swatch that matches the piece's current colour
+    var bar = box.querySelector('.v3d__sw'); if (!bar) return; var cur = (box._hex || '').toLowerCase();
+    [].forEach.call(bar.querySelectorAll('.sw'), function (e) { e.classList.toggle('on', e.getAttribute('data-hex').toLowerCase() === cur); });
+  }
+  window.RAXV = { swap: function (box, key) { box.setAttribute('data-model', key); box._hex = null; mount(box, true); } };
   var boxes = [].slice.call(document.querySelectorAll('[data-model]')), vis = new Set();
   function pick() {
     var best = null, bd = 1e9, cx = innerWidth / 2, cy = innerHeight / 2;
