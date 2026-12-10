@@ -73,7 +73,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 button{font:inherit;color:inherit}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .promo{display:block;overflow:hidden;background:var(--promo);color:#f6efe4;border-bottom:1px solid rgba(224,177,85,.35);text-decoration:none;margin-inline:calc(-1 * max(12px,env(safe-area-inset-left,0px)));padding-top:calc(11px + env(safe-area-inset-top,0px));padding-bottom:11px;font-size:15.5px;font-weight:600;line-height:1.5;white-space:nowrap}
-.promo .track{display:inline-flex;gap:48px;padding-inline:24px;animation:slide 48s linear infinite}
+.promo .track{display:inline-flex;gap:72px;padding-inline:36px;animation:slide 90s linear infinite}
+.promo:hover .track{animation-play-state:paused}
 .promo b{color:#e8b95a;font-weight:800}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){.promo .track{animation:none}.promo{white-space:normal;text-align:center}}
@@ -534,7 +535,7 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 </style>
 
 <a class="promo" id="promo" href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener" dir="rtl" aria-label="تابعنا على انستقرام أو تيك توك واحصل على خصم">
-  <div class="track"><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك 💛</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة 🎁</span><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك 💛</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة 🎁</span></div>
+  <div class="track"><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة</span><span>✦ تابعنا على انستقرام وتيك توك <b dir="ltr">@rax3d.sa</b>، وأرسل صورة المتابعة لنا على واتساب، وخذ خصم يحبه قلبك</span><span>✦ متابعتك تفرق معنا، وخصمك جاهز بمجرد ما توصلنا صورة المتابعة</span></div>
 </a>
 <header class="top" dir="rtl">
   <button class="brand" id="brandBtn" type="button" aria-label="RAX3D، الرئيسية"><img src="icon-192.png" alt="" width="30" height="30"><span>RAX3D</span></button>
