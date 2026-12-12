@@ -1087,7 +1087,7 @@ const POL={
   <li>إذا ألغيت قبل الطباعة أو تعذّر علينا تنفيذ الطلب، يُرد مبلغ الدفع الإلكتروني لنفس وسيلة الدفع خلال 14 يوم عمل كحد أقصى (قد تضيف جهة البطاقة مدتها). وفي الاستبدال لعيب نتحمل نحن الشحن.</li>
   <li>الفرق البسيط في درجة اللون أو ظهور خطوط الطبقات طبيعي في الطباعة ثلاثية الأبعاد، وما يُعتبر عيب.</li></ul>`],
  priv:["سياسة الخصوصية",`<p class="muted">آخر تحديث: 19 نوفمبر 2026</p><ul>
-  <li><b>من نحن:</b> RAX3D، نشاط بوثيقة العمل الحر <span dir="ltr">FL-255870895</span>، السعودية. للتواصل: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
+  <li><b>من نحن:</b> RAX3D، نشاط بوثيقة العمل الحر <span dir="ltr">FL-672379757</span>، السعودية. للتواصل: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>وش نجمع وليش:</b> الاسم ورقم الجوال لتجهيز طلبك وفاتورتك ونقاط الولاء ومتابعة الطلب. المدينة والعنوان فقط إذا اخترت التوصيل. التقييم (النجوم والتعليق) لعرضه بعد اعتمادنا له. تسجيل الدخول اختياري.</li>
   <li><b>بيانات الدفع:</b> رقم بطاقتك ما نشوفه ولا نحفظه، تعالجه بوابة الدفع ميسر مباشرة.</li>
   <li><b>إشعارات الطلب (اختيارية):</b> لو فعّلتها من صفحة متابعة الطلب نحفظ رقم جوالك مع عنوان إشعارات جهازك فقط لنرسل لك مرحلة طلبك. نص الإشعار ثابت ولا فيه بياناتك، وتقدر توقفها من إعدادات جوالك في أي وقت.</li>
@@ -1126,7 +1126,7 @@ const POL={
   <li>سناب شات: <a href="https://www.snapchat.com/add/rax3d.sa" target="_blank" rel="noopener" dir="ltr">@rax3d.sa</a></li>
   <li>الإيميل: <a href="mailto:rax3d.sa@hotmail.com" dir="ltr">rax3d.sa@hotmail.com</a></li>
   <li>الموقع: المملكة العربية السعودية</li>
-  <li>وثيقة العمل الحر: <span dir="ltr">FL-255870895</span></li></ul>
+  <li>وثيقة العمل الحر: <span dir="ltr">FL-672379757</span></li></ul>
   <p class="muted">التسليم نتفق عليه معك قبل الطباعة.</p>`],
  faq:["الأسئلة الشائعة",`<details open><summary><b>كيف أطلب؟</b></summary><p>اختر القطعة واللون والمقاس والعدد وأضفها لطلبك، ثم ادفع أونلاين، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب (الرسالة تنتسخ تلقائياً). نتواصل معك بتأكيد الطلب وموعد التجهيز.</p></details>
 <details><summary><b>كم مدة التجهيز؟</b></summary><p>الطلب العادي يجهز خلال 3 إلى 7 أيام من تأكيد الطلب. طلبات الجملة مدتها حسب الطلب والعدد، ونتواصل معك بالخاص لتحديدها. بعدها نتفق معك على التسليم.</p></details>
@@ -1150,7 +1150,7 @@ const POL_EN={
  mine:["My pieces",""],
  ret:["Returns & exchanges",`<p>Every piece is printed to order, in the colour and size you choose.</p><ul><li>If your piece arrives broken, with a print defect, or different from your order (colour or size), message us within <b>3 days</b> of delivery with a photo and we'll reprint or replace it free.</li><li>Because pieces are made for you, we can't accept returns for a change of mind once printing has started.</li><li>You can cancel free of charge before printing starts.</li><li>Custom pieces (names, text or a changed size) are replaced only if defective.</li><li>If you cancel before printing or we cannot fulfil the order, an online payment is refunded to the same payment method within 14 working days at most (your card issuer may add time). For a defect replacement we cover shipping.</li><li>Slight colour variation or visible layer lines are normal in 3D printing and aren't defects.</li></ul>`],
  priv:["Privacy policy",`<p class="muted">Last updated: 19 November 2026</p><ul>
-  <li><b>Who we are:</b> RAX3D, a freelance-licensed business (<span dir="ltr">FL-255870895</span>), Saudi Arabia. Contact: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
+  <li><b>Who we are:</b> RAX3D, a freelance-licensed business (<span dir="ltr">FL-672379757</span>), Saudi Arabia. Contact: <span dir="ltr">rax3d.sa@hotmail.com</span>.</li>
   <li><b>What we collect and why:</b> your name and mobile number to prepare your order, invoice, loyalty points and order tracking. City and address only if you choose delivery. Your review (stars and comment) to show it once we approve it. Signing in is optional.</li>
   <li><b>Payment data:</b> we never see or store your card number; the payment gateway Moyasar processes it directly.</li>
   <li><b>Order notifications (optional):</b> if you turn them on from the order tracking page we keep your mobile number with your device's notification address, only to send you your order stage. The text is fixed and holds none of your details, and you can stop them any time from your phone settings.</li>
@@ -1179,7 +1179,7 @@ const POL_EN={
  req:["Prepare your request",""],
  orev:["Rate your order",""],
  track:["Track your order",`<p>Once we confirm your order and issue the invoice, your order gets an <b>order number</b> like ORD-125, printed on the invoice.</p><ul><li>Send us your order number by DM any time and we'll reply with your order status.</li><li>Stages: order confirmed → printing → assembly &amp; check → ready for delivery → delivered.</li><li>If you are signed in, your orders and the stage of each one show above.</li><li>On delivery you get an invoice showing your loyalty points balance.</li></ul>`],
- contact:["Contact us",`<ul><li>WhatsApp (fastest): <a href="https://wa.me/966555681402" target="_blank" rel="noopener">+966 55 568 1402</a></li><li>Instagram: <a href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener">@rax3d.sa</a></li><li>TikTok: <a href="https://www.tiktok.com/@rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Snapchat: <a href="https://www.snapchat.com/add/rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Email: <a href="mailto:rax3d.sa@hotmail.com">rax3d.sa@hotmail.com</a></li><li>Location: Saudi Arabia</li><li>Freelance licence: FL-255870895</li></ul><p class="muted">Price, payment and delivery are agreed with you by DM before printing.</p>`],
+ contact:["Contact us",`<ul><li>WhatsApp (fastest): <a href="https://wa.me/966555681402" target="_blank" rel="noopener">+966 55 568 1402</a></li><li>Instagram: <a href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener">@rax3d.sa</a></li><li>TikTok: <a href="https://www.tiktok.com/@rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Snapchat: <a href="https://www.snapchat.com/add/rax3d.sa" target="_blank" rel="noopener">@rax3d.sa</a></li><li>Email: <a href="mailto:rax3d.sa@hotmail.com">rax3d.sa@hotmail.com</a></li><li>Location: Saudi Arabia</li><li>Freelance licence: FL-672379757</li></ul><p class="muted">Price, payment and delivery are agreed with you by DM before printing.</p>`],
  faq:["FAQ",`<details open><summary><b>How do I order?</b></summary><p>Pick the piece, colour, size and quantity and add it to your order, then send the order by DM on WhatsApp (the message opens ready for you). We reply to confirm your order and the preparation date, and payment is after we agree.</p></details>
 <details><summary><b>Can I choose the colour?</b></summary><p>Yes. Every piece is printed to order in the colour you pick from the store colours.</p></details>
 <details><summary><b>Can I change the size?</b></summary><p>Yes, you can adjust a piece's size up to 255 mm on its page.</p></details>
