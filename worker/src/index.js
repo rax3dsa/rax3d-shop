@@ -7,6 +7,8 @@ const SITE = 'https://rax3d.com';
 const SRCS = ['REMEDY'], srcOf = v => { v = String(v || '').toUpperCase(); return SRCS.includes(v) ? v : '' };
 // delivery fee added to every online and cash-on-delivery order (riyals). The site reads it from GET /config so both always agree.
 const SHIP_FEE = 25;
+// free delivery when the shop items reach this amount (riyals, owner 12-13). The site reads it from GET /config (freeShip). Custom-order links are not affected.
+const FREE_SHIP_MIN = 150;
 // cash on delivery is a direct handover (no delivery), so it carries no delivery fee. The site reads it from GET /config (codShip).
 const COD_SHIP_FEE = 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -776,7 +778,7 @@ async function handle(req, env, ctx) {
     if (req.method === 'GET' && path === '/reviews') return reviewsGet(env, out);
     if (path === '/review/act' && (req.method === 'GET' || req.method === 'POST')) return reviewAct(req, env, new URL(req.url));
     if (req.method === 'GET' && path === '/stock') { const sk = await stockOut(env); return out({ ok: true, out: sk ? sk.out : null, colors: sk ? sk.colors : [] }) }
-    if (req.method === 'GET' && path === '/config') return out({ ok: true, ship: SHIP_FEE, codShip: COD_SHIP_FEE, modes: true, turnstile: (env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY) ? String(env.TURNSTILE_SITEKEY) : null });
+    if (req.method === 'GET' && path === '/config') return out({ ok: true, ship: SHIP_FEE, codShip: COD_SHIP_FEE, freeShip: FREE_SHIP_MIN, modes: true, turnstile: (env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY) ? String(env.TURNSTILE_SITEKEY) : null });
     if (req.method !== 'POST' || path !== '/confirm') return out({ ok: false }, 404);
 
     { const og = req.headers.get('Origin'); if (og && og !== SITE && og !== 'https://www.rax3d.com') return out({ ok: false, reason: 'origin' }, 403) }
@@ -834,11 +836,14 @@ async function confirmCore(b, env, out, flag) {
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
       total += u * q; if (isR(ix)) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 160))}) = ${u * q} ريال`);
     }
-    const hasOther = rows.some((r, i) => !isR(i)), mode = ((rmd && !hasOther) || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery', ship = mode === 'pickup' ? 0 : SHIP_FEE;
+    const hasOther = rows.some((r, i) => !isR(i)), mode = ((rmd && !hasOther) || (p.metadata && p.metadata.mode === 'pickup')) ? 'pickup' : 'delivery';
+    let ship = mode === 'pickup' || total >= FREE_SHIP_MIN ? 0 : SHIP_FEE;
     total += ship;
 
-    const info = `<p>طريقة الاستلام: <b>${mode === 'pickup' ? ((rmd && !hasOther) ? '🏪 استلام من فرع ريمدي (REMEDY): بدون توصيل' : '🏪 استلام مباشر (بدون رسوم توصيل)') : '🚚 توصيل (' + SHIP_FEE + ' ريال)'}</b>${rmdTotal > 0 && hasOther ? '<br>🏪 قطع ريمدي (REMEDY): تُستلم من فرع ريمدي بلا توصيل' : ''}<br>رقم الطلب: <b>${esc(b.ref)}</b><br>الاسم: ${esc((c.name || '').slice(0, 60))}<br>الجوال: ${esc((c.phone || '').slice(0, 20))}<br>المدينة: ${esc((c.city || '').slice(0, 40))}<br>العنوان: ${esc((c.address || '').slice(0, 200))}</p><p>${lines.join('<br>')}</p><p>المدفوع: <b>${p.amount / 100} ${esc(p.currency)}</b> · طريقة الدفع: ${esc(p.source?.type || '')} · رقم الدفعة: ${esc(p.id)}</p>`;
+    const info = `<p>طريقة الاستلام: <b>${mode === 'pickup' ? ((rmd && !hasOther) ? '🏪 استلام من فرع ريمدي (REMEDY): بدون توصيل' : '🏪 استلام مباشر (بدون رسوم توصيل)') : '🚚 توصيل (' + (ship ? SHIP_FEE + ' ريال' : 'مجاني، طلب ' + FREE_SHIP_MIN + ' ريال أو أكثر') + ')'}</b>${rmdTotal > 0 && hasOther ? '<br>🏪 قطع ريمدي (REMEDY): تُستلم من فرع ريمدي بلا توصيل' : ''}<br>رقم الطلب: <b>${esc(b.ref)}</b><br>الاسم: ${esc((c.name || '').slice(0, 60))}<br>الجوال: ${esc((c.phone || '').slice(0, 20))}<br>المدينة: ${esc((c.city || '').slice(0, 40))}<br>العنوان: ${esc((c.address || '').slice(0, 200))}</p><p>${lines.join('<br>')}</p><p>المدفوع: <b>${p.amount / 100} ${esc(p.currency)}</b> · طريقة الدفع: ${esc(p.source?.type || '')} · رقم الدفعة: ${esc(p.id)}</p>`;
 
+    // a page loaded before free delivery existed still adds the fee: accept that amount and record the fee the customer paid
+    if (mode === 'delivery' && !ship && p.amount === Math.round((total + SHIP_FEE) * 100)) { ship = SHIP_FEE; total += ship; }
     // 3) paid but the amount is not what we expect -> do not confirm, alert the owner
     if (p.currency !== 'SAR' || p.amount !== Math.round(total * 100) || p.metadata?.ref !== b.ref) {
       await mail(env, '⚠️ دفعة تحتاج مراجعة ' + b.ref, `<p>المتوقع: ${total} ريال</p>` + info);
@@ -858,7 +863,7 @@ async function confirmCore(b, env, out, flag) {
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
           // the invoice itself goes to the same shared inbox the data-entry phone uses; the app imports it into its log
           const nm0 = await names(), itemsT = total - ship;
-          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, rmdTotal, pickupAt: hasOther ? 'ريمدي (جزئي)' : 'ريمدي' } : {}), mode: ship > 0 ? 'delivery' : 'pickup', ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
+          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, rmdTotal, pickupAt: hasOther ? 'ريمدي (جزئي)' : 'ريمدي' } : {}), mode, ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
             desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: itemsT, profit: 0, sugg: 0, sub: itemsT,
             items: rows.map((r, i) => ({ ...(src && isR(i) ? { rm: 1 } : {}), desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
           try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة طلب مدفوع ORD-' + num) } catch (e) { logFail = true }
