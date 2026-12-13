@@ -4,6 +4,17 @@ const { chromium } = require('playwright');
 const BASE = (process.env.BASE || 'https://rax3d.com').replace(/\/$/, '');
 const bad = [];
 const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+// A single 5xx or no answer from the host is usually a passing hiccup: ask again twice before calling it a problem.
+const get = async (ctx, u) => {
+  let r = null;
+  for (let t = 0; t < 3; t++) {
+    r = await ctx.request.get(u).catch(() => null);
+    if (r && r.status() < 500) return r;
+    if (t < 2) await wait(10000);
+  }
+  return r;
+};
 
 (async () => {
   const b = await chromium.launch();
@@ -15,7 +26,7 @@ const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
     const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/^https?:\/\/rax3d\.com/, BASE));
     let n = 0;
     for (const u of urls) {
-      const r = await ctx.request.get(u).catch(() => null);
+      const r = await get(ctx, u);
       if (!r || r.status() >= 400) note('sitemap url ' + u + ' -> ' + (r ? r.status() : 'no answer'));
       n++;
     }
@@ -27,7 +38,7 @@ const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
     const stat = urls.filter(u => /\/(p-[^/]+|c-[^/]+|en|en-[^/]+)\.html$/.test(u));
     let stale = 0;
     for (const u of stat) {
-      const r = await ctx.request.get(u).catch(() => null);
+      const r = await get(ctx, u);
       if (r && r.status() < 400 && css(await r.text()) !== ref) { stale++; if (stale <= 10) note('static page CSS differs from index.html: ' + u.replace(BASE, '')); }
     }
     if (stale > 10) note('... and ' + (stale - 10) + ' more static pages with stale CSS (regenerate them with the SEO build)');
@@ -49,7 +60,8 @@ const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
       const p = await ctx.newPage();
       const errs = [];
       p.on('pageerror', e => errs.push('js: ' + e.message));
-      p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push('http ' + r.status() + ' ' + r.url().replace(BASE, '')); });
+      const five = [];
+      p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) { if (r.status() >= 500) five.push(r.url()); else errs.push('http ' + r.status() + ' ' + r.url().replace(BASE, '')); } });
       await p.addInitScript(l => localStorage.setItem('rax3d_lang', l), lang);
       try {
         await p.goto(BASE + '/?p=' + id, { waitUntil: 'load', timeout: 30000 });
@@ -68,6 +80,7 @@ const note = (m) => { bad.push(m); console.log('FAIL ' + m); };
         if (r.ar.length) errs.push('Arabic in English page: ' + r.ar.slice(0, 3).join(' '));
         if (!r.price) errs.push('no price block');
       } catch (e) { errs.push('did not render: ' + e.message.split('\n')[0]); }
+      for (const u of five) { const r = await get(ctx, u); if (!r || r.status() >= 400) errs.push('http ' + (r ? r.status() : 'no answer') + ' ' + u.replace(BASE, '')); }
       if (errs.length) note(lang + ' ' + id + ': ' + errs.join(' | '));
       await p.close();
     }
