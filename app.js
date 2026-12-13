@@ -155,7 +155,7 @@ const DIST=["eidcard","redline","cool"]; /* home strip «توزيعات»: the g
 const NEW=["filtrack","xhopper","fholder","beancup","nutbowl","rubyr"];
 const FEATURED=["drip","eidcard","wasteddg","batspin","glring","redline"]; /* "الأكثر طلباً" on the home page (6 slots). STANDING RULE (Nov 7 2026): when a new piece is added it goes FIRST in NEW; the piece that falls out of NEW is added FIRST in FEATURED, and the LAST item of FEATURED is dropped (it stays in its category). */
 const $=s=>document.querySelector(s);
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let cart=[], EDITLN=null, cur=null, hist=[{v:"home"}], hi=0;
 
 /* ---------- navigation with back / forward ---------- */
