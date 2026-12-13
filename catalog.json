@@ -1,5 +1,10 @@
 {
   "items": {
+    "dgift": {
+      "n": "تغليف هدية",
+      "en": "Gift wrapping",
+      "g": 0
+    },
     "rubyr": {
       "n": "مزهرية حرف R باسم RUBY",
       "en": "R Letter Vase with the Name RUBY",

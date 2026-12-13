@@ -121,6 +121,7 @@ body.ed .sbar{display:none}
 .rail button[aria-current="true"]{color:var(--fg);font-weight:600;background:var(--surface);border-color:var(--line)}
 .rail button[aria-current="true"] img{border-color:var(--accent)}
 .rail button.sale{color:#c0392b;font-weight:700}.rail button.sale img{border-color:#c0392b}.rail button.sale[aria-current="true"]{color:#c0392b;background:rgba(192,57,43,.08);border-color:#c0392b}
+.rail button.season{font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rail button.sale,:root:not([data-theme="light"]) .rail button.sale[aria-current="true"]{color:#b3261e;border-color:#b3261e}:root:not([data-theme="light"]) .rail button.sale img{border-color:#b3261e}}
 :root[data-theme="dark"] .rail button.sale,:root[data-theme="dark"] .rail button.sale[aria-current="true"]{color:#ff6b5b;border-color:#ff6b5b}:root[data-theme="dark"] .rail button.sale img{border-color:#ff6b5b}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
@@ -333,6 +334,9 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:
 .btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
 .lines{display:flex;flex-direction:column;gap:8px}
+.giftbox{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:6px}
+.giftchk{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}.giftchk input{width:18px;height:18px;accent-color:var(--accent)}
+.giftlbl{font-size:13px;color:var(--muted)}.giftbox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);resize:vertical}.giftnote{font-size:12px;color:var(--muted)}
 .line{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
 .line img{width:52px;height:52px;border-radius:8px;object-fit:cover}
 .line div{flex:1;min-width:0;font-size:14px}
@@ -655,7 +659,7 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 <script type="text/plain" id="pdata">
 /* STANDING RULE (Nov 10 2026): if the wholesale price would cause a loss, set wholesale = single price ([p,p]); the shop then hides the wholesale line automatically (WQ=Infinity in app.js). */
 /* source of truth for prices and weights. Read by app.js and by the payment worker (worker/src/index.js); keep the two declarations below in exactly this shape. */
-const PRICE={"beancup":[46, 36],"fholder":[41, 32],"xhopper":[31, 24],"filtrack":[74, 58],"nutbowl":[148,115],"dflowers":[50,50],"dflowersa":[30,30],"rubyr":[169,132],"wastedcd":[44,35],"wasteddg":[30,23],"glring":[25,20],"batspin":[24,19],"hdcookie":[30,24],"batbox":[77,59],"hdbuddy":[24,16],"hdtray":[124,97],"hdclock":[124,97],"wilson":[221,175],"snoopy":[72,56],"pcorn":[94,74],"gmug":[86,68],"d2":[25,20],"drip":[44,35],"dripl":[48,38],"dletters":[10,10],"knobs":[19,17],"xkit":[145,113],"kcm":[24,20],"ttt":[51,41],"fncs":[69,53],"fish":[121,94],"disney":[32,25],"crown":[66,51],"d5":[20,16],"d6":[28,21],"skel":[29,23],"lamp":[112,87],"lampman":[144,113],"cubea":[134,105],"cubeb":[205,160],"pmaskl":[164,128],"pmaskm":[145,113],"pmasks":[100,78],"ltr":[92,72],"w1":[34,27],"abst":[102,81],"chips":[43,34],"clips":[46,40],"ghost":[87,69],"ks1":[25,20],"ks2":[30,23],"ks3":[24,19],"monk":[86,68],"pringles":[50,44],"vase":[123,96],"vase2":[63,49],"vase3":[30,23],"w2":[40,32],"w4":[25,20],"w5":[43,34]};
+const PRICE={"beancup":[46, 36],"fholder":[41, 32],"xhopper":[31, 24],"filtrack":[74, 58],"nutbowl":[148,115],"dflowers":[50,50],"dflowersa":[30,30],"dgift":[15,15],"rubyr":[169,132],"wastedcd":[44,35],"wasteddg":[30,23],"glring":[25,20],"batspin":[24,19],"hdcookie":[30,24],"batbox":[77,59],"hdbuddy":[24,16],"hdtray":[124,97],"hdclock":[124,97],"wilson":[221,175],"snoopy":[72,56],"pcorn":[94,74],"gmug":[86,68],"d2":[25,20],"drip":[44,35],"dripl":[48,38],"dletters":[10,10],"knobs":[19,17],"xkit":[145,113],"kcm":[24,20],"ttt":[51,41],"fncs":[69,53],"fish":[121,94],"disney":[32,25],"crown":[66,51],"d5":[20,16],"d6":[28,21],"skel":[29,23],"lamp":[112,87],"lampman":[144,113],"cubea":[134,105],"cubeb":[205,160],"pmaskl":[164,128],"pmaskm":[145,113],"pmasks":[100,78],"ltr":[92,72],"w1":[34,27],"abst":[102,81],"chips":[43,34],"clips":[46,40],"ghost":[87,69],"ks1":[25,20],"ks2":[30,23],"ks3":[24,19],"monk":[86,68],"pringles":[50,44],"vase":[123,96],"vase2":[63,49],"vase3":[30,23],"w2":[40,32],"w4":[25,20],"w5":[43,34]};
 const WEIGHT={ beancup:45.11, fholder:40.7, xhopper:23.2, filtrack:140.5,
  nutbowl:362,rubyr:320,
  wastedcd:31,wasteddg:14,
