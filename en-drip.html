@@ -532,6 +532,20 @@ body.ed .chat{bottom:84px}body.ed .tip3d{display:none}
 .pinfo .dims-row{padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px}
 .pinfo .dims .axes{gap:8px}
 .spec-top .trust{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 12px}
+
+/* design pass 12-14: headings wrap evenly; product buy bar on phones; cart notes in one card with a free-delivery bar; marquee pauses for keyboard users */
+h1,h2,h3{text-wrap:balance}
+.pdesc,.inote{text-wrap:pretty}
+.promo:focus-visible .track{animation-play-state:paused}
+.pbar b{font-variant-numeric:tabular-nums}
+body.pb .chat{bottom:84px}
+@media (min-width:860px){.pbar{display:none!important}body.pb .chat{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+.cinfo{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px}
+.cinfo p{margin:0}
+.cinfo .freeship{color:var(--fg);font-weight:600}
+.fsbar{display:block;height:6px;margin-top:6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);overflow:hidden}
+.fsbar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.fsbar i{transition:width .4s ease-out}}
 </style>
 
 <a class="promo" id="promo" href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener" dir="rtl" aria-label="تابعنا على انستقرام أو تيك توك أو سناب شات واحصل على خصم">
