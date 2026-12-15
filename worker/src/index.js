@@ -5,6 +5,8 @@ import { newVapid, sendPush } from './push.js';
 const SITE = 'https://rax3d.com';
 // شريك المبيعات: رابط ?src=REMEDY يسجّل مصدر الطلب فقط (للعمولة)؛ قائمة مسموحة، ولا يؤثر على السعر
 const SRCS = ['REMEDY'], srcOf = v => { v = String(v || '').toUpperCase(); return SRCS.includes(v) ? v : '' };
+// قطع رف ريمدي المسموحة فقط (نفس REMIDS في app.js — لو تغيّرت القائمة هناك حدّثها هنا). سطر بعلامة ريمدي لقطعة خارج القائمة يُعامل كقطعة عادية
+const RMD_IDS = ['drip', 'dripl', 'knobs', 'xkit', 'beancup', 'fholder', 'xhopper', 'filtrack'];
 // delivery fee added to every online and cash-on-delivery order (riyals). The site reads it from GET /config so both always agree.
 const SHIP_FEE = 25;
 // free delivery when the shop items reach this amount (riyals, owner 12-13). The site reads it from GET /config (freeShip). Custom-order links are not affected.
@@ -185,7 +187,7 @@ async function hook(req, env, out, ctx) {
     await mail(env, '🔑 رمز تحقق Webhook ميسر: ' + code, `<p style="font-size:22px">رمز التحقق: <b dir="ltr">${code}</b></p><p>اكتبه في نافذة «Verify Webhook» في لوحة ميسر. صالح 30 دقيقة.</p>`);
     return out({ ok: true });
   }
-  if (env.WEBHOOK_SECRET && e.secret_token !== env.WEBHOOK_SECRET) return out({ ok: false }, 401);
+  if (env.WEBHOOK_SECRET && !safeEq(e.secret_token || '', env.WEBHOOK_SECRET)) return out({ ok: false }, 401);
   // no WEBHOOK_SECRET set: anyone could post fake events, so cap the unauthenticated ones (confirm still re-checks Moyasar). Set WEBHOOK_SECRET to remove this cap.
   if (!env.WEBHOOK_SECRET) { const now2 = Date.now(); WHL = WHL.filter(t => now2 - t < 3600e3); if (WHL.length >= 30) return out({ ok: false, reason: 'limit' }, 429); WHL.push(now2) }
   const id = e.data && e.data.id;
@@ -819,7 +821,7 @@ async function confirmCore(b, env, out, flag) {
       return out({ ok: false, reason, paid: true }, 400);
     };
     const md = p.metadata || {}, rmd = srcOf(md.src);   // ريمدي: قطع قائمة الشراكة (md.rm) تُستلم من فرعه بلا توصيل، وبقية القطع بحسب اختيار العميل
-    const rmIds = String(md.rm || '').split(',').filter(Boolean), isR = i => !!rmd && rmIds.includes(String(i));   // rm = أرقام أسطر السلة التي أُضيفت من صفحة ريمدي
+    const rmIds = String(md.rm || '').split(',').filter(Boolean), isR = i => !!rmd && rmIds.includes(String(i)) && RMD_IDS.includes(String(((b.cart || [])[i] || {}).id));   // rm = أرقام أسطر السلة التي أُضيفت من صفحة ريمدي
     if (md.custom) return customPaid(b, p, md, env, out, refuse);
     if (!/^RX-[A-Z0-9]{5}$/.test(b.ref || '')) b.ref = md.ref;
     if (!Array.isArray(b.cart) || !b.cart.length) {

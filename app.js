@@ -1535,6 +1535,7 @@ Object.assign(EN,{"✍️ طلبك فيه ملاحظة أو تخصيص على ا
 Object.assign(EN,{"تعديل":"Edit","احفظ التعديل":"Save changes"});
 Object.assign(EN,{"تنفتح المحادثة والرسالة جاهزة، ولو ما ظهرت اضغط مطولاً على خانة الكتابة واختر":"The chat opens with your message ready. If it does not appear, long-press the message box and choose","(نسخناها لك).":"(we copied it for you)."});
 Object.assign(EN,{"السعر بالخاص":"By message","قد تتغير التكلفة":"cost may change","ألوان مختلفة للقطع":"Different colours for parts","اختر الألوان اللي تبيها، واكتب أي جزء بأي لون. هذا طلب خاص: السعر يختلف عن السعر المعروض حسب عدد الألوان والأجزاء، ونؤكده معك بالخاص قبل الطباعة.":"Pick the colours you want and write which part gets which. This is a special order: the price differs from the listed price depending on the number of colours and parts, and we confirm it with you by message before printing.","اعتمد وأضف للطلب":"Confirm and add to order"});
+Object.assign(EN,{"🎨 ألوان مختلفة للقطع":"🎨 Different colours for the parts"});
 function tr(s){if(LANG!=="en"||!s||!/[\u0600-\u06FF]/.test(s))return s;const k=s.trim();if(EN[k]!=null)return s.replace(k,EN[k]);if(DYN_EN[k]!=null)return s.replace(k,DYN_EN[k]);
  for(const [r,f] of RX){if(r.test(k))return s.replace(k,k.replace(r,f))}   /* whole-line patterns first, so "colour · size · qty" summaries are not split apart */
  if(k.includes(" · "))return s.replace(k,k.split(" · ").map(tr).join(" · "));return s}
