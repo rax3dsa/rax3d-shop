@@ -1,4 +1,5 @@
 import { newVapid, sendPush } from './push.js';
+import { appRoute } from './app.js';
 // RAX3D payment check. The Moyasar secret key lives here (env.MOYASAR_SECRET), never in the site.
 // POST /confirm  { paymentId, ref, customer:{name,phone,city,address}, cart:[{id,qty,color}] }
 // Re-prices the cart from the live site, asks Moyasar what was really paid, then emails the order.
@@ -741,10 +742,11 @@ async function handle(req, env, ctx) {
   {
     // answer CORS for both the bare domain and www (the origin checks below already accept both)
     const og0 = req.headers.get('Origin'), path = new URL(req.url).pathname;
-    const allow = og0 === 'https://www.rax3d.com' ? og0 : (og0 === APP_ORIGIN && (path === '/recovery' || path === '/push/key' || path === '/push/test' || path === '/push/notify' || path === '/push/status')) ? og0 : SITE;
-    const cors = { 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
+    const allow = og0 === 'https://www.rax3d.com' ? og0 : (og0 === APP_ORIGIN && (path === '/recovery' || path === '/push/key' || path === '/push/test' || path === '/push/notify' || path === '/push/status' || path.startsWith('/app/'))) ? og0 : SITE;
+    const cors = { 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': path.startsWith('/app/') ? 'Content-Type, X-Rax-S' : 'Content-Type', 'Vary': 'Origin' };
     const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (path.startsWith('/app/')) return appRoute(req, env, path, out, cors, { origin: APP_ORIGIN, mail });   // invoicing app: PIN login + data-repo gateway (the phones keep no GitHub token)
     if (req.method === 'GET' && path === '/push/key') { try { const v = await pushKeys(env); return v ? out({ ok: true, key: v.pub }) : out({ ok: false }, 500) } catch (_) { return out({ ok: false }, 500) } }
     if (req.method === 'POST' && path === '/push/test') {   // test button of the app: sends a fixed message to ONE already-registered phone, 10/hour overall
       let b; try { b = await req.json() } catch { return out({ ok: false }, 400) }
