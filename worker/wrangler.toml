@@ -14,3 +14,4 @@ GH_REPO = "rax3dsa/rax3d-data"
 # Optional duplicate guard:       wrangler kv namespace create ORDERS  → then add [[kv_namespaces]] binding = "ORDERS"
 
 # Invoice numbering: wrangler secret put GH_TOKEN  (fine-grained token, Contents read/write on rax3d-data only)
+# Invoicing-app login key: APP_SECRET, made once at random by .github/workflows/deploy-worker.yml (the phones keep no GitHub token)

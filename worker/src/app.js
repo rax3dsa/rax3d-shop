@@ -6,7 +6,7 @@
 //
 // app_auth.json (in the data repo, never readable through /app/gh):
 //   { v:1, gen, admin:[{id,s,h,at}], partner:[{id:'p',s,h,at}], fails:{admin:{n,lvl,until}, partner:{...}}, used:[ticket nonces], en:{role:{at,same}} }
-//   h = HMAC(key, 'pin|role|salt|pin'). The key comes from env.APP_SECRET, or else from env.GH_TOKEN, so the file alone can't be brute-forced.
+//   h = HMAC(key, 'pin|role|salt|pin'). The key is env.APP_SECRET (a worker secret, made once by the deploy workflow), so the file alone can't be brute-forced.
 //
 // Endpoints (POST, Origin must be the app):
 //   /app/enroll  {role,pin,token}  one-time move of a phone from its old GitHub token: the token is only checked against GitHub, then dropped
@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let KEY = null, KEYSRC = '';
 async function hkey(env) {
-  const src = env.APP_SECRET ? 'a|' + env.APP_SECRET : (env.GH_TOKEN ? 'g|' + env.GH_TOKEN : '');
+  const src = env.APP_SECRET && String(env.APP_SECRET).length >= 32 ? 'a|' + env.APP_SECRET : '';   // made once by the deploy workflow, never printed; without it the gateway stays off and the phones keep working with their old token
   if (!src) return null;
   if (KEY && KEYSRC === src) return KEY;
   KEY = await crypto.subtle.importKey('raw', enc.encode('rax3d-app|' + src), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); KEYSRC = src;
