@@ -386,10 +386,10 @@ function cartView(){
   ${cart.some(isSP)?`<p class="inote">🎨 فيه طلب خاص (ألوان مختلفة): سعره يختلف عن السعر المعروض. أرسل الطلب بالخاص ونتواصل معك لتأكيد السعر والتفاصيل.</p>`:""}
   ${cart.length&&!cart.some(isW)&&!cart.some(isSP)&&withinLimits()&&!payable()&&!codable()&&cart.some(o=>o.note||o.size)?`<p class="inote">✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.</p>`:""}
   ${RMDANY()?RCODE():""}
-  ${accCard()}
+  ${CUST?accCard():""}
   ${agrBox()}
   ${payable()?`<button type="button" class="btn gold" id="payBtn">ادفع الحين · مدى · Apple Pay</button>`:""}${codable()?`<button type="button" class="btn ${payable()?"alt":"gold"}" id="codBtn">اطلب والدفع عند الاستلام (استلام مباشر)</button><p class="note">بعد طلبك بالدفع عند الاستلام نتواصل معك للتنسيق على مكان الاستلام وموعده.</p>`:""}<div class="dmsec"><button type="button" class="btn ${payable()||codable()?"alt":"gold"}" id="sendBtn">أرسل الطلب بالخاص</button><p class="note sendnote">📋 لما تضغط «أرسل الطلب بالخاص» ننسخ رسالة طلبك جاهزة، ونفتح لك محادثتنا في واتساب والرسالة جاهزة. <b>اضغط إرسال</b>، ونأكد لك طلبك وموعد التجهيز.</p></div>
-  <div class="toast" id="toast" aria-live="polite"></div>`
+  ${CUST?"":accCard()}<div class="toast" id="toast" aria-live="polite"></div>`
   :accCard()+`<p class="note">ما أضفت قطع بعد.</p><button type="button" class="btn alt" data-home>تصفح القطع</button>`}`;
 }
 const AX=[["X","العرض"],["Y","العمق / الطول"],["Z","الارتفاع"]];
