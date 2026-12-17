@@ -123,6 +123,10 @@ async function hourCap(env, key, cap) {
   return true;
 }
 const riyadhDay = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+// E-Commerce Law: the invoice states the delivery date and place. Expected date = order day + 7 (the longest regular preparation time)
+const DLV_DAYS = 7, HOME_CITY = 'الدمام';
+const dlvDay = (d = riyadhDay()) => new Date(Date.parse(d + 'T00:00:00Z') + DLV_DAYS * 864e5).toISOString().slice(0, 10);
+const dlvPlace = (mode, city, address, pickupAt) => mode === 'delivery' ? ([city, address].map(x => String(x || '').trim()).filter(Boolean).join('، ') || 'يُتفق عليه مع العميل') : (pickupAt === 'ريمدي' ? 'فرع ريمدي، ' + HOME_CITY : 'استلام مباشر، ' + HOME_CITY);
 async function names() { try { const j = await (await fetch(SITE + '/catalog.json', { cf: { cacheTtl: 60 } })).json(); return j.items || {} } catch { return {} } }
 
 
@@ -146,7 +150,7 @@ function invoiceHtml(d) {
   const th = s => `<th style="background:#111;color:${GL};padding:9px 10px;border:1px solid #111">${s}</th>`;
   const lab = s => `<td style="background:#F1ECE0;border:1px solid ${LN};padding:9px 10px;font-weight:bold;width:28%">${s}</td>`;
   const body = d.rows.map((r, i) => `<tr style="background:${i % 2 ? CR : '#fff'}">${td(i + 1, 'text-align:center;color:#888')}${td(esc(r.name) + (r.color ? ` <span style="color:#888">(${esc(r.color)})</span>` : ''))}${td(r.q, 'text-align:center')}${td(money(r.u), 'text-align:center')}${td(money(r.u * r.q), 'text-align:center')}</tr>`).join('');
-  const ship = d.ship ? `<tr>${lab('التوصيل')}${td(money(d.ship), 'text-align:center')}</tr>` : '';
+  const ship = d.ship || d.mode === 'delivery' ? `<tr>${lab('رسوم التوصيل')}${td(d.ship ? money(d.ship) : 'مجاني', 'text-align:center')}</tr>` : '';
   const bk = d.bank, bank = bk ? `<div style="margin:16px 18px 0;border:1px solid ${G};padding:10px 12px"><b style="color:${G};font-size:14px">بيانات التحويل البنكي</b><table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:14px"><tr>${lab('البنك')}${td(esc(bk.bank || 'مصرف الراجحي'))}</tr>${bk.holder ? `<tr>${lab('اسم المستفيد')}${td(esc(bk.holder))}</tr>` : ''}<tr>${lab('رقم الآيبان (IBAN)')}${td(`<b dir="ltr" style="letter-spacing:1px;font-size:15px">${esc(bk.iban.replace(/(.{4})/g, '$1 ').trim())}</b>`, 'text-align:left')}</tr></table></div>` : '';
   return `<div dir="rtl" style="max-width:640px;margin:auto;background:#fff;border:1px solid ${LN};font-family:Tahoma,Arial,sans-serif;color:#1a1a1a">
 <div style="padding:22px 18px 10px;text-align:center"><img src="${SITE}/icon-192.png" width="84" height="84" alt="RAX3D" style="border-radius:14px"><div style="font-size:26px;font-weight:bold;color:${G};letter-spacing:2px;direction:ltr">RAX3D</div></div>
@@ -155,18 +159,20 @@ function invoiceHtml(d) {
 <table style="width:calc(100% - 36px);margin:0 18px;border-collapse:collapse;font-size:14px">
 <tr>${lab('رقم الفاتورة')}${td(`<b style="color:${G}">${esc(d.label)}</b>`)}${lab('التاريخ')}${td(`<span dir="ltr">${esc(d.date)}</span>`)}</tr>
 <tr>${lab('اسم العميل')}<td colspan="3" style="border:1px solid ${LN};padding:9px 10px;background:${CR}">${esc(d.name)}</td></tr>
-<tr>${lab('رقم الجوال')}<td colspan="3" style="border:1px solid ${LN};padding:9px 10px;background:${CR};direction:ltr;text-align:right">${esc(d.phone)}</td></tr></table>
+<tr>${lab('رقم الجوال')}<td colspan="3" style="border:1px solid ${LN};padding:9px 10px;background:${CR};direction:ltr;text-align:right">${esc(d.phone)}</td></tr>
+<tr>${lab('طريقة التسليم')}${td(d.mode === 'delivery' ? 'توصيل' : 'استلام')}${lab('تاريخ التسليم المتوقع')}${td(`<span dir="ltr">${esc(d.dlvDate || dlvDay(d.date))}</span>`)}</tr>
+<tr>${lab('مكان التسليم')}<td colspan="3" style="border:1px solid ${LN};padding:9px 10px">${esc(d.place || dlvPlace(d.mode))}</td></tr></table>
 <table style="width:calc(100% - 36px);margin:18px 18px 0;border-collapse:collapse;font-size:14px"><tr>${th('#')}${th('وصف القطعة')}${th('العدد')}${th('سعر الوحدة')}${th('الإجمالي')}</tr>${body}</table>
 <table style="width:55%;margin:18px;border-collapse:collapse;font-size:14px;float:left">
 <tr>${lab('المجموع')}${td(money(d.sub), 'text-align:center')}</tr>${ship}
 <tr>${lab('الخصومات')}${td(money(0), 'text-align:center')}</tr>
 <tr><td style="background:#111;color:${GL};padding:10px;font-weight:bold;border:1px solid #111">المجموع النهائي</td><td style="background:#111;color:${GL};padding:10px;font-weight:bold;text-align:center;border:1px solid #111">${money(d.total)}</td></tr></table>
 <div style="clear:both;padding:14px 18px 0;font-size:13px;color:#2e7d32;font-weight:bold">${d.cod ? '<span style="color:#b26a00">⏳ الدفع عند الاستلام: المطلوب دفعه ' + money(d.total) + '</span>' : '✓ مدفوعة (' + esc(d.method) + ')'}</div>${bank}
-<div style="margin:16px 18px 0;background:${CR};border:1px solid ${LN};padding:12px 14px;font-size:12.5px;line-height:1.8;color:#333"><b style="color:${G};font-size:14px">سياسة الاستبدال والاسترجاع</b><br>• إذا وصلتك القطعة مكسورة، أو فيها عيب طباعة، أو تختلف عن طلبك في اللون أو المقاس، راسلنا خلال 3 أيام من الاستلام مع صورة، ونعيد طباعتها أو نستبدلها مجاناً.<br>• لأن القطع تنصنع لك خصيصاً، ما نقبل الإرجاع بسبب تغيير الرأي بعد بدء الطباعة.<br>• تقدر تلغي طلبك مجاناً قبل ما نبدأ الطباعة.<br>• القطع المخصصة (اسم أو عبارة أو مقاس معدّل) تُستبدل فقط إذا فيها عيب.<br>• الفرق البسيط في درجة اللون أو ظهور خطوط الطبقات طبيعي في الطباعة ثلاثية الأبعاد، وما يُعتبر عيب.</div>
+<div style="margin:16px 18px 0;background:${CR};border:1px solid ${LN};padding:12px 14px;font-size:12.5px;line-height:1.8;color:#333"><b style="color:${G};font-size:14px">سياسة الاستبدال والاسترجاع</b><br>• إذا وصلتك القطعة مكسورة، أو فيها عيب طباعة، أو تختلف عن طلبك في اللون أو المقاس، راسلنا خلال 7 أيام من الاستلام مع صورة، ونعيد طباعتها أو نستبدلها مجاناً ونتحمل الشحن.<br>• القطع الجاهزة من المتجر تقدر ترجعها خلال 7 أيام من الاستلام إذا ما استُخدمت وبحالتها الأصلية، ونرد المبلغ لنفس وسيلة الدفع، وشحن الإرجاع على العميل.<br>• القطع المخصّصة (اسم أو عبارة أو مقاس معدّل أو طلب خاص أو ملف من العميل) ما تُرجع إلا إذا فيها عيب.<br>• تقدر تلغي طلبك مجاناً قبل ما نبدأ الطباعة.<br>• الفرق البسيط في درجة اللون أو ظهور خطوط الطبقات طبيعي في الطباعة ثلاثية الأبعاد، وما يُعتبر عيب.</div>
 <div style="height:4px;background:${G};margin:18px 18px 0"></div>
 <div style="text-align:center;padding:14px 18px 6px;font-weight:bold;font-size:18px;color:${G}">شكراً لتعاملكم مع RAX3D</div>
 <div style="text-align:center;font-size:12.5px;color:#444;direction:ltr">WhatsApp: +966 55 568 1402 &nbsp;|&nbsp; Instagram: @rax3d.sa &nbsp;|&nbsp; TikTok: @rax3d.sa &nbsp;|&nbsp; Email: rax3d.sa@hotmail.com</div>
-<div style="text-align:center;font-size:12.5px;color:#444;padding:6px 0 16px">رقم وثيقة العمل الحر: <span dir="ltr">FL-672379757</span></div>
+<div style="text-align:center;font-size:12.5px;color:#444;padding:6px 0 16px">رقم وثيقة العمل الحر: <span dir="ltr">FL-672379757</span> · الدمام، المملكة العربية السعودية</div>
 <div style="height:10px;background:#111"></div></div>`;
 }
 
@@ -571,7 +577,7 @@ async function cod(req, env, out) {
       if (!(await ghCreate(env, 'online/cod_' + b.ref + '.json', { num }, 'ربط الطلب ' + b.ref))) { const w = await ghRead(env, 'online/cod_' + b.ref + '.json'); return out({ ok: true, num: w ? w.data.num : num, dup: true }) }
       await ghSave(env, 'online/ORD-' + num + '.json', { num, cod: true, ref: b.ref, ...(src ? { src, rmdTotal } : {}), total, customer: { name, phone, city, address }, cart: rows, at: new Date().toISOString() }, 'طلب دفع عند الاستلام ORD-' + num).catch(() => {});
       // the invoice already has its number, so it goes straight into the invoicing app's log (points included)
-      const rec = { num, date: riyadhDay(), online: true, cod: true, ...(src ? { src, rmdTotal } : {}), mode: 'pickup', ship: 0, payId: 'cod_' + b.ref, client: name, phone, code: b.ref,
+      const rec = { num, date: riyadhDay(), online: true, cod: true, ...(src ? { src, rmdTotal } : {}), mode: 'pickup', place: dlvPlace('pickup'), dlvDate: dlvDay(), ship: 0, payId: 'cod_' + b.ref, client: name, phone, code: b.ref,
         desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: sub, profit: 0, sugg: 0, sub,
         items: rows.map((r, i) => ({ ...(src && rmIds.includes(String(i)) ? { rm: 1 } : {}), desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
       try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة دفع عند الاستلام ORD-' + num) } catch (e) { logFail = true }
@@ -583,7 +589,7 @@ async function cod(req, env, out) {
   const msg = [`طلب ${label} (دفع عند الاستلام)`, `* الاسم: ${name}`, `* الجوال: ${phone}`,
     ...rows.map(r => `\n* القطعة: ${r.name}\n* اللون: ${r.color || 'كما بالصورة'}\n* الكمية: ${r.q}`)].join('\n');
   const html = `<p style="font-size:16px"><b>🚚 طلب جديد بالدفع عند الاستلام ${esc(label)}</b><br>الطلب غير مدفوع، تحصّل ${total} ريال عند التسليم. ${logFail ? '⚠️ تعذّر إضافته تلقائيًا لبرنامج الفواتير، الصق الرسالة أسفل في «استيراد الطلب».' : 'الفاتورة انسجلت تلقائيًا في برنامج الفواتير (بنقاط الولاء) أول ما تفتحه. إذا انلغى الطلب ألغ الفاتورة من التطبيق.'}</p>`
-    + invoiceHtml({ label, date: riyadhDay(), name, phone, rows, sub, ship, total, cod: true, bank: await bankInfo(env) })
+    + invoiceHtml({ label, date: riyadhDay(), name, phone, rows, sub, ship, total, cod: true, mode: 'pickup', place: dlvPlace('pickup'), bank: await bankInfo(env) })
     + `<p>الجوال: <span dir="ltr">${esc(phone)}</span></p><p>الاستلام مباشر: المكان والموعد يُتفق عليهما بالتواصل مع العميل.</p>`
     + `<p>للتسجيل في التطبيق بنفس الرقم، الصق هذه الرسالة في «استيراد الطلب»:</p><pre style="background:#f4f1ea;padding:10px;border-radius:8px;white-space:pre-wrap">${esc(msg)}</pre>`;
   const sent = await mail(env, '🚚 طلب دفع عند الاستلام ' + label, html, orderExtra(env));
@@ -614,7 +620,7 @@ async function recovery(req, env, out) {
 // The customer opens https://rax3d.com/?c=<id>; the page reads it from GET /custom/<id> and pays online (/confirm, metadata.custom) or picks cash on delivery (POST /custom/cod).
 // The link works once: the file's status moves to 'paid' or 'cod'. The customer must pick delivery or pickup (mandatory, like the shop): delivery adds SHIP_FEE online (COD_SHIP_FEE on COD), pickup is free.
 const CID = /^[A-Za-z0-9]{16}$/;
-const customLog = (id, c, price, label, name, phone, payId, cod) => ({ num: label, date: riyadhDay(), online: true, ...(cod ? { cod: true } : {}), payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
+const customLog = (id, c, price, label, name, phone, payId, cod) => ({ num: label, date: riyadhDay(), dlvDate: dlvDay(), online: true, ...(cod ? { cod: true } : {}), payId, ...(c.rem === 1 ? { src: 'REMEDY', spc: 1 } : {}), client: name, phone, code: 'CU-' + id.slice(0, 5).toUpperCase(),
   desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), qty: 1, disc: 0, total: price, profit: 0, sugg: 0, sub: price,
   items: [{ desc: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), color: '', q: 1, unit: price, line: price, cost: 0, w: 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 }] });
 async function customGet(id, env, out) {
@@ -684,7 +690,7 @@ async function customPaid(b, p, md, env, out, refuse) {
   try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(customLog(id, c, price, num, name, phone, p.id, false)); return arr }, 'فاتورة طلب خاص مدفوع ORD-' + num) } catch (e) { logFail = true }
   await customDone(env, id, 'paid', num, { payId: p.id, mode, customer: { name, phone } }).catch(() => {});
   const label = 'ORD-' + num;
-  const invoice = invoiceHtml({ label, date: riyadhDay(), name, phone, rows: [{ name: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), q: 1, u: price, color: '' }], sub: price, ship: fee, total: price + fee, bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : 'Card') });
+  const invoice = invoiceHtml({ label, date: riyadhDay(), name, phone, rows: [{ name: 'طلب خاص: ' + String(c.desc || '').slice(0, 120), q: 1, u: price, color: '' }], sub: price, ship: fee, total: price + fee, mode, place: dlvPlace(mode), bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : 'Card') });
   const html = invoice + `<hr style="margin:26px 0;border:0;border-top:1px dashed #ccc"><p>✅ طلب خاص مدفوع <b>${esc(label)}</b> · ${mode === 'pickup' ? '🏪 استلام مباشر' : '🚚 توصيل'}${logFail ? ' (⚠️ تعذّر إضافة الفاتورة لبرنامج الفواتير، أضفها يدوياً)' : ''}</p><p>الوصف:<br>${esc(String(c.desc || '')).replace(/\n/g, '<br>')}</p><p>الجوال: <span dir="ltr">${esc(phone)}</span></p>`;
   const sent = await mail(env, '✅ طلب خاص مدفوع ' + label, html, orderExtra(env));
   await pushOrder(env, label);
@@ -867,7 +873,7 @@ async function confirmCore(b, env, out, flag) {
           await ghSave(env, 'online/ORD-' + num + '.json', order, 'طلب مدفوع ORD-' + num).catch(() => {});
           // the invoice itself goes to the same shared inbox the data-entry phone uses; the app imports it into its log
           const nm0 = await names(), itemsT = total - ship;
-          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, rmdTotal, pickupAt: hasOther ? 'ريمدي (جزئي)' : 'ريمدي' } : {}), mode, ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
+          const rec = { num, date: riyadhDay(), online: true, ...(src ? { src, rmdTotal, pickupAt: hasOther ? 'ريمدي (جزئي)' : 'ريمدي' } : {}), mode, place: dlvPlace(mode, c.city, c.address, src && !hasOther ? 'ريمدي' : ''), dlvDate: dlvDay(), ship, payId: b.paymentId, client: (c.name || '').slice(0, 60), phone: (c.phone || '').slice(0, 20), code: b.ref,
             desc: rows.map(r => (nm0[r.id]?.n || r.id) + ' (' + r.q + ')').join(' ، '), qty: rows.reduce((a, r) => a + r.q, 0), disc: 0, total: itemsT, profit: 0, sugg: 0, sub: itemsT,
             items: rows.map((r, i) => ({ ...(src && isR(i) ? { rm: 1 } : {}), desc: nm0[r.id]?.n || r.id, color: /^(اللون الأساسي|كما بالصورة)?$/.test(r.color) ? '' : r.color, q: r.q, unit: r.u, line: r.u * r.q, cost: 0, w: +pr.W[r.id] || 0, h: 0, m: 0, sec: 0, type: 'واحدة', auto: false, dp: 0 })) };
           try { await ghUpdate(env, 'partner_log.json', [], arr => { arr = Array.isArray(arr) ? arr : []; if (!arr.some(x => x && Number(x.num) === num)) arr.push(rec); return arr }, 'فاتورة طلب مدفوع ORD-' + num) } catch (e) { logFail = true }
@@ -882,7 +888,7 @@ async function confirmCore(b, env, out, flag) {
     const msg = [`طلب مدفوع ${label}`, `* الاسم: ${(c.name || '').slice(0, 60)}`, `* الجوال: ${(c.phone || '').slice(0, 20)}`,
       ...b.cart.map(o => `\n* القطعة: ${nm[o.id]?.n || o.id}\n* اللون: ${String(o.color || 'كما بالصورة').slice(0, 160)}\n* الكمية: ${Math.floor(+o.qty)}`)].join('\n');
     const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
-    const invoice = invoiceHtml({ label, date: today, name: c.name || '', phone: c.phone || '', rows: rows.map(r => ({ ...r, name: nm[r.id]?.n || r.id })), sub: total - ship, ship, total, bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : (p.source?.type || '')) });
+    const invoice = invoiceHtml({ label, date: today, name: c.name || '', phone: c.phone || '', rows: rows.map(r => ({ ...r, name: nm[r.id]?.n || r.id })), sub: total - ship, ship, total, mode, place: dlvPlace(mode, c.city, c.address, rmd && !hasOther ? 'ريمدي' : ''), bank: await bankInfo(env), method: p.source?.type === 'applepay' ? 'Apple Pay' : (p.source?.company ? String(p.source.company).toUpperCase() : (p.source?.type || '')) });
     const html = invoice + `<hr style="margin:26px 0;border:0;border-top:1px dashed #ccc"><p>طلب مدفوع <b>${esc(label)}</b>${num ? '' : ' (بدون رقم فاتورة، تعذّر حجز الرقم)'}</p>` + info.replace(esc(b.ref), esc(label)) +
       ((logFail || !num) ? `<p style="color:#b00">⚠️ تعذّر إضافة الفاتورة تلقائيًا لبرنامج الفواتير. الصق الرسالة التالية في التطبيق (استيراد الطلب) عشان تنحفظ بنفس الرقم:</p><pre style="background:#f4f1ea;padding:10px;border-radius:8px;white-space:pre-wrap">${esc(msg)}</pre>` : `<p>✓ الفاتورة دخلت برنامج الفواتير تلقائيًا (تظهر لك أول ما تفتحه).</p>`);
     const sent = await mail(env, '✅ طلب مدفوع ' + label, html, orderExtra(env));
