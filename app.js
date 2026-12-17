@@ -256,22 +256,33 @@ function startCars(){clearInterval(carT);const cars=[...document.querySelectorAl
   s.i=(s.i+1)%(its.length-1);const x=its[s.i];if(!x)return;{const rtl=getComputedStyle(c).direction==="rtl",d=rtl?x.getBoundingClientRect().right-c.getBoundingClientRect().right:x.getBoundingClientRect().left-c.getBoundingClientRect().left;c.scrollBy({left:d,behavior:"smooth"})}})},3500)}
 function home(){
   $("#ttl").innerHTML='<span><img src="icon-192.png" alt="">RAX3D</span>';
-  $("#main").innerHTML=`<section class="hero">
-   <h1 class="tag">قطع مميزة بطباعة ثلاثية الأبعاد</h1>
-   <p class="lead">اختر القطعة واللون والمقاس، ونطبعها لك عند الطلب.</p>
-   <button type="button" class="btn gold shop" data-shop>تسوّق الآن</button>
-   <button type="button" class="btn alt qbtn" data-pol="req">جهّز طلبك: ملف أو فكرة أو تعديل</button>
-   ${CUST?"":`<button type="button" class="reglink" data-acc>سجّل واكسب نقاط ولاء على كل طلب</button>`}</section>
+  $("#main").innerHTML=`<section class="bn" id="bn" aria-roledescription="carousel" aria-label="عروض RAX3D">${bnHtml()}</section>
    <section class="hsec"><h2 id="distHd">توزيعات لمناسبتك</h2>${carousel(DIST,6)}</section>
    <section class="hsec how"><h2>كيف أطلب؟</h2><div class="hgrid"><button type="button" class="hs" data-hs="1" aria-expanded="false" aria-controls="hd1"><i>1</i><b>اختر القطعة</b></button><button type="button" class="hs" data-hs="2" aria-expanded="false" aria-controls="hd2"><i>2</i><b>أكمل طلبك</b></button><button type="button" class="hs" data-hs="3" aria-expanded="false" aria-controls="hd3"><i>3</i><b>نأكد طلبك</b></button><button type="button" class="hs" data-hs="4" aria-expanded="false" aria-controls="hd4"><i>4</i><b>نطبع ونسلّم</b></button></div><div class="hdet" aria-live="polite"><p class="hstp" id="hd1" hidden><b>اختر القطعة</b> <span>واللون والمقاس والعدد، وأضفها لطلبك.</span></p><p class="hstp" id="hd2" hidden><b>أكمل طلبك</b> <span>ادفع أونلاين (مدى، Apple Pay)، أو اطلب بالدفع عند الاستلام، أو أرسل الطلب بالخاص على واتساب.</span></p><p class="hstp" id="hd3" hidden><b>نأكد طلبك</b> <span>نتواصل معك بتأكيد الطلب. التجهيز من 3 إلى 7 أيام، وطلبات الجملة مدتها حسب الطلب والعدد ونتواصل معك بالخاص لتحديدها.</span></p><p class="hstp" id="hd4" hidden><b>نطبع ونسلّم</b> <span>تتابع طلبك برقم الطلب اللي في فاتورتك.</span></p></div></section>
    <section class="hsec"><h2 id="newHd">وصل حديثاً</h2>${carousel(NEW,6)}</section>
    <div id="voteBox"></div>
    <ul class="perks out"><li><b data-ncol>${COLORS.length}</b><span>لون تختار منها</span></li><li><b>3D</b><span>شوف القطعة قبل الطلب</span></li><li><b>1</b><span>نقطة ولاء على كل ريال</span></li></ul>
    <section class="hsec"><h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}</section>
-   <section class="about hsec"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
-   ${INST.standalone?"":`<button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">حمّل تطبيق RAX3D على جهازك</button>`}`;
-  startCars();loadPoll();loadLoy();
+      ${INST.standalone?"":`<button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">حمّل تطبيق RAX3D على جهازك</button>`}`;
+  startCars();loadPoll();loadLoy();bnInit();
 }
+/* Amazon-style banner strip at the top of home: tall cards, each real print clip alone, a rotating التخفيضات card, and the loyalty cards with their details. Videos play only while visible; none load on data saver / reduced motion (poster only). */
+function bnLoy(){const L=LANG==="en";return`<div class="bs loyw"><div class="bh"><b>${L?"Loyalty points":"نقاط الولاء"}</b><span>${L?"Earn on every order":"تكسبها على كل طلب"}</span></div><div class="sli lcs">${loyCfg().cards.map((x,k)=>`<div class="lcd ${x.id}${k?"":" on"}"><span class="lh"><b>RAX3D</b><i class="lchip" aria-hidden="true"></i></span><b class="lp">${(+x.pts).toLocaleString("en")}${L?" points":" نقطة"}</b><b class="lt">${esc(L&&x.te?x.te:x.t)}</b><span class="ls">${esc(L&&x.se?x.se:x.s)}</span><ul>${((L&&x.le&&x.le.length?x.le:x.l)||[]).slice(0,2).map(t=>`<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="bgo" data-loy="${x.id}">${L?"Details":"التفاصيل"} ›</button></div>`).join("")}</div>${CUST?"":`<button type="button" class="reglink" data-acc>${L?"Sign up and earn loyalty points on every order":"سجّل واكسب نقاط ولاء على كل طلب"}</button>`}</div>`}
+function bnHtml(){const sale=ITEMS.filter(i=>isSale(i.id)&&!i.hid),sp=i=>{const a=Object.keys(DISTOFF).filter(k=>k===i.id||k.startsWith(i.id+"#")).map(k=>DISTOFF[k][100]).filter(Boolean);return a.length?Math.min(...a):null},
+ vid=(n,t,u)=>`<div class="bs vid v${n}"><video muted loop playsinline preload="none" poster="hero/h${n}.jpg" data-src="hero/h${n}.mp4" aria-hidden="true" tabindex="-1"></video><div class="bcap"><b>${t}</b><span>${u}</span></div></div>`,
+ sl=sale.length?`<div class="bs sale"><div class="bh"><b>التخفيضات</b><span>عروض خاصة</span></div><div class="sli">${sale.map((i,k)=>`<button type="button" class="sit${k?"":" on"}" data-open="${CARDOPEN[i.id]||i.id}"><img src="${(IMG[i.id]&&IMG[i.id].thumb)||"icon-192.png"}" alt="" loading="lazy"><b>${esc(i.name)}</b>${sp(i)?`<span>${SAR(sp(i))} للحبة عند 100 حبة</span>`:""}</button>`).join("")}</div><button type="button" class="bgo" data-cat="${SALE_CAT}">كل التخفيضات ›</button></div>`:"";
+ return`<div class="bnt" tabindex="0"><div class="bs wel"><h1 class="tag">قطع مميزة بطباعة ثلاثية الأبعاد</h1><p class="lead">اختر القطعة واللون والمقاس، ونطبعها لك عند الطلب.</p><button type="button" class="btn gold shop" data-shop>تسوّق الآن</button><button type="button" class="btn alt qbtn" data-pol="req">جهّز طلبك: ملف أو فكرة أو تعديل</button></div>${vid(1,"من الطابعة إلى يدك","نطبعها لك عند الطلب")}${sl}${vid(2,"تفاصيل تُبنى طبقة فوق طبقة","طباعة ثلاثية الأبعاد بدقة")}${bnLoy()}${vid(3,"قطعك بألوانك","اختر اللون والمقاس")}</div><div class="bnc"><div class="bnd"></div><button type="button" class="bnp" aria-label="إيقاف التشغيل التلقائي" aria-pressed="false"></button></div>`}
+function bnInit(){const box=document.getElementById("bn");if(!box)return;const tr=box.querySelector(".bnt"),dots=box.querySelector(".bnd"),pb=box.querySelector(".bnp"),nc=navigator.connection||{},still=!!nc.saveData||matchMedia("(prefers-reduced-motion: reduce)").matches;let cur=0,paused=still,saleI=0;
+ const sl=()=>[...tr.querySelectorAll(".bs")];
+ const mkDots=()=>{dots.innerHTML=sl().map((_,k)=>`<i class="${k===cur?"on":""}"></i>`).join("")};
+ const vis=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target,v=el.querySelector("video");if(e.isIntersecting&&e.intersectionRatio>=.6){cur=sl().indexOf(el);[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));if(v&&!still){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}}else if(v)v.pause()})},{root:tr,threshold:[0,.6]});
+ const watch=()=>{vis.disconnect();sl().forEach(x=>vis.observe(x));mkDots()};watch();
+ pb.onclick=()=>{paused=!paused;pb.setAttribute("aria-pressed",paused?"true":"false");pb.classList.toggle("on",paused)};
+ let hold=0;["pointerdown","touchstart","wheel"].forEach(ev=>tr.addEventListener(ev,()=>{hold=Date.now()+9000},{passive:true}));
+ const T=setInterval(()=>{if(!box.isConnected){clearInterval(T);return}if(document.hidden||paused||Date.now()<hold)return;const a=sl();if(a.length<2)return;a[(cur+1)%a.length].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"})},6500);
+ const R=setInterval(()=>{if(!box.isConnected){clearInterval(R);return}if(document.hidden)return;saleI++;[".sit",".lcd"].forEach(q=>{const its=box.querySelectorAll(q);if(its.length<2)return;its.forEach((x,k)=>x.classList.toggle("on",k===saleI%its.length))})},2800);
+ box._rewatch=watch}
+function bnReloy(){const box=document.getElementById("bn");if(!box)return;const t=box.querySelector(".bnt");if(!t)return;t.querySelectorAll(".bs.loyw").forEach(x=>x.remove());const v3=t.querySelector(".bs.v3");if(v3)v3.insertAdjacentHTML("beforebegin",bnLoy());if(box._rewatch)box._rewatch()}
 function catView(c){c=mcat(c);
   const list=ITEMS.filter(i=>inCat(i,c)&&!i.hid);if(c===SEASON_CAT)list.sort((a,b)=>SEASON.indexOf(a.id)-SEASON.indexOf(b.id));$("#ttl").textContent=c;
   $("#main").innerHTML=`<div class="sechd"><h1>${c}</h1><small>${list.length} قطع</small></div>${c===SEASON_CAT?seasBar():""}${list.length>2?sortBar():""}<div id="voteChip" data-cat="${esc(c)}"></div><div class="grid">${list.map(card).join("")}</div>`;wireList(list,c===SEASON_CAT);loadPoll();
@@ -1590,7 +1601,7 @@ function openLoy(id){const L=LANG==="en",c=loyCfg(),x=c.cards.find(k=>k.id===id)
  $("#pt").textContent=(L?(+x.pts).toLocaleString("en")+" points · ":(+x.pts).toLocaleString("en")+" نقطة · ")+(L&&x.te?x.te:x.t);
  const ls=(L&&x.le&&x.le.length?x.le:x.l)||[],ns=L?c.ne:c.notes;
  $("#pbody").innerHTML=`<ul class="loyl">${ls.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><ul class="loyl nt">${ns.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;$("#pbg").hidden=false}
-async function loadLoy(){if(!PAY.api)return;try{const r=await fetch(PAY.api+"/loyalty",{cache:"no-store"}),j=await r.json();if(j&&j.ok){LOY=j.cfg||null;try{localStorage.setItem("rax3d_loy",JSON.stringify(LOY))}catch(_){}const b=$("#loyBox");if(b)b.innerHTML=loyHtml()}}catch(_){}}
+async function loadLoy(){if(!PAY.api)return;try{const r=await fetch(PAY.api+"/loyalty",{cache:"no-store"}),j=await r.json();if(j&&j.ok){LOY=j.cfg||null;try{localStorage.setItem("rax3d_loy",JSON.stringify(LOY))}catch(_){}bnReloy()}}catch(_){}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-loy]");if(b)openLoy(b.dataset.loy)});
 /* "how to order": tap a tile to show its step, tap another to switch, tap again to close */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hs]");if(!b)return;
