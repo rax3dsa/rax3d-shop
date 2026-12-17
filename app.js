@@ -256,7 +256,7 @@ function startCars(){clearInterval(carT);const cars=[...document.querySelectorAl
   s.i=(s.i+1)%(its.length-1);const x=its[s.i];if(!x)return;{const rtl=getComputedStyle(c).direction==="rtl",d=rtl?x.getBoundingClientRect().right-c.getBoundingClientRect().right:x.getBoundingClientRect().left-c.getBoundingClientRect().left;c.scrollBy({left:d,behavior:"smooth"})}})},3500)}
 function home(){
   $("#ttl").innerHTML='<span><img src="icon-192.png" alt="">RAX3D</span>';
-  $("#main").innerHTML=`<section class="hero">
+  $("#main").innerHTML=`<section class="hero hasv"><video class="hv" muted playsinline preload="metadata" poster="hero/h1.jpg" aria-hidden="true" tabindex="-1"></video>
    <h1 class="tag">قطع مميزة بطباعة ثلاثية الأبعاد</h1>
    <p class="lead">اختر القطعة واللون والمقاس، ونطبعها لك عند الطلب.</p>
    <button type="button" class="btn gold shop" data-shop>تسوّق الآن</button>
@@ -270,8 +270,10 @@ function home(){
    <section class="hsec"><h2>الأكثر طلباً</h2>${carousel(FEATURED,6)}</section>
    <section class="about hsec"><h2>نقاط الولاء</h2><div id="loyBox">${loyHtml()}</div></section>
    ${INST.standalone?"":`<button type="button" class="instbtn" data-inst><img src="icon-192.png" alt="">حمّل تطبيق RAX3D على جهازك</button>`}`;
-  startCars();loadPoll();loadLoy();
+  startCars();loadPoll();loadLoy();heroVid();
 }
+/* Welcome banner: three short muted clips of real prints play in turn behind the hero text; skipped on data saver or reduced motion (poster only). */
+function heroVid(){const v=document.querySelector(".hv");if(!v)return;const nc=navigator.connection||{};if(nc.saveData||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const L=["hero/h1.mp4","hero/h2.mp4","hero/h3.mp4"];let i=0;const go=()=>{if(!v.isConnected)return;v.src=L[i];v.play().then(()=>v.classList.add("on")).catch(()=>{})};v.addEventListener("ended",()=>{i=(i+1)%L.length;go()});go()}
 function catView(c){c=mcat(c);
   const list=ITEMS.filter(i=>inCat(i,c)&&!i.hid);if(c===SEASON_CAT)list.sort((a,b)=>SEASON.indexOf(a.id)-SEASON.indexOf(b.id));$("#ttl").textContent=c;
   $("#main").innerHTML=`<div class="sechd"><h1>${c}</h1><small>${list.length} قطع</small></div>${c===SEASON_CAT?seasBar():""}${list.length>2?sortBar():""}<div id="voteChip" data-cat="${esc(c)}"></div><div class="grid">${list.map(card).join("")}</div>`;wireList(list,c===SEASON_CAT);loadPoll();
