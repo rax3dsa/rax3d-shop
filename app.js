@@ -1110,8 +1110,8 @@ async function copyLink(id){toastMsg(await copyText2(itemUrl(id))?"تم نسخ �
 async function shareItem(id){const it=ITEMS.find(i=>i.id===id);if(!it)return;const data={title:it.name+" | RAX3D",text:it.name+"، من RAX3D",url:itemUrl(id)};
  if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}
  copyLink(id)}
-function qaOK(i){try{return !!(PRICE[i.id]&&!i.sp&&!CARDOPEN[i.id]&&i.id!=="ltr"&&!PARTCOL.has(i.id)&&!RN_IDS[i.id]&&!LT_IDS[i.id]&&!FL_IDS[i.id]&&!RC())}catch(_){return false}}
-document.addEventListener("click",e=>{const q=e.target.closest("[data-qadd]");if(!q)return;e.stopImmediatePropagation();e.preventDefault();const it=ITEMS.find(x=>x.id===q.dataset.qadd);if(!it||!qaOK(it))return;
+function qaOK(i){try{const t=CARDOPEN[i.id]||i.id;return !!(PRICE[t]&&!i.sp&&t!=="ltr"&&ITEMS.some(x=>x.id===t)&&!RC())}catch(_){return false}}
+document.addEventListener("click",e=>{const q=e.target.closest("[data-qadd]");if(!q)return;e.stopImmediatePropagation();e.preventDefault();const it0=ITEMS.find(x=>x.id===q.dataset.qadd);if(!it0||!qaOK(it0))return;const it=ITEMS.find(x=>x.id===(CARDOPEN[it0.id]||it0.id));
  const same=cart.some(x=>x.id===it.id&&x.ci===0&&(x.color||"")===COLORS[0][0]&&!(x.size||"")&&!(x.note||"")&&!x.rm);
  if(!same&&cart.length>=40){toastMsg(LANG==="en"?"Your order reached 40 lines, please message us":"السلة وصلت الحد الأقصى 40 سطرًا، أرسل الطلب بالخاص");return}
  const L=addLine({id:it.id,name:it.name+(it.vl?` (${it.vl})`:""),color:COLORS[0][0],ci:0,qty:1,size:"",note:""});cartUI();
