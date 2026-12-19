@@ -978,7 +978,7 @@ function hkClub(k){if(!HKCLUBS[k]||k===HKCL)return;HKCL=k;const c=HKCLUBS[k];V.h
 let HKNP=0;function hkNoN(){return document.body.classList.contains("hkp")?!hkName():!!HKNP}
 function hkGi(){return Object.keys(HKCLUBS).indexOf(HKCL)*2+(hkNoN()?1:0)}
 function hkImg(){const i=Object.keys(HKCLUBS).indexOf(HKCL);if(hkNoN())return `hq/hilalkc-n${i}.webp`;return i>0?`hq/hilalkc-x${i}.webp`:"hq/hilalkc-0.webp"}
-function hkPv(){const p=$("#pv");if(!p||!cur||cur.it.id!=="hilalkc")return;if(p.getAttribute("src")!==hkImg())p.src=hkImg();p.dataset.gi=hkGi();const bb=$("#dbadge b");if(bb)bb.textContent=hkGi()+1}
+function hkPv(){const p=$("#pv");if(!p||(cur?cur.it.id:(hist[hi]||{}).id)!=="hilalkc")return;if(p.getAttribute("src")!==hkImg())p.src=hkImg();p.dataset.gi=hkGi();const bb=$("#dbadge b");if(bb)bb.textContent=hkGi()+1}
 function hkName(){return (HKN||"").replace(/[^A-Za-z ]/g,"").trim().slice(0,5)}
 function hkDate(){return HKD&&HKM&&HKY?String(HKD).padStart(2,"0")+"."+String(HKM).padStart(2,"0")+"."+HKY:""}
 function hkOk(){return !HKD===!HKM&&!HKM===!HKY}
