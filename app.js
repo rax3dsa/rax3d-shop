@@ -1125,10 +1125,11 @@ async function phoneName(){const cp=$("#cp"),cn=$("#cn");if(!cp||!cn)return;cons
  const d=devNames()[p];if(typeof d==="string"&&d.trim()){setAutoName(d);return}
  if(NMAUTO&&cn.value===NMAUTO){cn.value="";NMAUTO="";nameHint("")}
  try{await CFGP}catch(_){}if(!PAY.api)return;
- let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){return}}
+ let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){if(NMQ===p)NMQ="";return}}   /* check failed or ran out: typing the number again asks again */
  try{const r=await fetch(PAY.api+"/points",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:p,ts})}),j=await r.json();
   if(NMQ!==p||normPhone(cp.value)!==p)return;   /* the number changed while we were asking */
-  if(j&&j.ok&&typeof j.fn==="string"&&(!cn.value.trim()||cn.value===NMAUTO))setAutoName(j.fn)}catch(_){}}
+  if(!(j&&j.ok)){NMQ="";return}
+  if(typeof j.fn==="string"&&(!cn.value.trim()||cn.value===NMAUTO))setAutoName(j.fn)}catch(_){if(NMQ===p)NMQ=""}}
 document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id==="cp")phoneName();else if(t.id==="cn"&&t.value!==NMAUTO){NMAUTO="";nameHint("")}});
 /* ---------- loyalty balance: read-only, published by the invoicing app as hashed mobiles in points.json ---------- */
 let PTS=null;
@@ -1765,10 +1766,11 @@ document.addEventListener("click",e=>{if(e.target.closest("#rcptCopy")&&window.R
    It is invisible unless the visitor looks suspicious, in which case a small box appears at the bottom of the screen. ---- */
 let TSW=null,TSP=null,TSRES=null,TSREJ=null,TSQ=Promise.resolve();
 function tsLoad(){return TSP||(TSP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok();s.onerror=()=>{TSP=null;no(new Error("ts-load"))};document.head.appendChild(s)}))}
+let TST=0;   /* the check's timer: 15 s while it runs invisibly, 2 minutes once Cloudflare shows the box, so a visitor who needs to tap it has time to */
 function tsOnce(){return tsLoad().then(()=>new Promise((ok,no)=>{
- const t=setTimeout(()=>{TSRES=TSREJ=null;no(new Error("ts-timeout"))},15000);
- TSRES=tok=>{clearTimeout(t);TSRES=TSREJ=null;ok(tok)};TSREJ=e=>{clearTimeout(t);TSRES=TSREJ=null;no(e)};
- try{if(TSW===null)TSW=turnstile.render($("#tsBox"),{sitekey:PAY.ts,appearance:"interaction-only","before-interactive-callback":()=>$("#tsBox").classList.add("on"),callback:tok=>{setTimeout(()=>$("#tsBox").classList.remove("on"),400);TSRES&&TSRES(tok)},"error-callback":()=>{$("#tsBox").classList.remove("on");TSREJ&&TSREJ(new Error("ts-error"))}});else turnstile.reset(TSW)}catch(e){TSREJ&&TSREJ(e)}}))}
+ const late=()=>{TSRES=TSREJ=null;$("#tsBox").classList.remove("on");no(new Error("ts-timeout"))};clearTimeout(TST);TST=setTimeout(late,15000);
+ TSRES=tok=>{clearTimeout(TST);TSRES=TSREJ=null;ok(tok)};TSREJ=e=>{clearTimeout(TST);TSRES=TSREJ=null;no(e)};
+ try{if(TSW===null)TSW=turnstile.render($("#tsBox"),{sitekey:PAY.ts,appearance:"interaction-only","before-interactive-callback":()=>{$("#tsBox").classList.add("on");if(TSRES){clearTimeout(TST);TST=setTimeout(()=>TSREJ&&TSREJ(new Error("ts-timeout")),120000)}},callback:tok=>{setTimeout(()=>$("#tsBox").classList.remove("on"),400);TSRES&&TSRES(tok)},"error-callback":()=>{$("#tsBox").classList.remove("on");TSREJ&&TSREJ(new Error("ts-error"))}});else turnstile.reset(TSW)}catch(e){TSREJ&&TSREJ(e)}}))}
 function tsToken(){if(!PAY.ts)return Promise.resolve(null);const p=TSQ.then(tsOnce,tsOnce);TSQ=p.catch(()=>{});return p}   /* one token per request, one at a time */
 function payMsg(t,err){const m=$("#paymsg");m.textContent=t;m.className="dmsg"+(err?" err":"")}
 async function payConfirm(id){
