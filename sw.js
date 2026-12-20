@@ -1,7 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v466', M = 'rax3d-models-v118', MAX_MODELS = 8;
+const C = 'rax3d-shop-v467', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v467: account window: the mobile comes first and a registered mobile fills the customer's name (first name from the worker, full name if saved on this device).
 // v419: offline page (shown instead of the browser error when a page cannot be reached) + order-status push notifications.
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.add('/offline.html')).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

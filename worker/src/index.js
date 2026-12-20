@@ -243,7 +243,10 @@ async function points(req, env, out) {
   }
   if (!PCACHE.d || PCACHE.d.v !== 1) return out({ ok: true, src: 'none' });
   const tr = (PCACHE.d.t || {})[ph];   // loyalty tier + total purchases, published by the invoicing app
-  return out({ ok: true, src: 'private', pts: Math.max(0, Math.floor(+((PCACHE.d.p || {})[ph]) || 0)), tier: Array.isArray(tr) ? Math.max(0, Math.min(2, tr[0] | 0)) : null, sp: Array.isArray(tr) ? Math.max(0, tr[1] | 0) : 0 });
+  // name auto-fill in the account window (Dec 20 2026): the FIRST name only (published by the invoicing app as n), never the full name,
+  // so trying numbers here cannot list customers' full names. Same Turnstile + per-IP limit as the balance.
+  const fn0 = (PCACHE.d.n || {})[ph], fn = typeof fn0 === 'string' ? fn0.replace(/[<>"'&\\/`]/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ').slice(0, 20) : '';
+  return out(Object.assign({ ok: true, src: 'private', pts: Math.max(0, Math.floor(+((PCACHE.d.p || {})[ph]) || 0)), tier: Array.isArray(tr) ? Math.max(0, Math.min(2, tr[0] | 0)) : null, sp: Array.isArray(tr) ? Math.max(0, tr[1] | 0) : 0 }, fn ? { fn } : {}));
 }
 
 
