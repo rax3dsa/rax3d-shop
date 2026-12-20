@@ -1,7 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v470', M = 'rax3d-models-v118', MAX_MODELS = 8;
+const C = 'rax3d-shop-v472', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v472: pinned 3D preview on the phone customise page. v471: 3D angle buttons (front / side / 3-4, spin on/off), quantity −/+ in the customise total bar, "how ordering works" 01-04 on piece pages, photo strip under multi-photo pieces.
 // v468: name auto-fill waits up to 2 minutes when Cloudflare shows its check box (was 15 s, so a slow tap lost the name), and a failed look-up retries when the number is typed again.
 // v467: account window: the mobile comes first and a registered mobile fills the customer's name (first name from the worker, full name if saved on this device).
 // v419: offline page (shown instead of the browser error when a page cannot be reached) + order-status push notifications.
