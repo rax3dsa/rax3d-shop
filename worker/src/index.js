@@ -226,6 +226,20 @@ async function hook(req, env, out, ctx) {
 // The invoicing app writes { phone: points } to points_private.json in the PRIVATE data repo. The site asks here with the visitor's own mobile,
 // so no file with everybody's balances has to be public. Answers: {ok, src:'private', pts} | {ok, src:'none'} (file not published yet) | {ok:false}.
 const normPhone = v => { let d = String(v || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('00966')) d = d.slice(5); else if (d.startsWith('966')) d = d.slice(3); if (d.length === 9 && d[0] === '5') d = '0' + d; return d };
+// Fallback for the name (Dec 20 2026): the owner phone writes backups/admin/log.json to the private repo 5 s after any change, so the
+// first names are read from there too, without waiting for the app to publish points_private.json. First name only, same rules as the app.
+let NCACHE = { t: 0, m: null };
+const firstName = n => { const t = String(n || '').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean); if (!t.length) return ''; let f = t[0]; if (/^(عبد|ابو|أبو|ام|أم|بو|بنت|بن)$/.test(f) && t[1]) f += ' ' + t[1]; return /^(عميل|العميل|زبون|بدون|customer|client)$/i.test(t[0]) ? '' : f.slice(0, 20) };
+async function backupName(env, ph, now) {
+  if (now - NCACHE.t > 300000) {
+    try {
+      const f = await ghRead(env, 'backups/admin/log.json'), log = f && f.data && Array.isArray(f.data.log) ? f.data.log : null, m = {};
+      if (log) log.forEach(r => { if (!r || r.status === 'ملغاة') return; const p = normPhone(r.phone), n = firstName(r.client || r.name); if (/^05\d{8}$/.test(p) && n) m[p] = n });
+      NCACHE = { t: now, m: log ? m : NCACHE.m };
+    } catch (e) { NCACHE.t = now }
+  }
+  return (NCACHE.m || {})[ph] || '';
+}
 let PCACHE = { t: 0, d: null };      // per-isolate copy, refreshed at most once a minute
 const PRL = new Map();               // best-effort per-IP limit (12 lookups a minute) against walking through phone numbers
 async function points(req, env, out) {
@@ -245,7 +259,9 @@ async function points(req, env, out) {
   const tr = (PCACHE.d.t || {})[ph];   // loyalty tier + total purchases, published by the invoicing app
   // name auto-fill in the account window (Dec 20 2026): the FIRST name only (published by the invoicing app as n), never the full name,
   // so trying numbers here cannot list customers' full names. Same Turnstile + per-IP limit as the balance.
-  const fn0 = (PCACHE.d.n || {})[ph], fn = typeof fn0 === 'string' ? fn0.replace(/[<>"'&\\/`]/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ').slice(0, 20) : '';
+  let fn0 = (PCACHE.d.n || {})[ph];
+  if (typeof fn0 !== 'string' || !fn0) fn0 = await backupName(env, ph, now);   // the app's own publish may not have run yet: read the owner phone's auto backup
+  const fn = typeof fn0 === 'string' ? fn0.replace(/[<>"'&\\/`]/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ').slice(0, 20) : '';
   return out(Object.assign({ ok: true, src: 'private', pts: Math.max(0, Math.floor(+((PCACHE.d.p || {})[ph]) || 0)), tier: Array.isArray(tr) ? Math.max(0, Math.min(2, tr[0] | 0)) : null, sp: Array.isArray(tr) ? Math.max(0, tr[1] | 0) : 0 }, fn ? { fn } : {}));
 }
 
