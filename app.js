@@ -387,7 +387,7 @@ function cartView(){
   ${cart.length&&!withinLimits()?`<p class="inote">الطلبات الكبيرة (أكثر من 500 حبة في السطر الواحد أو أكثر من 40 سطرًا) نرتبها معك بالخاص، استخدم «أرسل الطلب بالخاص» تحت.</p>`:""}
   ${cart.some(isW)?`<p class="inote">🤝 فيه سعر جملة: طلبات الجملة تتم بالخاص، عربون 25% من قيمة الطلب ومدة التجهيز حسب الطلب والعدد. أرسل الطلب بالخاص ونتواصل معك.</p>`:""}
   ${cart.some(isSP)?`<p class="inote">🎨 فيه طلب خاص (ألوان مختلفة): سعره يختلف عن السعر المعروض. أرسل الطلب بالخاص ونتواصل معك لتأكيد السعر والتفاصيل.</p>`:""}
-  ${cart.length&&!cart.some(isW)&&!cart.some(isSP)&&withinLimits()&&!payable()&&!codable()&&cart.some(o=>o.note||o.size)?`<p class="inote">✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.</p>`:""}
+  ${cart.length&&!cart.some(isW)&&!cart.some(isSP)&&withinLimits()&&!payable()&&!codable()&&cart.some(o=>(o.note||o.size)&&o.id!=="hilalkc")?`<p class="inote">✍️ طلبك فيه ملاحظة أو تخصيص على القطعة، فيتأكد بالخاص قبل الدفع (السعر والتوصيل أو الاستلام نتفق عليهم معك). اضغط «أرسل الطلب بالخاص». لو تبي تدفع مباشرة احذف الملاحظة من القطعة.</p>`:""}
   ${RMDANY()?RCODE():""}
   ${CUST?accCard():""}
   ${agrBox()}
@@ -1729,7 +1729,10 @@ const PAY={pk:"pk_live_VwRA9r6iBwKYbBg2ZvGd9HdrX5pG8cJSeGXhVadE",gate:false,api:
 /* a pk_test_ key is only live for whoever opens the site with ?paytest, so customers never see test mode */
 const PTEST=(()=>{try{if(/[?&]paytest\b/.test(location.search))sessionStorage.setItem("rax3d_ptest","1");return sessionStorage.getItem("rax3d_ptest")==="1"}catch(_){return false}})();
 const withinLimits=()=>cart.length<=40&&cart.every(o=>o.qty<=500);   /* the worker records at most 40 lines and 500 pieces per line: bigger orders go by DM (paying online for them would charge the customer and then be refused) */
-const payable=()=>!!(PAY.pk&&PAY.api&&withinLimits()&&((!PAY.pk.startsWith("pk_test_")&&!PAY.gate)||PTEST)&&cart.length&&!cart.some(isW)&&cart.every(o=>UP(o.id,o.qty,o.rm,o.hs)&&!o.size&&!o.note));
+/* the club keychain (hilalkc) is a standard option set, not a custom request: its club/name/date/size note travels in the colour field (<=160 chars) so the order and invoice carry it, and its small/medium price is sent as hs */
+const NOCUST=o=>o.id==="hilalkc"||(!o.size&&!o.note);
+const CARTCOL=o=>o.id==="hilalkc"&&o.note?(o.note+" — "+o.color).slice(0,160):o.color;
+const payable=()=>!!(PAY.pk&&PAY.api&&withinLimits()&&((!PAY.pk.startsWith("pk_test_")&&!PAY.gate)||PTEST)&&cart.length&&!cart.some(isW)&&cart.every(o=>UP(o.id,o.qty,o.rm,o.hs)&&NOCUST(o)));
 /* the delivery fee comes from the worker so the site and the amount the worker checks can never disagree (no answer = no fee) */
 const CFGP=fetch(PAY.api+"/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.ok&&Number.isFinite(+j.ship)&&+j.ship>=0&&+j.ship<=200){PAY.ship=+j.ship;if(j.codShip!=null&&Number.isFinite(+j.codShip)&&+j.codShip>=0&&+j.codShip<=200)PAY.codShip=+j.codShip;PAY.modes=j.modes===true;if(Number.isFinite(+j.freeShip)&&+j.freeShip>0&&+j.freeShip<=5000)PAY.freeMin=+j.freeShip;if(typeof j.turnstile==="string"&&/^[0-9A-Za-z_-]{10,64}$/.test(j.turnstile))PAY.ts=j.turnstile;if(hist[hi]&&hist[hi].v==="cart")render(false)}}).catch(()=>{});
 /* live colour availability: the owner's stock tab -> worker GET /stock -> here. A colour marked "buy" shows struck through (like purple); when it is restocked the strike disappears. No answer = keep what we have. */
@@ -1794,7 +1797,7 @@ document.addEventListener("click",async e=>{
  const n=$("#payName").value.trim(),p=$("#payPhone").value.replace(/\s/g,"");
  if(n.length<2||!/^(05\d{8}|\+?9665\d{8})$/.test(p)){payMsg("عبّي الاسم والجوال (05xxxxxxxx).",true);return}
  if(PAY.modes&&!PMODE){payMsg("اختر طريقة الاستلام: توصيل أو استلام مباشر.",true);return}
- const ref=orderCode(),order={ref,mode:PAY.modes||RMD()?PMODE:"",customer:{name:n,phone:p},cart:cart.map(o=>({id:o.id,qty:o.qty,color:o.color}))};
+ const ref=orderCode(),order={ref,mode:PAY.modes||RMD()?PMODE:"",customer:{name:n,phone:p},cart:cart.map(o=>({id:o.id,qty:o.qty,color:CARTCOL(o),hs:o.hs}))};
  window.LASTORD=order;try{sessionStorage.setItem("rax3d_pay",JSON.stringify(order));localStorage.setItem("rax3d_pay",JSON.stringify(order))}catch(_){}
  try{await payLoad()}catch(_){payMsg("تعذر تحميل بوابة الدفع، جرّب مرة ثانية.",true);return}
  $("#payform").hidden=true;const f=$("#paymysr");f.hidden=false;f.innerHTML="";
@@ -1806,7 +1809,7 @@ document.addEventListener("click",async e=>{
 });
 const FORMS={cod:$("#codform").innerHTML,pay:$("#payform").innerHTML};
 const formFresh=(id,k)=>{const f=$("#"+id);if(!f.querySelector("input"))f.innerHTML=FORMS[k]};
-const codable=()=>!!(!RMDANY()&&PAY.api&&withinLimits()&&(!PAY.gate||PTEST)&&codCart().length&&!cart.some(isW)&&codCart().every(o=>UP(o.id,o.qty,o.rm,o.hs)&&!o.size&&!o.note));
+const codable=()=>!!(!RMDANY()&&PAY.api&&withinLimits()&&(!PAY.gate||PTEST)&&codCart().length&&!cart.some(isW)&&codCart().every(o=>UP(o.id,o.qty,o.rm,o.hs)&&NOCUST(o)));
 const codMsg=(t,err)=>{const m=$("#codmsg");if(/^جاري/.test(t))m.innerHTML=pldH(t,1,(cart[0]||{}).id);else m.textContent=t;m.className="dmsg"+(err?" err":"")};
 document.addEventListener("click",async e=>{
  const t=e.target.closest("#codBtn,#codgo,#codclose");if(!t)return;
@@ -1819,7 +1822,7 @@ document.addEventListener("click",async e=>{
  t.disabled=true;codMsg("جاري إرسال طلبك…");
  const ref=orderCode();
  let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){codMsg("تعذّر التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.",true);t.disabled=false;return}}
- try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:codCart().map(o=>({id:o.id,qty:o.qty,color:o.color})),...(SRC()?{src:SRC(),rm:RMIDX()}:{})})});
+ try{const r=await fetch(PAY.api+"/cod",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,ts,customer:{name:n,phone:p,city:"يُحدد بالتواصل",address:"يُحدد بالتواصل"},cart:codCart().map(o=>({id:o.id,qty:o.qty,color:CARTCOL(o),hs:o.hs})),...(SRC()?{src:SRC(),rm:RMIDX()}:{})})});
   const j=await r.json();
   if(j.ok){const RL=rcptLines(codCart());cart.length=0;OREF="";cartUI();$("#codform").innerHTML=`<p class="total">وصلنا طلبك ✓</p><p class="inote">رقم طلبك <b dir="ltr">ORD-${+j.num}</b>. بنتواصل معك لتأكيد التجهيز وموعد الاستلام، وتدفع عند الاستلام.</p>`+(RL.length?receiptHtml(+j.num,RL,codFee(),false):"");render(false);return}
   codMsg(j.reason==="captcha"?"ما تم التحقق الأمني. جرّب مرة ثانية أو أرسل الطلب بالخاص.":j.reason==="fields"?"تأكد من الاسم والجوال.":j.reason==="limit"?"وصلت للحد اليومي لطلبات الدفع عند الاستلام. تواصل معنا بالخاص.":j.reason==="max"?"الطلبات الكبيرة ما تمشي بالدفع عند الاستلام، ادفع أونلاين أو أرسل الطلب بالخاص.":"ما تم إرسال الطلب، جرّب مرة ثانية أو أرسله بالخاص.",true)

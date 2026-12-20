@@ -23,7 +23,8 @@ async function prices() {
   const W = Object.fromEntries([...wRaw.matchAll(/(\w+):([\d.]+)/g)].map(m => [m[1], +m[2]]));
   return { P, W };
 }
-const unit = ({ P, W }, id, q, single) => P[id] ? (!single && q >= (W[id] >= 100 ? 6 : 12) ? P[id][1] : P[id][0]) : 0;   // سطر قطع الرف (ريمدي) بلا جملة
+const HKSZP = { m: [22, 18], s: [21, 17] };   // ميدالية النادي: سعر المقاس الوسط والصغير (نفس HKSZP في app.js: غيّرهما معًا)
+const unit = ({ P, W }, id, q, single, hs) => { const A = id === 'hilalkc' && HKSZP[hs] ? HKSZP[hs] : P[id]; return A ? (!single && q >= (W[id] >= 100 ? 6 : 12) ? A[1] : A[0]) : 0 };   // سطر قطع الرف (ريمدي) بلا جملة
 
 // extra recipients for the NEW ORDER emails (the owner's partner Ahmed): set ORDERS_MAIL_EXTRA in the Cloudflare dashboard as a comma list (kept out of this public repo; keep_vars protects it)
 const orderExtra = env => String(env.ORDERS_MAIL_EXTRA || '').split(',').map(e => e.trim()).filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)).slice(0, 3);
@@ -563,7 +564,7 @@ async function cod(req, env, out) {
   if (srcIn && rmIds.length) return out({ ok: false, reason: 'rmcod' }, 400);   // عقد ريمدي 2.2: لا دفع عند الاستلام لقطع الرف
   const pr = await prices(); let sub = 0; const rows = [];
   for (const o of b.cart) {
-    const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q);
+    const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q, false, String(o.hs || ''));
     if (!u || !(q >= 1 && q <= 500)) return out({ ok: false, reason: 'item' }, 400);
     sub += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) });
   }
@@ -861,7 +862,7 @@ async function confirmCore(b, env, out, flag) {
     // 2) what the cart should cost, from the live site prices
     const pr = await prices(); let total = 0, rmdTotal = 0; const lines = [], rows = [];
     for (const [ix, o] of b.cart.entries()) {
-      const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q, isR(ix));
+      const q = Math.floor(+o.qty), u = unit(pr, String(o.id), q, isR(ix), String(o.hs || ''));
       if (!u || !(q >= 1 && q <= 500)) return refuse('item');
       total += u * q; if (isR(ix)) rmdTotal += u * q; rows.push({ id: String(o.id), q, u, color: String(o.color || '').slice(0, 160) }); lines.push(`${esc(o.id)} × ${q} (${esc(String(o.color || '').slice(0, 160))}) = ${u * q} ريال`);
     }
