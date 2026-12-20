@@ -463,8 +463,8 @@ function open3D_(){
  st.prepend(V.renderer.domElement);
  const r=st.getBoundingClientRect();V.renderer.setSize(r.width,r.height,false);V.cam.aspect=r.width/r.height;V.cam.updateProjectionMatrix();
  if(window.ResizeObserver&&!st._ro){st._ro=new ResizeObserver(()=>{if(!V.renderer||!st.isConnected||V.renderer.domElement.parentNode!==st)return;const q=st.getBoundingClientRect();if(q.width>0&&q.height>0){V.renderer.setSize(q.width,q.height,false);V.cam.aspect=q.width/q.height;V.cam.updateProjectionMatrix();V.act=performance.now()}});st._ro.observe(st)}   /* the pinned preview shrinks while typing, so keep the 3D sharp and unstretched */
- if(V.id===cur.it.id&&V.obj){tintMain(ci);set3DShade(cur.color2);partsUI();if(LT_IDS[V.id])ltPlane();if(RN_IDS[V.id])rnPlane();if(HK_IDS[V.id])hkPaint();$("#v3dMsg")&&($("#v3dMsg").hidden=true);paintAR();envApply(V.mode||"none");return}
- if(V.obj){V.scene.remove(V.obj);V.obj=null}if(V.surf){V.scene.remove(V.surf);V.surf.material.map.dispose();V.surf.material.dispose();V.surf.geometry.dispose();V.surf=null}if(V.shadow){V.scene.remove(V.shadow);V.shadow.material.map.dispose();V.shadow.material.dispose();V.shadow.geometry.dispose();V.shadow=null}
+ if(V.id===cur.it.id&&V.obj){tintMain(ci);set3DShade(cur.color2);partsUI();if(LT_IDS[V.id])ltPlane();if(RN_IDS[V.id])rnPlane();if(HK_IDS[V.id])hkPaint();$("#v3dMsg")&&($("#v3dMsg").hidden=true);paintAR();envApply(V.mode||"none");xbUI();return}
+ xbDrop();if(V.obj){V.scene.remove(V.obj);V.obj=null}if(V.surf){V.scene.remove(V.surf);V.surf.material.map.dispose();V.surf.material.dispose();V.surf.geometry.dispose();V.surf=null}if(V.shadow){V.scene.remove(V.shadow);V.shadow.material.map.dispose();V.shadow.material.dispose();V.shadow.geometry.dispose();V.shadow=null}
  V.id=cur.it.id;
  const done=obj=>{
   V.obj=obj;V.tint=[];V.tint2=[];V.parts=[];V.mainHex=null;
@@ -496,7 +496,7 @@ function open3D_(){
    const dist=best||d*2.6;V.cam.position.copy(dir).multiplyScalar(dist);V.cam.lookAt(0,0,0);V.cam.updateProjectionMatrix();
    V.controls.minDistance=dist*0.4;V.controls.maxDistance=dist*2.2}
   V.controls.target.set(0,0,0);V.controls.autoRotate=V.id!=="ltr";
-  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR();envApply(V.mode||"none");V.ang="";V.tw=null;angUI()};
+  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR();envApply(V.mode||"none");V.ang="";V.tw=null;angUI();if(XBPOS[V.id]&&V.xbWant!==false)xbSet(true);else xbUI()};
  const fail=()=>{$("#v3dMsg").textContent="ما قدرنا نحمّل المجسم، جرّب مرة ثانية."};
  if(m.grid)fetch(m.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(unpackModel).then(d=>{const g=ringGrid(d);done(g.isObject3D?g:new THREE.Mesh(g,new THREE.MeshStandardMaterial()))}).catch(fail);
  else if(/\.stl$/i.test(m.file))new THREE.STLLoader().load(m.file,g=>{const g2=g;done(new THREE.Mesh(g2,new THREE.MeshStandardMaterial()))},undefined,fail);
@@ -571,10 +571,40 @@ function set3DColor(i){setTimeout(sumUI,0);if(!COLORS[i][1])return;
 const ENVS=[["none","بدون سطح","No surface"],["wood","خشب","Wood"],["marble","رخام","Marble"],["cloth","قماش","Fabric"],["white","أبيض","White"],["photo","📷 صورتي","📷 My photo"]];
 function envHtml(){const g=(a,e)=>LANG==="en"?e:a;
  return `<input type="file" id="envF" accept="image/*" hidden>`}
-function envPanel(id){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" id="envP"><div class="r vang" role="group" aria-label="${g("زاوية العرض","View angle")}"><span class="vlbl">${g("الزاوية:","Angle:")}</span><button type="button" data-env="a:front" aria-pressed="false">${g("أمامي","Front")}</button><button type="button" data-env="a:side" aria-pressed="false">${g("جانبي","Side")}</button><button type="button" data-env="a:34" aria-pressed="false">3/4</button><button type="button" class="vauto" data-env="a:auto" aria-pressed="true">${g("⏸ أوقف الدوران","⏸ Stop spin")}</button></div><div class="r">${ENVS.map(e=>`<button type="button" data-env="s:${e[0]}">${g(e[1],e[2])}</button>`).join("")}</div><div class="r"><button type="button" data-env="d:orbit">👁 ${g("زاوية العرض","View")}</button><button type="button" data-env="d:move">✥ ${g("تحريك","Move")}</button><button type="button" data-env="d:spin">⟳ ${g("تدوير القطعة","Spin")}</button><button type="button" data-env="z:1" aria-label="${g("تكبير","Zoom in")}">＋</button><button type="button" data-env="z:-1" aria-label="${g("تصغير","Zoom out")}">－</button></div>${DIM[id]?`<div class="r" id="envRoom" hidden><button type="button" data-env="room">📏 ${g("حجمها الحقيقي في صورتي","Real size in my photo")}</button></div>`:""}<div class="r"><button type="button" data-env="p:flat">${g("مسطّحة","Lay flat")}</button><button type="button" data-env="p:up">${g("قائمة","Upright")}</button><button type="button" data-env="p:y">${g("لفّ 90°","Turn 90°")}</button><button type="button" data-env="p:x">${g("اقلبها 90°","Tilt 90°")}</button><button type="button" data-env="p:reset">↺ ${g("إعادة","Reset")}</button></div></div>`}
+function envPanel(id){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" id="envP">${XBPOS[id]?`<div class="r xbr" style="align-items:center"><button type="button" data-env="xb" aria-pressed="true">☕ ${g("مكانها على مكينة xBloom","Where it goes on the xBloom")}</button><span class="xbn" style="font-size:11px;color:var(--muted)">${g("مجسم المكينة تقريبي للتوضيح فقط","The machine model is approximate, for illustration only")}</span></div>`:""}<div class="r vang" role="group" aria-label="${g("زاوية العرض","View angle")}"><span class="vlbl">${g("الزاوية:","Angle:")}</span><button type="button" data-env="a:front" aria-pressed="false">${g("أمامي","Front")}</button><button type="button" data-env="a:side" aria-pressed="false">${g("جانبي","Side")}</button><button type="button" data-env="a:34" aria-pressed="false">3/4</button><button type="button" class="vauto" data-env="a:auto" aria-pressed="true">${g("⏸ أوقف الدوران","⏸ Stop spin")}</button></div><div class="r">${ENVS.map(e=>`<button type="button" data-env="s:${e[0]}">${g(e[1],e[2])}</button>`).join("")}</div><div class="r"><button type="button" data-env="d:orbit">👁 ${g("زاوية العرض","View")}</button><button type="button" data-env="d:move">✥ ${g("تحريك","Move")}</button><button type="button" data-env="d:spin">⟳ ${g("تدوير القطعة","Spin")}</button><button type="button" data-env="z:1" aria-label="${g("تكبير","Zoom in")}">＋</button><button type="button" data-env="z:-1" aria-label="${g("تصغير","Zoom out")}">－</button></div>${DIM[id]?`<div class="r" id="envRoom" hidden><button type="button" data-env="room">📏 ${g("حجمها الحقيقي في صورتي","Real size in my photo")}</button></div>`:""}<div class="r"><button type="button" data-env="p:flat">${g("مسطّحة","Lay flat")}</button><button type="button" data-env="p:up">${g("قائمة","Upright")}</button><button type="button" data-env="p:y">${g("لفّ 90°","Turn 90°")}</button><button type="button" data-env="p:x">${g("اقلبها 90°","Tilt 90°")}</button><button type="button" data-env="p:reset">↺ ${g("إعادة","Reset")}</button></div></div>`}
 function envBox(){V.obj.updateMatrixWorld(true);return new THREE.Box3().setFromObject(V.obj)}
-function envShadow(){if(!V.shadow||!V.obj)return;const b=envBox(),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),r=Math.max(s.x,s.z)*1.5;V.shadow.scale.set(r,r,1);V.shadow.position.set(c.x,b.min.y-V.D*0.002,c.z);if(V.surf)V.surf.position.y=V.floorY-V.D*0.004}
-function envSettle(){if(V.surf){const b=envBox();V.obj.position.y+=V.floorY-b.min.y;V.obj.updateMatrixWorld(true)}envShadow();V.act=performance.now()}
+function envShadow(){if(!V.shadow||!V.obj)return;const b=V.xbOn?xbAll():envBox(),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),r=Math.max(s.x,s.z)*1.5;V.shadow.scale.set(r,r,1);V.shadow.position.set(c.x,b.min.y-V.D*0.002,c.z);if(V.surf)V.surf.position.y=V.floorY-V.D*0.004}
+function envSettle(){if(V.surf&&!V.xbOn){const b=envBox();V.obj.position.y+=V.floorY-b.min.y;V.obj.updateMatrixWorld(true)}envShadow();V.act=performance.now()}
+/* xBloom Studio machine (approximate, built from boxes at its published size 170×204×426 mm) shown only with the coffee pieces, so the customer sees where the piece goes. mm, origin = bottom centre, +z = front. at: where the piece sits ("c" = its centre, else its bottom centre); side: on the counter to the right of the machine */
+const XBPOS={xhopper:{at:[-43.5,398,48]},xkit:{at:[0,426,0]},knobs:{at:[43.5,232,106.5],c:1,rx:Math.PI/2,hideKnobs:1},drip:{side:1},dripl:{side:1},fholder:{side:1},filtrack:{side:1},beancup:{side:1}};
+function xbBuild(){const G=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xc9cdd1,roughness:.42,metalness:.08}),dark=new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:.6,metalness:.05}),paper=new THREE.MeshStandardMaterial({color:0xf1ede6,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0xdfe8ee,roughness:.08,metalness:0,transparent:true,opacity:.28,depthWrite:false});
+ const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o},cyl=(rt,rb,h,x,y,z,m,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,40),m);if(ax)o.rotation.x=Math.PI/2;o.position.set(x,y,z);G.add(o);return o};
+ box(170,26,204,0,13,0,dark);for(let i=-3;i<=3;i++)box(150,2,3,0,26.5,i*26+20,body);   /* drip tray and its grid */
+ box(170,374,96,0,213,-54,body);                       /* back column */
+ box(83,230,104,-43.5,283,46,body);box(83,184,106,43.5,306,47,body);   /* front blocks: grinder (left), brewer head (right) */
+ box(170,14,96,0,405,-54,body);box(83,14,106,43.5,405,47,body);box(85,14,72,42.5,419,-66,body);   /* top caps */
+ box(56,1.5,64,-43.5,398.6,50,dark);                   /* bean inlet */
+ V.xbKn=[-26,0,26].map(dx=>cyl(7,7,12,43.5+dx,232,106,dark,1));   /* three dials */
+ box(16,10,26,40,192,4,dark);cyl(41,41,12,40,192,58,dark);cyl(37,22,46,40,180,58,paper);cyl(5,5,8,40,209,58,dark);   /* dock arm, Omni dripper ring and cone, spout */
+ cyl(44,48,92,40,72,58,glass);                         /* server on the tray */
+ G.traverse(o=>{if(o.isMesh)o.renderOrder=0});return G}
+function xbAll(){const b=envBox();if(V.xb){V.xb.updateMatrixWorld(true);b.union(new THREE.Box3().setFromObject(V.xb))}return b}
+function xbDrop(){if(V.xb){V.scene.remove(V.xb);V.xb.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});V.xb=null}V.xbOn=false}
+function xbUI(){const b=document.querySelector('[data-env="xb"]'),P=$("#envP");if(b){b.classList.toggle("on",!!V.xbOn);b.setAttribute("aria-pressed",String(!!V.xbOn))}if(P){P.classList.toggle("xbon",!!V.xbOn);P.querySelectorAll('[data-env^="d:"],[data-env^="p:"]').forEach(x=>{x.disabled=!!V.xbOn;x.style.opacity=V.xbOn?".4":""})}}
+function xbSet(on){const P=XBPOS[V.id];if(!V.obj||!V.renderer||!P){xbUI();return}
+ if(on===!!V.xbOn){xbUI();return}
+ const c=V.controls,cam=V.cam;
+ if(on){V.xbS={pos:cam.position.clone(),tgt:c.target.clone(),mn:c.minDistance,mx:c.maxDistance,D:V.D,fy:V.floorY,zm:cam.zoom};
+  if(V.dm&&V.dm!=="orbit")envDrag("orbit");V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);if(P.rx){const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),P.rx),c0=envBox().getCenter(new THREE.Vector3());V.obj.quaternion.premultiply(q);V.obj.position.sub(c0).applyQuaternion(q).add(c0)}V.obj.updateMatrixWorld(true);
+  if(!V.xb){V.xb=xbBuild();V.scene.add(V.xb)}V.xb.visible=true;V.xbKn.forEach(k=>k.visible=!P.hideKnobs);
+  const b=envBox(),s=b.getSize(new THREE.Vector3()),ct=b.getCenter(new THREE.Vector3()),an=new THREE.Vector3(ct.x,P.c?ct.y:b.min.y,ct.z),t=P.side?new THREE.Vector3(85+22+s.x/2,0,40):new THREE.Vector3(...P.at);
+  V.xb.position.copy(an.sub(t));V.xb.updateMatrixWorld(true);V.xbOn=true;
+  const A=xbAll(),as=A.getSize(new THREE.Vector3()),ac=A.getCenter(new THREE.Vector3());V.D=Math.max(as.x,as.y,as.z);V.floorY=A.min.y;
+  const dir=cam.position.clone().sub(c.target).normalize(),vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect),R=as.length()/2,dist=R/Math.sin(Math.min(vf,hf))*0.92;
+  c.target.copy(ac);cam.position.copy(ac).addScaledVector(dir,dist);cam.zoom=1;cam.near=dist/100;cam.far=dist*30;cam.updateProjectionMatrix();c.minDistance=dist*0.35;c.maxDistance=dist*2}
+ else{const S=V.xbS||{};if(V.xb)V.xb.visible=false;V.xbOn=false;V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);V.obj.updateMatrixWorld(true);
+  if(S.pos){V.D=S.D;V.floorY=S.fy;c.target.copy(S.tgt);cam.position.copy(S.pos);cam.zoom=S.zm||1;cam.near=V.D/100;cam.far=V.D*30;cam.updateProjectionMatrix();c.minDistance=S.mn;c.maxDistance=S.mx}}
+ V.tw=null;V.ang="";envApply(V.mode||"none");if(!V.surf)envShadow();angUI();xbUI();V.act=performance.now()}
 function envKeep(c){const c2=envBox().getCenter(new THREE.Vector3());V.obj.position.x+=c.x-c2.x;V.obj.position.z+=c.z-c2.z;if(!V.surf)V.obj.position.y+=c.y-c2.y;V.obj.updateMatrixWorld(true);envSettle()}
 function envRot(axis,ang){const c=envBox().getCenter(new THREE.Vector3()),q=new THREE.Quaternion().setFromAxisAngle(axis,ang);V.obj.quaternion.premultiply(q);V.obj.position.sub(c).applyQuaternion(q).add(c);envKeep(c)}
 function envRight(){return new THREE.Vector3().setFromMatrixColumn(V.cam.matrixWorld,0)}
@@ -599,7 +629,7 @@ function envApply(mode){if(!V.obj||!V.renderer)return;const was=!!V.surf;V.mode=
  if(V.shadow)V.shadow.visible=mode!=="photo";
  const surf=mode!=="none"&&mode!=="photo";V.controls.maxPolarAngle=Math.PI*(surf?0.49:0.62);
  if(surf){const R=V.D*5,m=new THREE.Mesh(new THREE.PlaneGeometry(2*R,2*R),new THREE.MeshStandardMaterial({map:envTex(mode),transparent:true,roughness:.78,metalness:0,envMapIntensity:.55,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=-2;V.surf=m;V.scene.add(m);envSettle()}
- else{if(was){const c=envBox().getCenter(new THREE.Vector3());V.obj.position.y-=c.y;V.obj.updateMatrixWorld(true)}envShadow()}
+ else{if(was&&!V.xbOn){const c=envBox().getCenter(new THREE.Vector3());V.obj.position.y-=c.y;V.obj.updateMatrixWorld(true)}envShadow()}
  V.act=performance.now();envUI()}
 function envUI(){const rr=$("#envRoom");if(rr)rr.hidden=V.mode!=="photo";document.querySelectorAll("[data-env]").forEach(b=>{const[a,v]=b.dataset.env.split(":");if(a!=="s"&&a!=="d")return;const on=a==="s"?v===(V.mode||"none"):v===(V.dm||"orbit");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
 /* angle buttons (front / side / 3-4) glide the camera around the piece; the spin button turns the automatic spin on or off */
@@ -618,6 +648,8 @@ function envBind(){const el=V.renderer.domElement;let lx=0,ly=0,on=false;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-env]");if(!b)return;const[a,v]=b.dataset.env.split(":"),P=$("#envP");
  if(a==="tog"){if(P){P.hidden=!P.hidden;b.setAttribute("aria-expanded",String(!P.hidden));if(!P.hidden)envUI()}return}
  if(!V.obj||!V.renderer)return;
+ if(a==="xb"){V.xbWant=!V.xbOn;xbSet(!V.xbOn);return}
+ if(V.xbOn&&(a==="d"||a==="p"))return;
  if(a==="s"){if(v==="photo"&&(!V.photoUrl||V.mode==="photo")){const f=$("#envF");if(f)f.click()}else envApply(v)}
  else if(a==="room"){ROOMID=cur.it.id;openPol("room")}
  else if(a==="d")envDrag(v);
