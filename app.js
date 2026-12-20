@@ -202,7 +202,7 @@ function render(scroll){
   const activeCat=v.v==="cat"?v.cat:(v.v==="item"||v.v==="edit")?mcat(ITEMS.find(i=>i.id===v.id).cat):null;
   rail(activeCat);
   cur=null;V.on=false;
-  if(EDITLN&&!(v.v==="edit"&&v.id===EDITLN.id))EDITLN=null;document.body.classList.remove("ltrp");document.body.classList.remove("hkp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else if(v.v==="search")searchView(v.q);else if(v.v==="rem")remView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.toggle("ed",v.v==="edit");if(v.v!=="item")document.body.classList.remove("pb");sbarUI(v);document.body.classList.add("rdy");
+  if(EDITLN&&!(v.v==="edit"&&v.id===EDITLN.id))EDITLN=null;document.body.classList.remove("ltrp");document.body.classList.remove("hkp");document.body.classList.remove("edp");if(v.v==="home")home();else if(v.v==="cat")catView(v.cat);else if(v.v==="item")itemView(v.id);else if(v.v==="edit")editView(v.id);else if(v.v==="fav")favView();else if(v.v==="search")searchView(v.q);else if(v.v==="rem")remView();else cartView();document.body.classList.toggle("nofoot",v.v!=="home");document.body.classList.toggle("ed",v.v==="edit");if(v.v!=="item")document.body.classList.remove("pb");sbarUI(v);document.body.classList.add("rdy");
   seoFor(v.v==="item"||v.v==="edit"?v.id:null,v.v==="cat"?v.cat:null);
   document.body.classList.toggle("rmd",!!v.r);
   {let m=document.querySelector('meta[name="robots"][data-r]');if(v.r){if(!m){m=document.createElement("meta");m.name="robots";m.dataset.r="1";document.head.appendChild(m)}m.content="noindex,nofollow"}else if(m)m.remove()}
@@ -374,7 +374,7 @@ function editView(id){   /* customise page: preview (3D when available) + colour
    <div id="otherBox" hidden><textarea id="note" maxlength="200" rows="3" placeholder="اكتب طلبك، مثلاً: أبيها تعليقة، أو حجم أكبر، أو اسم عليها"></textarea><div class="count"><span id="cnt">0</span>/200</div></div></div>
   <div class="confirm"><b>ملخص اختيارك</b><span id="sumLine"></span><div id="sumPrice" class="prs" aria-live="polite"></div>
    <button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div></div></div><div class="addbar" id="addBar" hidden><div><small>${LANG==="en"?"Total":"الإجمالي"}</small><b id="barTot"></b></div><div class="qty bqty" role="group" aria-label="${LANG==="en"?"Quantity":"العدد"}"><button type="button" data-q="1" aria-label="${LANG==="en"?"More":"زيادة"}">+</button><output id="qv2" aria-live="polite">1</output><button type="button" data-q="-1" aria-label="${LANG==="en"?"Less":"إنقاص"}">−</button></div><button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div>`;
-  addBarUI();
+  addBarUI();document.body.classList.add("edp");
   qtyUI();prep(id);if(HK_IDS[it.id]){document.body.classList.add("hkp");setTimeout(hkPv,0)}sumUI();if(it.id==="ltr"){document.body.classList.add("ltrp");const mo=$("#mainOpt"),pl=$("#nmPL");if(mo&&pl)pl.appendChild(mo);nmDraw();NMFONTS.forEach(f=>document.fonts.load("96px '"+f[0]+"'").then(nmDraw))}if(MODELS[it.id])setTimeout(()=>{if(cur&&cur.it.id===id&&!V.on)open3D()},60);
 }
 function sumUI(){const s=$("#sumLine");if(!s||!cur)return;const sz=cur.sizeOn&&dimsValid()?cur.dim.map(fmt).join(" × ")+" مم":(cur.it.d?cur.it.d.join(" × ")+" مم (الأصلي)":"المقاس الأصلي");
@@ -462,6 +462,7 @@ function open3D_(){
  }
  st.prepend(V.renderer.domElement);
  const r=st.getBoundingClientRect();V.renderer.setSize(r.width,r.height,false);V.cam.aspect=r.width/r.height;V.cam.updateProjectionMatrix();
+ if(window.ResizeObserver&&!st._ro){st._ro=new ResizeObserver(()=>{if(!V.renderer||!st.isConnected||V.renderer.domElement.parentNode!==st)return;const q=st.getBoundingClientRect();if(q.width>0&&q.height>0){V.renderer.setSize(q.width,q.height,false);V.cam.aspect=q.width/q.height;V.cam.updateProjectionMatrix();V.act=performance.now()}});st._ro.observe(st)}   /* the pinned preview shrinks while typing, so keep the 3D sharp and unstretched */
  if(V.id===cur.it.id&&V.obj){tintMain(ci);set3DShade(cur.color2);partsUI();if(LT_IDS[V.id])ltPlane();if(RN_IDS[V.id])rnPlane();if(HK_IDS[V.id])hkPaint();$("#v3dMsg")&&($("#v3dMsg").hidden=true);paintAR();envApply(V.mode||"none");return}
  if(V.obj){V.scene.remove(V.obj);V.obj=null}if(V.surf){V.scene.remove(V.surf);V.surf.material.map.dispose();V.surf.material.dispose();V.surf.geometry.dispose();V.surf=null}if(V.shadow){V.scene.remove(V.shadow);V.shadow.material.map.dispose();V.shadow.material.dispose();V.shadow.geometry.dispose();V.shadow=null}
  V.id=cur.it.id;

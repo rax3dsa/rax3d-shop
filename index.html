@@ -607,6 +607,12 @@ body.pb .chat{bottom:84px}
 .how4 .hn{font:700 20px/1 'Readex Pro',inherit;color:var(--accent);font-variant-numeric:tabular-nums}
 .how4 b{font-size:14px}.how4 small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 @media(min-width:900px){.how4 ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* customise page on phones: the preview stays pinned at the top while the options scroll under it */
+@media(max-width:859px){body.edp .pstage{position:sticky;top:0;z-index:30;gap:6px;background:var(--bg,#f6efe3);margin:0 -16px;padding:6px 16px 8px;box-shadow:0 8px 14px -12px rgba(0,0,0,.35)}
+body.edp .pic{height:34vh;min-height:190px}body.edp .pic img{height:100%;aspect-ratio:auto;object-fit:contain}body.edp .tip3d{display:none}
+body.edp .envP{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0;padding:6px;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}body.edp .envP::-webkit-scrollbar{display:none}
+body.edp .envP .r{flex:none;flex-wrap:nowrap}body.edp .envP .r[hidden]{display:none}body.edp .envP .vang .vauto{margin-inline-start:0}body.edp .envP button{white-space:nowrap}
+body.edp .pwrap:has(.pinfo input:focus,.pinfo textarea:focus) .pic{height:20vh;min-height:0}}
 </style>
 
 <a class="promo" id="promo" href="https://www.instagram.com/rax3d.sa/" target="_blank" rel="noopener" dir="rtl" aria-label="تابعنا على انستقرام أو تيك توك أو سناب شات واحصل على خصم">
