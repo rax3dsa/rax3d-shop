@@ -315,9 +315,21 @@ function dnav(it){const L=LANG==="en";let n=0,c=0;if(it.vg){const l=ITEMS.filter
   const st="position:absolute;top:10px;z-index:3;display:flex;align-items:center;gap:6px;direction:rtl;background:rgba(255,255,255,.92);border:2px solid #8a6a2c;border-radius:999px;font:800 15px/1 inherit;color:#2b251c;box-shadow:0 2px 8px rgba(0,0,0,.18)";
   const pill=it.vg?`<span class="dnum" style="${st};left:10px;padding:3px 10px 3px 4px"><b style="min-width:24px;height:24px;border-radius:50%;background:#8a6a2c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px">${c}</b>${L?"Design":"تصميم"}</span>`:"";
   return pill+`<span class="dbadge" id="dbadge" aria-live="polite">${(!it.vg&&!DISTP[it.id])?(L?"Photo":"صورة"):(L?"Design":"تصميم")} <b>${c}</b> / ${n}</span><button type="button" class="dnav pv" data-dnav="-1" data-id="${it.id}" aria-label="${a[0]}"><span dir="ltr">${L?"‹":"›"}</span></button><button type="button" class="dnav nx" data-dnav="1" data-id="${it.id}" aria-label="${a[1]}"><span dir="ltr">${L?"›":"‹"}</span></button>`}
+function howHtml(it){if(it.sp||!PRICE[it.id])return"";const L=LANG==="en",fee=PAY.ship||DELIV_FEE,fr=PAY.freeMin||FREE_SHIP;
+ const S=L?[["Design",HK_IDS[it.id]?"Pick the club, and add a name and date if you like.":"Pick the colour and size in the preview, or send us your idea or file."],["Printing","We 3D print your piece when you order it."],["Preparation","From 3 to 7 days."],["Delivery",`${fee} SAR, free from ${fr} SAR, in Dammam, Khobar, Dhahran, Saihat and Qatif. Outside them, pick-up only.`]]
+  :[["التصميم",HK_IDS[it.id]?"اختر النادي، وأضف الاسم والتاريخ إذا تبي.":"اختر اللون والمقاس من المعاينة، أو أرسل لنا فكرتك أو ملفك."],["الطباعة","نطبع قطعتك بالطباعة ثلاثية الأبعاد عند الطلب."],["مدة التجهيز","من 3 إلى 7 أيام."],["التوصيل",`${fee} ريال، ومجاني من ${fr} ريال، في الدمام والخبر والظهران وسيهات والقطيف، وخارجها الاستلام فقط.`]];
+ return `<section class="how4" aria-labelledby="how4h"><h2 id="how4h">${L?"How ordering works":"كيف يتم الطلب"}</h2><ol>${S.map((x,i)=>`<li><span class="hn">0${i+1}</span><b>${x[0]}</b><small>${x[1]}</small></li>`).join("")}</ol></section>`}
+/* photo pieces: a strip of small photos under the main photo, in step with the arrows and the 1 / n counter */
+const gthOk=id=>!!(XIMG[id]&&!(DISTP[id]&&DISTP[id].v));
+function gthHtml(it){if(!gthOk(it.id))return"";const L=LANG==="en",l=[it.id==="hilalkc"?"hq/hilalkc-n0.webp":`hq/${it.id}-0.webp`,...XIMG[it.id]],c=it.id==="hilalkc"?hkGi():0;
+ return `<div class="gth" role="group" aria-label="${L?"Photos":"صور القطعة"}">${l.map((s,i)=>`<button type="button" data-gt="${i}" data-id="${it.id}" aria-pressed="${i===c}" aria-label="${L?"Photo":"صورة"} ${i+1} / ${l.length}"><img src="${s}" width="58" height="58" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`}
+function gthUI(){const g=$(".gth"),p=$("#pv");if(!g||!p)return;const i=+p.dataset.gi||0;g.querySelectorAll("button").forEach((b,k)=>{b.setAttribute("aria-pressed",String(k===i));if(k===i&&g.scrollWidth>g.clientWidth){const x=b.offsetLeft-(g.clientWidth-b.clientWidth)/2;try{g.scrollTo({left:x,behavior:"smooth"})}catch(_){g.scrollLeft=x}}})}
+function galTo(id,ni){const p=$("#pv");if(!p||!XIMG[id])return;const l=[null,...XIMG[id]];ni=((ni%l.length)+l.length)%l.length;
+ if(id==="hilalkc"){const k=Object.keys(HKCLUBS)[ni];if(k!==HKCL)hkClub(k);else hkPv();gthUI();return}
+ p.dataset.gi=ni;p.src=ni?l[ni]:(typeof cur!=="undefined"&&cur&&cur.it?`hq/${cur.it.id}-${cur.color}.webp`:`hq/${id}-0.webp`);const bb=$("#dbadge b");if(bb)bb.textContent=ni+1;gthUI()}
 function itemView(id){   /* the piece page: photo + details only. Editing happens on the customise page (editView). */
   const it=ITEMS.find(i=>i.id===id);cur=null;$("#ttl").textContent=it.name;
-  $("#main").innerHTML=`<div class="pwrap"><div class="pic"><div class="pimg"><img id="pv" src="hq/${it.id}-0.webp" width="800" height="800" alt="${it.name}" decoding="async">${xth(it.id)}${dnav(it)}</div><div class="acts"><button type="button" data-fav="${it.id}" class="${CUST&&isFav(it.id)?"on":""}">${CUST&&isFav(it.id)?"♥ في المفضلة":"♡ أضف للمفضلة"}</button><button type="button" data-share="${it.id}">🔗 شارك</button><button type="button" data-copylink="${it.id}">📋 انسخ الرابط</button></div></div>
+  $("#main").innerHTML=`<div class="pwrap"><div class="pic"><div class="pimg"><img id="pv" src="hq/${it.id}-0.webp" width="800" height="800" alt="${it.name}" decoding="async">${xth(it.id)}${dnav(it)}</div>${gthHtml(it)}<div class="acts"><button type="button" data-fav="${it.id}" class="${CUST&&isFav(it.id)?"on":""}">${CUST&&isFav(it.id)?"♥ في المفضلة":"♡ أضف للمفضلة"}</button><button type="button" data-share="${it.id}">🔗 شارك</button><button type="button" data-copylink="${it.id}">📋 انسخ الرابط</button></div></div>
   <div class="pinfo">
   <div class="hd"><h1>${it.name}</h1><span class="use">${it.use}</span></div><div id="revTop"></div>${dsc(it)?`<p class="pdesc">${dsc(it)}</p>`:""}
   <div class="price">${PRICE[it.id]?`<b>السعر: ${PRICE[it.id][0]} ريال</b>${OLD[it.id]?`<s class="old">${OLD[it.id]} ريال</s>`:""}${isFinite(WQ(it.id,RC()))?`<span>الجملة: ${PRICE[it.id][1]} ريال للحبة من ${WQ(it.id,RC())} ${WQ(it.id,RC())<=10?"حبات":"حبة"}</span>`:""}<span class="shipn">🚚 التوصيل: ${PAY.ship||DELIV_FEE} ريال، ومجاني من ${PAY.freeMin||FREE_SHIP} ريال · التجهيز: من 3 إلى 7 أيام${isFinite(WQ(it.id,RC()))?" · الجملة بالخاص: عربون 25% والمدة حسب الطلب والعدد":""}</span><span class="shipn">📍 التوصيل في الدمام والخبر والظهران وسيهات والقطيف فقط، وخارجه الاستلام فقط</span>`:(DISTP[it.id]?(LANG==="en"?`<b>Price by quantity</b><span>From ${distMin(it.id,1000).toFixed(2)} SAR per piece</span>`:`<b>السعر حسب العدد</b><span>من ${distMin(it.id,1000).toFixed(2)} ريال للحبة</span>`):`<b>السعر بالخاص</b>`)}${vatNote()}${ptsNote(it)}</div>
@@ -330,7 +342,7 @@ function itemView(id){   /* the piece page: photo + details only. Editing happen
   ${it.sp?"":`<div class="dims"><div class="dims-hd"><b>المقاسات الأصلية</b><button type="button" class="help" id="helpBtn">مم ← سم؟</button></div>
    <div class="axes">${AX.map((a,i)=>`<div class="ax"><span class="k">${a[0]}</span><small>${a[1]}</small><span class="v">${it.d?it.d[i]+" مم":"—"}</span><span class="cm">${it.d?cm(it.d[i])+" سم":"يُضاف قريباً"}</span></div>`).join("")}</div>
    <div class="dims-row"><span>الوزن: ${it.g?`<span class="num">${it.g}</span> غرام`:"يُضاف قريباً"}</span><span>القسم: ${mcat(it.cat)}</span></div></div>`}
-  </div></div><section class="rev" id="rev" aria-label="${LANG==="en"?"Reviews":"التقييمات"}"></section>${suggestHtml(it)}${!it.sp&&PRICE[it.id]?`<div class="addbar pbar" id="pBar" hidden><div><small>${LANG==="en"?"Price":"السعر"}</small><b>${SAR(PRICE[it.id][0])}</b></div><button type="button" class="btn gold" data-edit="${it.id}">${HK_IDS[it.id]?"🧊 اختر النادي والاسم وأضفها":MODELS[it.id]?"🧊 اختر اللون وأضفها":"🎨 اختر اللون وأضفها"}</button></div>`:""}`;
+  </div></div>${howHtml(it)}<section class="rev" id="rev" aria-label="${LANG==="en"?"Reviews":"التقييمات"}"></section>${suggestHtml(it)}${!it.sp&&PRICE[it.id]?`<div class="addbar pbar" id="pBar" hidden><div><small>${LANG==="en"?"Price":"السعر"}</small><b>${SAR(PRICE[it.id][0])}</b></div><button type="button" class="btn gold" data-edit="${it.id}">${HK_IDS[it.id]?"🧊 اختر النادي والاسم وأضفها":MODELS[it.id]?"🧊 اختر اللون وأضفها":"🎨 اختر اللون وأضفها"}</button></div>`:""}`;
   pBarUI();
   renderRev(lead(it).id);
   /* ?rev=1 (link sent on WhatsApp after delivery): scroll once to the reviews box of this piece */
@@ -361,7 +373,7 @@ function editView(id){   /* customise page: preview (3D when available) + colour
   <div class="opt"><button type="button" class="other" id="otherBtn" aria-expanded="false">تفاصيل إضافية قبل الطباعة <em class="adp sp">قد تتغير التكلفة</em> <span>+</span></button>
    <div id="otherBox" hidden><textarea id="note" maxlength="200" rows="3" placeholder="اكتب طلبك، مثلاً: أبيها تعليقة، أو حجم أكبر، أو اسم عليها"></textarea><div class="count"><span id="cnt">0</span>/200</div></div></div>
   <div class="confirm"><b>ملخص اختيارك</b><span id="sumLine"></span><div id="sumPrice" class="prs" aria-live="polite"></div>
-   <button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div></div></div><div class="addbar" id="addBar" hidden><div><small>${LANG==="en"?"Total":"الإجمالي"}</small><b id="barTot"></b></div><button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div>`;
+   <button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div></div></div><div class="addbar" id="addBar" hidden><div><small>${LANG==="en"?"Total":"الإجمالي"}</small><b id="barTot"></b></div><div class="qty bqty" role="group" aria-label="${LANG==="en"?"Quantity":"العدد"}"><button type="button" data-q="1" aria-label="${LANG==="en"?"More":"زيادة"}">+</button><output id="qv2" aria-live="polite">1</output><button type="button" data-q="-1" aria-label="${LANG==="en"?"Less":"إنقاص"}">−</button></div><button type="button" class="btn gold" data-add>اعتمد وأضف للطلب</button></div>`;
   addBarUI();
   qtyUI();prep(id);if(HK_IDS[it.id]){document.body.classList.add("hkp");setTimeout(hkPv,0)}sumUI();if(it.id==="ltr"){document.body.classList.add("ltrp");const mo=$("#mainOpt"),pl=$("#nmPL");if(mo&&pl)pl.appendChild(mo);nmDraw();NMFONTS.forEach(f=>document.fonts.load("96px '"+f[0]+"'").then(nmDraw))}if(MODELS[it.id])setTimeout(()=>{if(cur&&cur.it.id===id&&!V.on)open3D()},60);
 }
@@ -440,12 +452,12 @@ function open3D_(){
   const k=new THREE.DirectionalLight(0xffffff,V.env?LI.k:0.82);k.position.set(1.2,1.6,1.4);V.scene.add(k);const rim=new THREE.DirectionalLight(0xffffff,V.env?LI.r:0.45);rim.position.set(-1.4,0.4,-1.2);V.scene.add(rim);
   const f=new THREE.DirectionalLight(0xfff4e6,V.env?LI.f:0.35);f.position.set(-1.2,0.6,-0.6);V.scene.add(f);
   V.controls=new THREE.OrbitControls(V.cam,V.renderer.domElement);V.controls.enableDamping=true;V.controls.autoRotate=true;V.controls.autoRotateSpeed=1.6;V.controls.enablePan=false;V.controls.minPolarAngle=Math.PI*0.12;V.controls.maxPolarAngle=Math.PI*0.62;
-  V.controls.addEventListener("start",()=>{V.controls.autoRotate=false;V.act=performance.now()});
+  V.controls.addEventListener("start",()=>{V.controls.autoRotate=false;V.spinU=false;V.tw=null;V.ang="";V.act=performance.now();angUI()});
   ["pointerdown","pointermove","wheel","touchstart"].forEach(ev=>V.renderer.domElement.addEventListener(ev,()=>{V.act=performance.now()},{passive:true}));
   addEventListener("resize",()=>{V.act=performance.now()});envBind();
   const loop=()=>{V.raf=requestAnimationFrame(loop);if(!(V.on&&document.getElementById("v3dStage")))return;
-   const t=performance.now(),moved=V.controls.update();
-   if(V.controls.autoRotate&&V.t0&&t-V.t0>15000)V.controls.autoRotate=false;   /* a spinning model for minutes only drains the battery */
+   const t=performance.now();if(V.tw)envTween(t);const moved=V.controls.update();
+   if(V.controls.autoRotate&&!V.spinU&&V.t0&&t-V.t0>15000){V.controls.autoRotate=false;angUI()}   /* a spinning model for minutes only drains the battery */
    if(moved||t-(V.act||0)<1500||t-(V.idleT||0)>500){V.idleT=t;V.renderer.render(V.scene,V.cam)}};loop();
  }
  st.prepend(V.renderer.domElement);
@@ -483,7 +495,7 @@ function open3D_(){
    const dist=best||d*2.6;V.cam.position.copy(dir).multiplyScalar(dist);V.cam.lookAt(0,0,0);V.cam.updateProjectionMatrix();
    V.controls.minDistance=dist*0.4;V.controls.maxDistance=dist*2.2}
   V.controls.target.set(0,0,0);V.controls.autoRotate=V.id!=="ltr";
-  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR();envApply(V.mode||"none")};
+  tintMain(ci);set3DShade(cur.color2);partsUI();$("#v3dMsg").hidden=true;paintAR();envApply(V.mode||"none");V.ang="";V.tw=null;angUI()};
  const fail=()=>{$("#v3dMsg").textContent="ما قدرنا نحمّل المجسم، جرّب مرة ثانية."};
  if(m.grid)fetch(m.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(unpackModel).then(d=>{const g=ringGrid(d);done(g.isObject3D?g:new THREE.Mesh(g,new THREE.MeshStandardMaterial()))}).catch(fail);
  else if(/\.stl$/i.test(m.file))new THREE.STLLoader().load(m.file,g=>{const g2=g;done(new THREE.Mesh(g2,new THREE.MeshStandardMaterial()))},undefined,fail);
@@ -558,7 +570,7 @@ function set3DColor(i){setTimeout(sumUI,0);if(!COLORS[i][1])return;
 const ENVS=[["none","بدون سطح","No surface"],["wood","خشب","Wood"],["marble","رخام","Marble"],["cloth","قماش","Fabric"],["white","أبيض","White"],["photo","📷 صورتي","📷 My photo"]];
 function envHtml(){const g=(a,e)=>LANG==="en"?e:a;
  return `<input type="file" id="envF" accept="image/*" hidden>`}
-function envPanel(id){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" id="envP"><div class="r">${ENVS.map(e=>`<button type="button" data-env="s:${e[0]}">${g(e[1],e[2])}</button>`).join("")}</div><div class="r"><button type="button" data-env="d:orbit">👁 ${g("زاوية العرض","View")}</button><button type="button" data-env="d:move">✥ ${g("تحريك","Move")}</button><button type="button" data-env="d:spin">⟳ ${g("تدوير القطعة","Spin")}</button><button type="button" data-env="z:1" aria-label="${g("تكبير","Zoom in")}">＋</button><button type="button" data-env="z:-1" aria-label="${g("تصغير","Zoom out")}">－</button></div>${DIM[id]?`<div class="r" id="envRoom" hidden><button type="button" data-env="room">📏 ${g("حجمها الحقيقي في صورتي","Real size in my photo")}</button></div>`:""}<div class="r"><button type="button" data-env="p:flat">${g("مسطّحة","Lay flat")}</button><button type="button" data-env="p:up">${g("قائمة","Upright")}</button><button type="button" data-env="p:y">${g("لفّ 90°","Turn 90°")}</button><button type="button" data-env="p:x">${g("اقلبها 90°","Tilt 90°")}</button><button type="button" data-env="p:reset">↺ ${g("إعادة","Reset")}</button></div></div>`}
+function envPanel(id){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" id="envP"><div class="r vang" role="group" aria-label="${g("زاوية العرض","View angle")}"><span class="vlbl">${g("الزاوية:","Angle:")}</span><button type="button" data-env="a:front" aria-pressed="false">${g("أمامي","Front")}</button><button type="button" data-env="a:side" aria-pressed="false">${g("جانبي","Side")}</button><button type="button" data-env="a:34" aria-pressed="false">3/4</button><button type="button" class="vauto" data-env="a:auto" aria-pressed="true">${g("⏸ أوقف الدوران","⏸ Stop spin")}</button></div><div class="r">${ENVS.map(e=>`<button type="button" data-env="s:${e[0]}">${g(e[1],e[2])}</button>`).join("")}</div><div class="r"><button type="button" data-env="d:orbit">👁 ${g("زاوية العرض","View")}</button><button type="button" data-env="d:move">✥ ${g("تحريك","Move")}</button><button type="button" data-env="d:spin">⟳ ${g("تدوير القطعة","Spin")}</button><button type="button" data-env="z:1" aria-label="${g("تكبير","Zoom in")}">＋</button><button type="button" data-env="z:-1" aria-label="${g("تصغير","Zoom out")}">－</button></div>${DIM[id]?`<div class="r" id="envRoom" hidden><button type="button" data-env="room">📏 ${g("حجمها الحقيقي في صورتي","Real size in my photo")}</button></div>`:""}<div class="r"><button type="button" data-env="p:flat">${g("مسطّحة","Lay flat")}</button><button type="button" data-env="p:up">${g("قائمة","Upright")}</button><button type="button" data-env="p:y">${g("لفّ 90°","Turn 90°")}</button><button type="button" data-env="p:x">${g("اقلبها 90°","Tilt 90°")}</button><button type="button" data-env="p:reset">↺ ${g("إعادة","Reset")}</button></div></div>`}
 function envBox(){V.obj.updateMatrixWorld(true);return new THREE.Box3().setFromObject(V.obj)}
 function envShadow(){if(!V.shadow||!V.obj)return;const b=envBox(),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),r=Math.max(s.x,s.z)*1.5;V.shadow.scale.set(r,r,1);V.shadow.position.set(c.x,b.min.y-V.D*0.002,c.z);if(V.surf)V.surf.position.y=V.floorY-V.D*0.004}
 function envSettle(){if(V.surf){const b=envBox();V.obj.position.y+=V.floorY-b.min.y;V.obj.updateMatrixWorld(true)}envShadow();V.act=performance.now()}
@@ -589,6 +601,14 @@ function envApply(mode){if(!V.obj||!V.renderer)return;const was=!!V.surf;V.mode=
  else{if(was){const c=envBox().getCenter(new THREE.Vector3());V.obj.position.y-=c.y;V.obj.updateMatrixWorld(true)}envShadow()}
  V.act=performance.now();envUI()}
 function envUI(){const rr=$("#envRoom");if(rr)rr.hidden=V.mode!=="photo";document.querySelectorAll("[data-env]").forEach(b=>{const[a,v]=b.dataset.env.split(":");if(a!=="s"&&a!=="d")return;const on=a==="s"?v===(V.mode||"none"):v===(V.dm||"orbit");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
+/* angle buttons (front / side / 3-4) glide the camera around the piece; the spin button turns the automatic spin on or off */
+function envView(v){const c=V.controls;if(!c||!V.cam)return;const now=performance.now();
+ if(v==="auto"){c.autoRotate=!c.autoRotate;V.spinU=c.autoRotate;V.tw=null;if(c.autoRotate){V.t0=now;V.ang="";if(V.dm&&V.dm!=="orbit")envDrag("orbit")}V.act=now;angUI();return}
+ const m=MODELS[V.id]||{},t=c.target,r=V.cam.position.distanceTo(t),d=(v==="front"?new THREE.Vector3(0,0.3,1):v==="side"?new THREE.Vector3(1,0.3,0):new THREE.Vector3(1.45,0.95,1.85)).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),m.az||0);
+ c.autoRotate=false;V.spinU=false;if(V.dm&&V.dm!=="orbit")envDrag("orbit");V.tw={a:V.cam.position.clone().sub(t).normalize(),q:null,b:d,r,t0:now};V.tw.q=new THREE.Quaternion().setFromUnitVectors(V.tw.a,d);V.ang=v;V.act=now;angUI()}
+function envTween(now){const w=V.tw;if(!w||!V.controls)return;const k=Math.min(1,(now-w.t0)/450),e=1-Math.pow(1-k,3),q=new THREE.Quaternion().slerp(w.q,e);
+ V.cam.position.copy(w.a.clone().applyQuaternion(q).multiplyScalar(w.r)).add(V.controls.target);V.act=now;if(k>=1)V.tw=null}
+function angUI(){const c=V.controls,on=!!(c&&c.autoRotate),L=LANG==="en";document.querySelectorAll('[data-env^="a:"]').forEach(b=>{const v=b.dataset.env.slice(2);if(v==="auto"){b.setAttribute("aria-pressed",String(on));b.classList.toggle("on",on);b.textContent=on?(L?"⏸ Stop spin":"⏸ أوقف الدوران"):(L?"▶ Auto spin":"▶ دوران تلقائي")}else{const s=v===V.ang&&!on;b.setAttribute("aria-pressed",String(s));b.classList.toggle("on",s)}})}
 function envDrag(v){V.dm=v;V.controls.enabled=v==="orbit";if(v!=="orbit")V.controls.autoRotate=false;envUI()}
 function envBind(){const el=V.renderer.domElement;let lx=0,ly=0,on=false;
  el.addEventListener("pointerdown",e=>{if(V.dm==="move"||V.dm==="spin"){on=true;lx=e.clientX;ly=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}}});
@@ -600,6 +620,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(a==="s"){if(v==="photo"&&(!V.photoUrl||V.mode==="photo")){const f=$("#envF");if(f)f.click()}else envApply(v)}
  else if(a==="room"){ROOMID=cur.it.id;openPol("room")}
  else if(a==="d")envDrag(v);
+ else if(a==="a")envView(v);
  else if(a==="z"){V.cam.zoom=Math.max(.5,Math.min(3,V.cam.zoom*(v==="1"?1.2:1/1.2)));V.cam.updateProjectionMatrix();V.act=performance.now()}
  else if(a==="p"){V.controls.autoRotate=false;
   if(v==="y")envRot(new THREE.Vector3(0,1,0),Math.PI/2);
@@ -618,7 +639,7 @@ const LT=o=>UP(o.id,o.qty,o.rm,o.hs)*o.qty;
 const SAR=n=>`${n} ريال`;
 const DEP=()=>Math.ceil(TOT()*0.25);   /* wholesale deposit: 25% of the order value, rounded up */
 const AR=n=>String(n);
-function qtyUI(){setTimeout(sumUI,0);const w=WQ(cur.it.id,RC());$("#qv").textContent=cur.qty;const b=$("#qb");if(!isFinite(w)){b.className="badge";b.textContent="";return}b.className="badge"+(cur.qty>=w?" on":"");b.textContent=cur.qty>=w?"سعر الجملة مفعّل لهذه القطعة ✓":`سعر الجملة من ${AR(w)} ${w<=10?"حبات":"حبة"} من نفس القطعة (باقي ${w-cur.qty})`}
+function qtyUI(){setTimeout(sumUI,0);const w=WQ(cur.it.id,RC());$("#qv").textContent=cur.qty;{const q2=$("#qv2");if(q2)q2.textContent=cur.qty}const b=$("#qb");if(!isFinite(w)){b.className="badge";b.textContent="";return}b.className="badge"+(cur.qty>=w?" on":"");b.textContent=cur.qty>=w?"سعر الجملة مفعّل لهذه القطعة ✓":`سعر الجملة من ${AR(w)} ${w<=10?"حبات":"حبة"} من نفس القطعة (باقي ${w-cur.qty})`}
 const isSP=o=>/^🎨 طلب خاص/.test((o&&o.note)||"");   /* special order (mixed colours): no fixed price, confirmed by message */
 const PU=o=>isSP(o)?0:UP(o.id,o.qty,o.rm,o.hs);
 const TOT=()=>cart.reduce((a,o)=>a+(isSP(o)?0:LT(o)),0);
@@ -678,7 +699,8 @@ document.addEventListener("click",e=>{   /* mixed-colour (special order) option 
  t.setAttribute("aria-pressed",cur.mc.includes(i));const nm=cur.mc.map(x=>LANG==="en"?tr(COLORS[x][0]):COLORS[x][0]);$("#mcSelRow").hidden=!nm.length;$("#mcNames").textContent=nm.join(LANG==="en"?", ":"، ");sumUI()});
 document.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t)return;
- {const dv=t.closest&&t.closest("[data-dnav]");if(dv){const d=+dv.dataset.dnav,id=dv.dataset.id,it=ITEMS.find(x=>x.id===id);if(it&&it.vg){const l=ITEMS.filter(x=>x.vg===it.vg),i=l.findIndex(x=>x.id===id);hist[hi]={v:"item",id:l[(i+d+l.length)%l.length].id};render(false)}else if(DISTP[id]){const l=distNs(id),pn=$("#dpanel"),cn=+(pn&&pn.dataset.n)||DISTP[id].def,i=Math.max(0,l.indexOf(cn));distSel(id,l[(i+d+l.length)%l.length])}else if(XIMG[id]){const p=$("#pv"),l=[null,...XIMG[id]],ni=((+p.dataset.gi||0)+d+l.length)%l.length;if(id==="hilalkc"){const k=Object.keys(HKCLUBS)[ni];if(k!==HKCL)hkClub(k);else hkPv();return}p.dataset.gi=ni;p.src=ni?l[ni]:(typeof cur!=="undefined"&&cur&&cur.it?`hq/${cur.it.id}-${cur.color}.webp`:`hq/${id}-0.webp`);const bb=$("#dbadge b");if(bb)bb.textContent=ni+1}return}}
+ {const dv=t.closest&&t.closest("[data-dnav]");if(dv){const d=+dv.dataset.dnav,id=dv.dataset.id,it=ITEMS.find(x=>x.id===id);if(it&&it.vg){const l=ITEMS.filter(x=>x.vg===it.vg),i=l.findIndex(x=>x.id===id);hist[hi]={v:"item",id:l[(i+d+l.length)%l.length].id};render(false)}else if(DISTP[id]){const l=distNs(id),pn=$("#dpanel"),cn=+(pn&&pn.dataset.n)||DISTP[id].def,i=Math.max(0,l.indexOf(cn));distSel(id,l[(i+d+l.length)%l.length])}else if(XIMG[id]){const p=$("#pv");if(p)galTo(id,(+p.dataset.gi||0)+d)}return}}
+ {const g=t.closest&&t.closest("[data-gt]");if(g){galTo(g.dataset.id,+g.dataset.gt);return}}
  if(t.dataset.dn){distSel(t.dataset.di,+t.dataset.dn);return}
  if(t.dataset.dadd){DAD=t.dataset.dadd;t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b===t));const pn=$("#dpanel");if(pn)pn.innerHTML=distPanel(t.dataset.di,+pn.dataset.q,+pn.dataset.n||0);return}
   if(t.dataset.dq){const q=+t.dataset.dq,pn=$("#dpanel");if(pn){pn.dataset.q=q;pn.innerHTML=distPanel(t.dataset.di,q,+pn.dataset.n||0);t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b===t))}return}
@@ -978,7 +1000,7 @@ function hkClub(k){if(!HKCLUBS[k]||k===HKCL)return;HKCL=k;const c=HKCLUBS[k];V.h
 let HKNP=0;function hkNoN(){return document.body.classList.contains("hkp")?!hkName():true}
 function hkGi(){return Object.keys(HKCLUBS).indexOf(HKCL)}
 function hkImg(){const i=Object.keys(HKCLUBS).indexOf(HKCL);const q=i===3?"?v=3":"";const hp=document.body.classList.contains("hkp");if(!hp)return i?`hq/hilalkc-l${i}.webp?v=8`:`hq/hilalkc-n0.webp`;const z=HKSZ==="m"||HKSZ==="s"?"-"+HKSZ:"";return HKLO?`hq/hilalkc-l${i}${z}.webp?v=8`:`hq/hilalkc-${hkNoN()?"n":"x"}${i}${z}.webp${z?"?v=7":q}`}
-function hkPv(){const p=$("#pv");if(!p||(cur?cur.it.id:(hist[hi]||{}).id)!=="hilalkc")return;if(p.getAttribute("src")!==hkImg())p.src=hkImg();p.dataset.gi=hkGi();const bb=$("#dbadge b");if(bb)bb.textContent=hkGi()+1;hkScale()}
+function hkPv(){const p=$("#pv");if(!p||(cur?cur.it.id:(hist[hi]||{}).id)!=="hilalkc")return;if(p.getAttribute("src")!==hkImg())p.src=hkImg();p.dataset.gi=hkGi();const bb=$("#dbadge b");if(bb)bb.textContent=hkGi()+1;hkScale();gthUI()}
 /* the chosen size shows in the preview: the photo switches to the same scene with the piece at the size ratio, and the 3D camera zooms out by it (it stays where it frames the normal size) */
 function hkSzF(){return (HKSZN[HKSZ]||HKSZN.n)[2]/100}
 function hkScale(){if(!(cur&&cur.it)||cur.it.id!=="hilalkc")return;const f=hkSzF(),L=LANG==="en",p=$("#pv");if(!p||!p.closest(".pstage"))return;
