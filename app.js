@@ -1100,13 +1100,36 @@ function renderRev(id){
    Loyalty: 1 point per riyal, tracked by mobile number in the invoicing app and printed on the invoice. ---------- */
 let CUST=null;try{CUST=JSON.parse(localStorage.getItem("rax3d_cust")||"null")}catch(_){}
 const normPhone=v=>{let d=String(v||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");if(d.startsWith("00966"))d=d.slice(5);else if(d.startsWith("966"))d=d.slice(3);if(d.length===9&&d[0]==="5")d="0"+d;return d};
-function openAcc(){loadPts();$("#cn").value=CUST?CUST.n:"";$("#cp").value=CUST?CUST.p:"";$("#amsg").textContent="";$("#amsg").className="dmsg";$("#aout").hidden=!CUST;{const m=$("#amine");if(m)m.hidden=!CUST}$("#rts").hidden=!CUST;$("#abg").hidden=false;setTimeout(()=>$("#cn").focus(),50)}
+function openAcc(){loadPts();$("#cn").value=CUST?CUST.n:"";$("#cp").value=CUST?CUST.p:"";$("#amsg").textContent="";$("#amsg").className="dmsg";$("#aout").hidden=!CUST;{const m=$("#amine");if(m)m.hidden=!CUST}$("#rts").hidden=!CUST;$("#abg").hidden=false;accOrder();NMAUTO="";NMQ="";nameHint("");setTimeout(()=>(CUST?$("#cn"):$("#cp")).focus(),50)}
 function saveAcc(){const n=$("#cn").value.trim().replace(/\s+/g," "),p=normPhone($("#cp").value),m=$("#amsg");
  $("#cn").setAttribute("aria-invalid",!n);$("#cp").setAttribute("aria-invalid",!/^05\d{8}$/.test(p));
  if(!n){m.className="dmsg err";m.textContent="اكتب اسمك.";return}
  if(!/^05\d{8}$/.test(p)){m.className="dmsg err";m.textContent="اكتب رقم جوال سعودي صحيح يبدأ بـ 05 (10 أرقام).";return}
- CUST={n:n.slice(0,40),p};try{localStorage.setItem("rax3d_cust",JSON.stringify(CUST))}catch(_){}
+ CUST={n:n.slice(0,40),p};try{localStorage.setItem("rax3d_cust",JSON.stringify(CUST))}catch(_){}rememberName(p,CUST.n);
  $("#abg").hidden=true;render(false);loadPts();toastMsg("أهلاً "+CUST.n+"، تم التسجيل ✓");if(TRKPEND){TRKPEND=0;setTimeout(()=>openPol("track"),300)}if(OREVPEND){OREVPEND=0;setTimeout(()=>openPol("orev"),300)}if(VOTEPEND){const o=VOTEPEND;VOTEPEND=null;setTimeout(()=>castVote(o),400)}}
+/* ---------- name auto-fill (owner's ask, Dec 20 2026): the mobile comes first, and a registered mobile fills the name by itself.
+   1) this device remembers the full name saved with each mobile (last 5), so signing in again on the same phone fills the full name;
+   2) otherwise the worker (/points, same Turnstile + per-IP limit) returns only the FIRST name that the invoicing app published for that mobile,
+      so someone trying numbers never gets a customer's full name. A name the customer typed himself is never overwritten. ---------- */
+const NAMES_K="rax3d_names";let NMAUTO="",NMQ="";
+const devNames=()=>{try{const m=JSON.parse(localStorage.getItem(NAMES_K)||"{}");return m&&typeof m==="object"?m:{}}catch(_){return{}}};
+function rememberName(p,n){try{const m=devNames();delete m[p];m[p]=n;const k=Object.keys(m);while(k.length>5)delete m[k.shift()];localStorage.setItem(NAMES_K,JSON.stringify(m))}catch(_){}}
+function accOrder(){const cn=$("#cn"),cp=$("#cp");if(!cn||!cp)return;if(!cp.dataset.first){const lc=document.querySelector('label[for="cn"]'),lp=document.querySelector('label[for="cp"]');if(lc&&lp){lc.before(lp,cp);cp.dataset.first="1"}}
+ if(!$("#ahi")){const h=document.createElement("p");h.className="inote";h.id="ahi";h.hidden=true;h.setAttribute("aria-live","polite");cn.after(h)}}
+function nameHint(n){const h=$("#ahi");if(!h)return;h.textContent=n?(LANG==="en"?"Welcome back, "+n+" 👋 We filled your name from your number, and you can edit it.":"أهلًا "+n+" 👋 عبّينا اسمك من رقمك، وتقدر تعدّله."):"";h.hidden=!n}
+function setAutoName(n){const cn=$("#cn");if(!cn)return;n=String(n).replace(/\s+/g," ").trim().slice(0,40);if(!n)return;cn.value=NMAUTO=n;cn.setAttribute("aria-invalid",false);nameHint(n.split(" ")[0])}
+async function phoneName(){const cp=$("#cp"),cn=$("#cn");if(!cp||!cn)return;const p=normPhone(cp.value);
+ if(!/^05\d{8}$/.test(p)){if(NMAUTO&&cn.value===NMAUTO)cn.value="";NMAUTO="";NMQ="";nameHint("");return}
+ if(p===NMQ)return;NMQ=p;
+ if(cn.value.trim()&&cn.value!==NMAUTO)return;   /* he typed his own name: leave it */
+ const d=devNames()[p];if(typeof d==="string"&&d.trim()){setAutoName(d);return}
+ if(NMAUTO&&cn.value===NMAUTO){cn.value="";NMAUTO="";nameHint("")}
+ try{await CFGP}catch(_){}if(!PAY.api)return;
+ let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){return}}
+ try{const r=await fetch(PAY.api+"/points",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:p,ts})}),j=await r.json();
+  if(NMQ!==p||normPhone(cp.value)!==p)return;   /* the number changed while we were asking */
+  if(j&&j.ok&&typeof j.fn==="string"&&(!cn.value.trim()||cn.value===NMAUTO))setAutoName(j.fn)}catch(_){}}
+document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id==="cp")phoneName();else if(t.id==="cn"&&t.value!==NMAUTO){NMAUTO="";nameHint("")}});
 /* ---------- loyalty balance: read-only, published by the invoicing app as hashed mobiles in points.json ---------- */
 let PTS=null;
 /* loyalty tiers (owner's idea 6): by the customer's total purchases; SAME limits as TIERS in the invoicing app (change both). The worker returns tier and spend from the private data repo. */
