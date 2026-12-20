@@ -575,19 +575,31 @@ function envPanel(id){const g=(a,e)=>LANG==="en"?e:a;return `<div class="envP" i
 function envBox(){V.obj.updateMatrixWorld(true);return new THREE.Box3().setFromObject(V.obj)}
 function envShadow(){if(!V.shadow||!V.obj)return;const b=V.xbOn?xbAll():envBox(),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),r=Math.max(s.x,s.z)*1.5;V.shadow.scale.set(r,r,1);V.shadow.position.set(c.x,b.min.y-V.D*0.002,c.z);if(V.surf)V.surf.position.y=V.floorY-V.D*0.004}
 function envSettle(){if(V.surf&&!V.xbOn){const b=envBox();V.obj.position.y+=V.floorY-b.min.y;V.obj.updateMatrixWorld(true)}envShadow();V.act=performance.now()}
-/* xBloom Studio machine (approximate, built from boxes at its published size 170×204×426 mm) shown only with the coffee pieces, so the customer sees where the piece goes. mm, origin = bottom centre, +z = front. at: where the piece sits ("c" = its centre, else its bottom centre); side: on the counter to the right of the machine */
-const XBPOS={xhopper:{at:[-43.5,398,48]},xkit:{at:[0,426,0]},knobs:{at:[43.5,232,106.5],c:1,rx:Math.PI/2,hideKnobs:1},drip:{side:1},dripl:{side:1},fholder:{side:1},filtrack:{side:1},beancup:{side:1}};
+/* xBloom Studio machine (approximate, built from boxes after its official side and front drawings, 170×204×426 mm) shown only with the coffee pieces, so the customer sees where each part goes. mm, origin = floor centre under the machine, +z = front. Each g entry moves a group of the piece's meshes (m: mesh names, "main" = the main mesh; none = all): r = [x,y] turn in radians, then at = where its bottom centre goes (a:"k" = its back centre); side = on the counter to the right of the machine. kn hides the machine's own dials */
+const XBH=Math.PI/2,XBPOS={xhopper:{g:[{r:[0,-XBH],at:[-43,426,44]}]},
+ knobs:{kn:1,g:[{m:["main"],r:[XBH,0],at:[15,254,82],a:"k"},{m:["keep-p1"],r:[XBH,0],at:[41,254,82],a:"k"},{m:["keep-p2"],r:[XBH,0],at:[67,254,82],a:"k"}]},
+ drip:{g:[{at:[41,146,44]}]},dripl:{g:[{at:[41,146,44]}]},
+ xkit:{g:[{m:["keep-p1"],r:[0,Math.PI],at:[0,426,0]},{m:["main","keep-p2","keep-p6","keep-p7"],r:[0,-XBH],at:[-43,426,44]},{m:["keep-p4"],at:[108,428,0]},{m:["keep-p3"],at:[108,438.6,0]},{m:["keep-p5"],at:[30,426,-76]}]},
+ fholder:{g:[{side:1}]},filtrack:{g:[{side:1}]},beancup:{g:[{side:1}]}};
 function xbBuild(){const G=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0xc9cdd1,roughness:.42,metalness:.08}),dark=new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:.6,metalness:.05}),paper=new THREE.MeshStandardMaterial({color:0xf1ede6,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0xdfe8ee,roughness:.08,metalness:0,transparent:true,opacity:.28,depthWrite:false});
  const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o},cyl=(rt,rb,h,x,y,z,m,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,40),m);if(ax)o.rotation.x=Math.PI/2;o.position.set(x,y,z);G.add(o);return o};
- box(170,26,204,0,13,0,dark);for(let i=-3;i<=3;i++)box(150,2,3,0,26.5,i*26+20,body);   /* drip tray and its grid */
- box(170,374,96,0,213,-54,body);                       /* back column */
- box(83,230,104,-43.5,283,46,body);box(83,184,106,43.5,306,47,body);   /* front blocks: grinder (left), brewer head (right) */
- box(170,14,96,0,405,-54,body);box(83,14,106,43.5,405,47,body);box(85,14,72,42.5,419,-66,body);   /* top caps */
- box(56,1.5,64,-43.5,398.6,50,dark);                   /* bean inlet */
- V.xbKn=[-26,0,26].map(dx=>cyl(7,7,12,43.5+dx,232,106,dark,1));   /* three dials */
- box(16,10,26,40,192,4,dark);cyl(41,41,12,40,192,58,dark);cyl(37,22,46,40,180,58,paper);cyl(5,5,8,40,209,58,dark);   /* dock arm, Omni dripper ring and cone, spout */
- cyl(44,48,92,40,72,58,glass);                         /* server on the tray */
+ box(170,28,204,0,14,0,dark);for(let i=-3;i<=3;i++)box(150,2,3,0,29,i*26+20,body);   /* drip tray and its grid */
+ box(170,398,96,0,227,-54,body);box(168,226,14,0,313,-1,dark);   /* back column, and the gap behind the front blocks */
+ box(84,235,76,-43,308.5,44,body);box(84,182,76,43,335,44,body);   /* front blocks: grinder (left), brewer head (right) */
+ box(56,1.5,50,-43,426.2,44,dark);box(30,10,14,-43,186,70,dark);   /* bean inlet on top, grinder outlet */
+ V.xbKn=[15,41,67].map(x=>cyl(8,8,12,x,254,88,dark,1));   /* three dials */
+ cyl(26,26,8,41,236,44,dark);box(16,10,40,41,171,0,dark);cyl(44,44,8,41,171,44,dark);cyl(40,16,30,41,155,44,paper);   /* shower head, dock arm, Omni dripper ring and cone */
+ cyl(42,42,100,41,78,44,glass);                        /* server on the tray */
  G.traverse(o=>{if(o.isMesh)o.renderOrder=0});return G}
+function xbRest(){if(V.obj)V.obj.traverse(o=>{const r=o.userData&&o.userData.xb0;if(o.isMesh&&r){o.position.copy(r.p);o.quaternion.copy(r.q);o.scale.copy(r.s);delete o.userData.xb0}})}
+function xbIb(o){if(o.userData.ib)return o.userData.ib;const g=o.geometry,p=g.attributes.position,ix=g.index,b=new THREE.Box3(),v=new THREE.Vector3();if(ix){for(let i=0;i<ix.count;i++)b.expandByPoint(v.fromBufferAttribute(p,ix.getX(i)))}else{g.computeBoundingBox();b.copy(g.boundingBox)}return o.userData.ib=b}   /* the part's own box: parts share one vertex list */
+function xbPlace(P){const ms=[];V.obj.updateMatrixWorld(true);V.obj.traverse(o=>{if(o.isMesh)ms.push(o)});
+ P.g.forEach(g=>{const sel=ms.filter(o=>!g.m||g.m.includes(/^keep/.test(o.name)?o.name:"main"));if(!sel.length)return;
+  const R=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(g.r?g.r[0]:0,g.r?g.r[1]:0,0,"YXZ")),b=new THREE.Box3(),tb=new THREE.Box3();
+  const Mr=sel.map(o=>{const M=new THREE.Matrix4().multiplyMatrices(R,o.matrixWorld);b.union(tb.copy(xbIb(o)).applyMatrix4(M));return M});
+  const s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),an=g.a==="k"?new THREE.Vector3(c.x,c.y,b.min.z):new THREE.Vector3(c.x,b.min.y,c.z),t=g.side?new THREE.Vector3(85+22+s.x/2,0,40):new THREE.Vector3(...g.at),T=new THREE.Matrix4().makeTranslation(t.x-an.x,t.y-an.y,t.z-an.z);
+  sel.forEach((o,i)=>{if(!o.userData.xb0)o.userData.xb0={p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()};const inv=new THREE.Matrix4().copy(o.parent.matrixWorld).invert();new THREE.Matrix4().multiplyMatrices(inv,new THREE.Matrix4().multiplyMatrices(T,Mr[i])).decompose(o.position,o.quaternion,o.scale)})});
+ V.obj.updateMatrixWorld(true)}
 function xbAll(){const b=envBox();if(V.xb){V.xb.updateMatrixWorld(true);b.union(new THREE.Box3().setFromObject(V.xb))}return b}
 function xbDrop(){if(V.xb){V.scene.remove(V.xb);V.xb.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});V.xb=null}V.xbOn=false}
 function xbUI(){const b=document.querySelector('[data-env="xb"]'),P=$("#envP");if(b){b.classList.toggle("on",!!V.xbOn);b.setAttribute("aria-pressed",String(!!V.xbOn))}if(P){P.classList.toggle("xbon",!!V.xbOn);P.querySelectorAll('[data-env^="d:"],[data-env^="p:"]').forEach(x=>{x.disabled=!!V.xbOn;x.style.opacity=V.xbOn?".4":""})}}
@@ -595,14 +607,12 @@ function xbSet(on){const P=XBPOS[V.id];if(!V.obj||!V.renderer||!P){xbUI();return
  if(on===!!V.xbOn){xbUI();return}
  const c=V.controls,cam=V.cam;
  if(on){V.xbS={pos:cam.position.clone(),tgt:c.target.clone(),mn:c.minDistance,mx:c.maxDistance,D:V.D,fy:V.floorY,zm:cam.zoom};
-  if(V.dm&&V.dm!=="orbit")envDrag("orbit");V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);if(P.rx){const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),P.rx),c0=envBox().getCenter(new THREE.Vector3());V.obj.quaternion.premultiply(q);V.obj.position.sub(c0).applyQuaternion(q).add(c0)}V.obj.updateMatrixWorld(true);
-  if(!V.xb){V.xb=xbBuild();V.scene.add(V.xb)}V.xb.visible=true;V.xbKn.forEach(k=>k.visible=!P.hideKnobs);
-  const b=envBox(),s=b.getSize(new THREE.Vector3()),ct=b.getCenter(new THREE.Vector3()),an=new THREE.Vector3(ct.x,P.c?ct.y:b.min.y,ct.z),t=P.side?new THREE.Vector3(85+22+s.x/2,0,40):new THREE.Vector3(...P.at);
-  V.xb.position.copy(an.sub(t));V.xb.updateMatrixWorld(true);V.xbOn=true;
+  if(V.dm&&V.dm!=="orbit")envDrag("orbit");xbRest();V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);V.obj.updateMatrixWorld(true);
+  if(!V.xb){V.xb=xbBuild();V.scene.add(V.xb)}V.xb.visible=true;V.xb.position.set(0,0,0);V.xbKn.forEach(k=>k.visible=!P.kn);xbPlace(P);V.xb.updateMatrixWorld(true);V.xbOn=true;
   const A=xbAll(),as=A.getSize(new THREE.Vector3()),ac=A.getCenter(new THREE.Vector3());V.D=Math.max(as.x,as.y,as.z);V.floorY=A.min.y;
   const dir=cam.position.clone().sub(c.target).normalize(),vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect),R=as.length()/2,dist=R/Math.sin(Math.min(vf,hf))*0.92;
   c.target.copy(ac);cam.position.copy(ac).addScaledVector(dir,dist);cam.zoom=1;cam.near=dist/100;cam.far=dist*30;cam.updateProjectionMatrix();c.minDistance=dist*0.35;c.maxDistance=dist*2}
- else{const S=V.xbS||{};if(V.xb)V.xb.visible=false;V.xbOn=false;V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);V.obj.updateMatrixWorld(true);
+ else{const S=V.xbS||{};if(V.xb)V.xb.visible=false;V.xbOn=false;xbRest();V.obj.quaternion.copy(V.q0);V.obj.position.copy(V.p0);V.obj.updateMatrixWorld(true);
   if(S.pos){V.D=S.D;V.floorY=S.fy;c.target.copy(S.tgt);cam.position.copy(S.pos);cam.zoom=S.zm||1;cam.near=V.D/100;cam.far=V.D*30;cam.updateProjectionMatrix();c.minDistance=S.mn;c.maxDistance=S.mx}}
  V.tw=null;V.ang="";envApply(V.mode||"none");if(!V.surf)envShadow();angUI();xbUI();V.act=performance.now()}
 function envKeep(c){const c2=envBox().getCenter(new THREE.Vector3());V.obj.position.x+=c.x-c2.x;V.obj.position.z+=c.z-c2.z;if(!V.surf)V.obj.position.y+=c.y-c2.y;V.obj.updateMatrixWorld(true);envSettle()}
