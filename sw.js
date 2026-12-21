@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v475', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v475: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v476', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v476: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v475: distributions use the final minimum prices; first add-on free, each extra add-on +2 SAR.
 // v474: the pistachio bowl price is 100 SAR (single and wholesale).
 // v473: the coffee filter holder and the bean hopper are named and described as xBloom pieces (Arabic and English, static pages too).
 // v472: pinned 3D preview on the phone customise page. v471: 3D angle buttons (front / side / 3-4, spin on/off), quantity −/+ in the customise total bar, "how ordering works" 01-04 on piece pages, photo strip under multi-photo pieces.
