@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v477', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v477: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v478', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v478: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v477: giveaways: 500-piece offer on all designs.
 // v476: giveaways: cup keychain (cupkc) with a printed-name box.
 // v475: distributions use the final minimum prices; first add-on free, each extra add-on +2 SAR.
 // v474: the pistachio bowl price is 100 SAR (single and wholesale).

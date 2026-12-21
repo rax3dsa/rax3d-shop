@@ -18,7 +18,7 @@ const DUCK="تعليقة سيارة أو ديكور طبلون", KS="ميدال�
 /* PRICES:START — generated from the invoicing-app formula (print file weight + time, shared settings). [single, wholesale(=set)] */
 const OLD={};
 /* عروض خاصة: DISTOFF = سعر الحبة المخفّض لشريحة توزيعات {id:{الكمية:سعر الحبة}}. أي قطعة لها سعر قديم في OLD أو عرض في DISTOFF تظهر تلقائيًا في قسم «التخفيضات» وعليها شارة «عرض خاص». */
-const DISTOFF={},SALE_CAT="التخفيضات",isSale=id=>!!(OLD[id]||(DISTOFF[id]&&Object.keys(DISTOFF[id]).length));
+const DISTOFF={"eidcard#1":{500:5.1},"eidcard#2":{500:4.25},"redline#1":{500:3.4},"redline#2":{500:3.15},"redline#3":{500:4.45},"redline#4":{500:3.4},"redline#5":{500:3.4},"cool":{500:2.5},"cupkc":{500:2.85}},SALE_CAT="التخفيضات",isSale=id=>!!(OLD[id]||(DISTOFF[id]&&Object.keys(DISTOFF[id]).length));
 /* PRICES:END */
 const ITEMS=[
  {id:"cupkc",cat:"التوزيعات",name:"كوب الميدالية",use:"كوب قهوة بميدالية يُكتب عليه اسمك للتوزيعات والمناسبات، ابتداءً من 50 حبة",sp:1},
