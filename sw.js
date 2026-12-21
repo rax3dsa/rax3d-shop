@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v479', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v479: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v480', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v480: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v479: giveaways: no preselected add-on.
 // v478: the giveaway offer shows on multi-design giveaways (cards, tabs, sale category, banner).
 // v477: giveaways: 500-piece offer on all designs.
 // v476: giveaways: cup keychain (cupkc) with a printed-name box.
