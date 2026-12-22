@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v481', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v481: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v482', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v482: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v481: Saudi Business Center verified-store seal on the home page (CSP allows eauthenticate.saudibusiness.gov.sa).
 // v480: YouTube channel link across the site.
 // v479: giveaways: no preselected add-on.
 // v478: the giveaway offer shows on multi-design giveaways (cards, tabs, sale category, banner).
