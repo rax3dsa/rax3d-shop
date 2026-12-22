@@ -1,14 +1,10 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v482', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v482: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v483', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v483: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v482: the Saudi Business Center seal sits centered in the home footer under the freelance document number (inline, no longer floating over the chat button).
 // v481: Saudi Business Center verified-store seal on the home page (CSP allows eauthenticate.saudibusiness.gov.sa).
-// v480: YouTube channel link across the site.
-// v479: giveaways: no preselected add-on.
-// v478: the giveaway offer shows on multi-design giveaways (cards, tabs, sale category, banner).
-// v477: giveaways: 500-piece offer on all designs.
-// v476: giveaways: cup keychain (cupkc) with a printed-name box.
 // v475: distributions use the final minimum prices; first add-on free, each extra add-on +2 SAR.
 // v474: the pistachio bowl price is 100 SAR (single and wholesale).
 // v473: the coffee filter holder and the bean hopper are named and described as xBloom pieces (Arabic and English, static pages too).
