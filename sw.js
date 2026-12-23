@@ -1,8 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v487', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v487: the footer's mobile (phone call) button is removed; contact is WhatsApp and email.
+const C = 'rax3d-shop-v489', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v489: the footer's mobile (phone call) button is removed; contact is WhatsApp and email.
 // v486: footer wrapper renamed so it no longer picks up the form-field style (it showed a cream box with hidden text), and the mada and Apple Pay badges draw left to right.
 // v485: the header with the sections button stays stuck to the top while scrolling, the moving marquee sits under it, a back-to-top button, and the home footer laid out in blocks (verification, links, contact, social icons, payment methods).
 // v484: the Saudi Business Center seal shows as the pill alone, without the grey box and drop shadow of its frame (sbc-seal.js clips the frame while the seal is closed).
