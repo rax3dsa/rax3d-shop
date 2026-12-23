@@ -23,7 +23,7 @@ async function prices() {
   const W = Object.fromEntries([...wRaw.matchAll(/(\w+):([\d.]+)/g)].map(m => [m[1], +m[2]]));
   return { P, W };
 }
-const HKSZP = { m: [22, 18], s: [21, 17] };   // ميدالية النادي: سعر المقاس الوسط والصغير (نفس HKSZP في app.js: غيّرهما معًا)
+const HKSZP = { m: [14, 11], s: [13, 10] };   // ميدالية النادي: سعر المقاس الوسط والصغير (نفس HKSZP في app.js: غيّرهما معًا)
 const unit = ({ P, W }, id, q, single, hs) => { const A = id === 'hilalkc' && HKSZP[hs] ? HKSZP[hs] : P[id]; return A ? (!single && q >= (W[id] >= 100 ? 6 : 12) ? A[1] : A[0]) : 0 };   // سطر قطع الرف (ريمدي) بلا جملة
 
 // extra recipients for the NEW ORDER emails (the owner's partner Ahmed): set ORDERS_MAIL_EXTRA in the Cloudflare dashboard as a comma list (kept out of this public repo; keep_vars protects it)
