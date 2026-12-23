@@ -1648,6 +1648,7 @@ const EN={"وعاء البن":"Coffee Bean Bowl","وعاء بحافة مائلة
 ITEMS.forEach(i=>{const d=dsc(i);if(d&&DESC_EN[lead(i).id])EN[d]=DESC_EN[lead(i).id]});
 Object.assign(EN,{"الحكيم الأول":"First sage","الحكماء الثلاثة":"The three sages","اللولب":"Spiral","العلبة":"Box","العلامات الملوّنة":"Coloured marks","الجزء 1":"Part 1","الجزء 2":"Part 2","الجزء 3":"Part 3","الجزء 4":"Part 4","الجزء 5":"Part 5","الجزء 6":"Part 6","الجزء 7":"Part 7"});
 Object.assign(EN,{"لون الاسم":"Name colour"});
+Object.assign(EN,{"روابط مهمة":"Useful links","موثّق لدى المركز السعودي للأعمال":"Verified by the Saudi Business Center","واتساب":"WhatsApp","الجوال":"Mobile","البريد الإلكتروني":"Email","طرق الدفع":"Payment methods","مدى":"mada","سناب شات":"Snapchat","يوتيوب":"YouTube","العودة للأعلى":"Back to top","© 2026 RAX3D. جميع الحقوق محفوظة.":"© 2026 RAX3D. All rights reserved."});
 Object.assign(EN,{"📍 التوصيل في الدمام والخبر والظهران وسيهات والقطيف فقط، وخارجه الاستلام فقط":"📍 Delivery only in Dammam, Khobar, Dhahran, Saihat and Qatif; outside it is pick-up only","📍 التوصيل (25 ريال) في الدمام والخبر والظهران وسيهات والقطيف فقط، وخارجه الاستلام فقط.":"📍 Delivery (25 SAR) only in Dammam, Khobar, Dhahran, Saihat and Qatif; outside it is pick-up only.","في الدمام والخبر والظهران وسيهات والقطيف فقط":"Dammam, Khobar, Dhahran, Saihat and Qatif only"});
 Object.assign(EN,{"غطاء القمع":"Hopper lid"});
 Object.assign(EN,{"اختر الجزء ثم لونه":"Pick a part, then its colour","الوعاء":"Bowl","الصينية الداخلية":"Inner tray","الغطاء":"Lid"});
@@ -1916,3 +1917,14 @@ if(/[?&]ar=1(&|$)/.test(location.search)){let n=0;const t=setInterval(()=>{const
  let t=0;const go=()=>{t=0;fix(document.body)};
  new MutationObserver(()=>{if(!t)t=setTimeout(go,0)}).observe(document.body,{childList:true,subtree:true,characterData:true});go()})();
 
+
+/* v485: the header sticks to the top, so its height goes in --hh (sticky product previews and scroll targets sit under it); back-to-top button with a ring that fills as the page scrolls. */
+(()=>{const top=document.querySelector(".top"),bt=document.getElementById("toTop"),R=document.documentElement;
+ if(top){const set=()=>R.style.setProperty("--hh",top.offsetHeight+"px");set();if(window.ResizeObserver)new ResizeObserver(set).observe(top);addEventListener("resize",set,{passive:true})}
+ if(!bt)return;let on=false,q=0;
+ const upd=()=>{q=0;const y=scrollY,h=R.scrollHeight-innerHeight,v=y>500;bt.style.setProperty("--p",h>0?Math.min(1,y/h).toFixed(3):0);
+  if(v!==on){on=v;bt.classList.toggle("on",v);bt.tabIndex=v?0:-1;bt.setAttribute("aria-hidden",String(!v))}};
+ addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(upd)},{passive:true});upd();
+ bt.addEventListener("click",()=>{const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(window.LENIS)LENIS.scrollTo(0,still?{immediate:true,force:true}:{force:true});else scrollTo({top:0,behavior:still?"auto":"smooth"});
+  const b=document.getElementById("brandBtn");if(b)setTimeout(()=>b.focus({preventScroll:true}),still?0:600)})})();

@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v485', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v485: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v486', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v486: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v485: the header with the sections button stays stuck to the top while scrolling, the moving marquee sits under it, a back-to-top button, and the home footer laid out in blocks (verification, links, contact, social icons, payment methods).
 // v484: the Saudi Business Center seal shows as the pill alone, without the grey box and drop shadow of its frame (sbc-seal.js clips the frame while the seal is closed).
 // v483: new Saudi Business Center domain-verification meta value after the certificate data was edited.
 // v482: the Saudi Business Center seal sits centered in the home footer under the freelance document number (inline, no longer floating over the chat button).
