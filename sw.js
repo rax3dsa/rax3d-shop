@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v495', M = 'rax3d-models-v118', MAX_MODELS = 8;
-// v495: the static pages (piece, category and English pages) carry the same Saudi Business Center seal styling as index.html again, so their CSS matches the home page.
+const C = 'rax3d-shop-v496', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v496: the static pages (piece, category and English pages) carry the same Saudi Business Center seal styling as index.html again, so their CSS matches the home page.
+// v495: keychain new prices (ks1 16/13, ks2 18/14, ks3 15/12, skel 18/14, kcm 21/17).
 // v494: club keychain new prices (Normal 16/13, Medium 14/11, Small 13/10).
 // v487: the footer's mobile (phone call) button is removed; contact is WhatsApp and email.
 // v486: footer wrapper renamed so it no longer picks up the form-field style (it showed a cream box with hidden text), and the mada and Apple Pay badges draw left to right.
