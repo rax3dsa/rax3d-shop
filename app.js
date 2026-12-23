@@ -1755,7 +1755,12 @@ try{const kv=sessionStorage.getItem("rax3d_keepview");if(kv){sessionStorage.remo
 })();
 /* ---------- online payment (Moyasar). Hidden until PAY.pk and PAY.api are filled in.
    The amount the customer pays is re-checked by the worker in /worker (secret key stays there). ---------- */
-const PAY={pk:"pk_live_VwRA9r6iBwKYbBg2ZvGd9HdrX5pG8cJSeGXhVadE",gate:false,api:"https://rax3d-pay.rax3d.workers.dev",ship:0,methods:["creditcard","applepay"]}; /* add "applepay" / "stcpay" only after Moyasar has activated them for the account */
+const PAY={pk:"pk_live_VwRA9r6iBwKYbBg2ZvGd9HdrX5pG8cJSeGXhVadE",gate:false,api:"https://rax3d-pay.rax3d.workers.dev",ship:0,methods:["creditcard","applepay"],gpay:"",spay:""}; /* add "applepay" / "stcpay" only after Moyasar has activated them for the account */
+/* Google Pay / Samsung Pay stay off until each is activated: gpay = the Merchant ID from Google Pay & Wallet Console, spay = the Service ID from Samsung Pay (CSR from Moyasar). Empty = hidden. Google Pay shows on Android/Chrome, Samsung Pay on Samsung phones only. */
+const payWallets=ref=>({methods:PAY.methods.concat(PAY.spay?["samsungpay"]:[]),
+ ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
+ ...(PAY.gpay?{google_pay:{merchant_id:PAY.gpay,country:"SA",label:"RAX3D",environment:"PRODUCTION",auth_methods:["CRYPTOGRAM_3DS"]}}:{}),
+ ...(PAY.spay?{samsung_pay:{service_id:PAY.spay,order_number:String(ref).replace(/[^A-Za-z0-9-]/g,"").slice(0,36),country:"SA",label:"RAX3D",environment:"PRODUCTION"}}:{})});
 /* a pk_test_ key is only live for whoever opens the site with ?paytest, so customers never see test mode */
 const PTEST=(()=>{try{if(/[?&]paytest\b/.test(location.search))sessionStorage.setItem("rax3d_ptest","1");return sessionStorage.getItem("rax3d_ptest")==="1"}catch(_){return false}})();
 const withinLimits=()=>cart.length<=40&&cart.every(o=>o.qty<=500);   /* the worker records at most 40 lines and 500 pieces per line: bigger orders go by DM (paying online for them would charge the customer and then be refused) */
@@ -1832,8 +1837,7 @@ document.addEventListener("click",async e=>{
  try{await payLoad()}catch(_){payMsg("تعذر تحميل بوابة الدفع، جرّب مرة ثانية.",true);return}
  $("#payform").hidden=true;const f=$("#paymysr");f.hidden=false;f.innerHTML="";
  Moyasar.init({element:"#paymysr",amount:payTotal()*100,currency:"SAR",description:"RAX3D "+ref,publishable_api_key:PAY.pk,
-  callback_url:location.origin+"/?pay=done",methods:PAY.methods,supported_networks:["visa","mastercard","mada"],
-  ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
+  callback_url:location.origin+"/?pay=done",supported_networks:["visa","mastercard","mada"],...payWallets(ref),
   metadata:{ref,name:n,phone:p,...(SRC()?{src:SRC(),rm:RMIDX()}:{}),...(PAY.modes||RMD()?{mode:PMODE}:{}),items:cart.map(o=>o.id+"x"+o.qty).join(",").slice(0,400),cols:cart.map(o=>o.id+":"+(o.color||"")).join(",").slice(0,250)},
   on_completed:async pay=>{await payConfirm(pay.id)}})
 });

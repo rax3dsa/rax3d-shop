@@ -41,8 +41,7 @@
   document.getElementById("cuPay").onclick=async()=>{const v=read(false);if(!v)return;try{localStorage.setItem(KEY,JSON.stringify({name:v.n,phone:v.p,mode:v.m}))}catch(_){}
    try{await payLoad()}catch(_){msg("تعذر تحميل بوابة الدفع، جرّب مرة ثانية.",true);return}
    document.getElementById("cuform").hidden=true;const f=document.getElementById("cumysr");f.hidden=false;f.innerHTML="";
-   Moyasar.init({element:"#cumysr",amount:(c.price+v.fee)*100,currency:"SAR",description:"RAX3D custom "+id.slice(0,5),publishable_api_key:PAY.pk,callback_url:location.origin+"/?c="+id,methods:PAY.methods,supported_networks:["visa","mastercard","mada"],
-    ...(PAY.methods.includes("applepay")?{apple_pay:{country:"SA",label:"RAX3D",version:6,merchant_capabilities:["supports3DS"],validate_merchant_url:"https://api.moyasar.com/v1/applepay/initiate"}}:{}),
+   Moyasar.init({element:"#cumysr",amount:(c.price+v.fee)*100,currency:"SAR",description:"RAX3D custom "+id.slice(0,5),publishable_api_key:PAY.pk,callback_url:location.origin+"/?c="+id,supported_networks:["visa","mastercard","mada"],...payWallets("C-"+id.slice(0,12)),
     metadata:{custom:id,name:v.n,phone:v.p,mode:v.m},on_completed:async pay=>{await confirm(pay.id,c)}})};
   const cb=document.getElementById("cuCod");if(cb)cb.onclick=async e=>{const v=read(true);if(!v)return;const t=e.currentTarget;t.disabled=true;msg("جاري إرسال طلبك…");
    let ts=null;if(PAY.ts){try{ts=await tsToken()}catch(_){msg("تعذّر التحقق الأمني. جرّب مرة ثانية.",true);t.disabled=false;return}}
