@@ -1,7 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v483', M = 'rax3d-models-v118', MAX_MODELS = 8;
+const C = 'rax3d-shop-v484', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v484: the Saudi Business Center seal shows as the pill alone, without the grey box and drop shadow of its frame (sbc-seal.js clips the frame while the seal is closed).
 // v483: new Saudi Business Center domain-verification meta value after the certificate data was edited.
 // v482: the Saudi Business Center seal sits centered in the home footer under the freelance document number (inline, no longer floating over the chat button).
 // v481: Saudi Business Center verified-store seal on the home page (CSP allows eauthenticate.saudibusiness.gov.sa).
