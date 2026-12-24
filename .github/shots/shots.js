@@ -14,13 +14,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await p.goto('http://localhost:8765' + url, { waitUntil: 'load' });
       await wait(3500);
       const first = p.locator('.item').first();
-      await first.scrollIntoViewIfNeeded().catch(() => {});
-      await p.evaluate(() => window.scrollBy(0, -120));
+      await first.evaluate(el => el.scrollIntoView({ block: 'center' }));
       await wait(1500);
       const st = await p.evaluate(() => { const a = [...document.querySelectorAll('.item')]; const v = a.filter(e => e.classList.contains('bbv')); const e = v[0]; const cs = e ? getComputedStyle(e, '::before') : null; return { items: a.length, beam: v.length, anim: cs && cs.animationName, layout: e && e.getBoundingClientRect().width }; });
       out.push(name + ' ' + pg + ' ' + JSON.stringify(st) + ' errors:' + JSON.stringify(errs));
       await p.screenshot({ path: `shots/${name}-${pg}.png` });
-      if (pg === 'home' && name !== 'phone-reduced') for (let k = 0; k < 4; k++) { await first.screenshot({ path: `shots/${name}-card-${k}.png` }); await wait(1700); }
+      if (pg === 'home' && name === 'phone') { const box = await p.evaluate(() => { const a=[...document.querySelectorAll('.item.bbv')].slice(0,2).map(e=>e.getBoundingClientRect()); return {x:Math.min(...a.map(r=>r.left))-6,y:Math.min(...a.map(r=>r.top))-6,w:Math.max(...a.map(r=>r.right))-Math.min(...a.map(r=>r.left))+12,h:Math.max(...a.map(r=>r.bottom))-Math.min(...a.map(r=>r.top))+12}; }); for (let k = 0; k < 24; k++) { await p.screenshot({ path: `shots/gif-${String(k).padStart(2,'0')}.png`, clip: { x: box.x, y: box.y, width: box.w, height: box.h } }); await wait(240); } }
     }
     await ctx.close();
   }
