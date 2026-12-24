@@ -1,6 +1,0 @@
-phone home {"items":16,"beam":3,"anim":"bbspin","layout":149.71875} errors:[]
-phone cat {"items":3,"beam":3,"anim":"bbspin","layout":178} errors:[]
-desktop home {"items":16,"beam":4,"anim":"bbspin","layout":219} errors:[]
-desktop cat {"items":3,"beam":3,"anim":"bbspin","layout":293.328125} errors:[]
-phone-reduced home {"items":16,"beam":3,"anim":"none","layout":149.71875} errors:[]
-phone-reduced cat {"items":3,"beam":3,"anim":"none","layout":178} errors:[]
