@@ -1,7 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v500', M = 'rax3d-models-v118', MAX_MODELS = 8;
+const C = 'rax3d-shop-v501', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v501: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
 // v500: piece cards get a slow gold light around their border (Border Beam), only while on screen; off for reduced motion.
 // v498: the static pages (piece, category and English pages) carry the same Saudi Business Center seal styling as index.html again, so their CSS matches the home page.
 // v495: keychain new prices (ks1 16/13, ks2 18/14, ks3 15/12, skel 18/14, kcm 21/17).
