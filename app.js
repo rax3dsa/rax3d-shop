@@ -1886,3 +1886,6 @@ if(/[?&]ar=1(&|$)/.test(location.search)){let n=0;const t=setInterval(()=>{const
  bt.addEventListener("click",()=>{const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(window.LENIS)LENIS.scrollTo(0,still?{immediate:true,force:true}:{force:true});else scrollTo({top:0,behavior:still?"auto":"smooth"});
   const b=document.getElementById("brandBtn");if(b)setTimeout(()=>b.focus({preventScroll:true}),still?0:600)})})();
+
+/* Border Beam: the gold light on piece cards runs only on cards near the screen (saves phone battery); CSS is under ".item.bbv" in index.html and the static pages */
+(()=>{const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("bbv",e.isIntersecting)),{rootMargin:"60px"}):null;let q=0;const scan=()=>{q=0;document.querySelectorAll(".item:not([data-bb])").forEach(el=>{el.dataset.bb="1";if(io)io.observe(el);else el.classList.add("bbv")})};scan();new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true})})();
