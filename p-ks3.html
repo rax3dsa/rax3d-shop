@@ -654,6 +654,9 @@ body.ed .totop,body.pb .totop{bottom:88px}
 .pays li svg{display:block;direction:ltr;overflow:visible}
 .pays li.cod svg{width:22px;height:22px;stroke:#2f7d4a;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .foot .finfo{gap:2px}
+
+/* Border Beam (فكرة مكتبة Magic UI، مكتوبة من الصفر بـ CSS): ضوء ذهبي يلف ببطء على إطار بطاقة القطعة. يشتغل فقط على البطاقات الظاهرة في الشاشة (app.js يضيف .bbv)، ويتوقف لمن يفضّل تقليل الحركة. */
+.item.bbv{border-color:transparent;background-clip:padding-box;isolation:isolate}.item.bbv:hover{border-color:transparent}.item.bbv>img,.item.bbv>.cap{position:relative;z-index:2}.item.bbv>.fv,.item.bbv>.stag{z-index:3}.item.bbv::before{content:"";position:absolute;inset:-50%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 268deg,color-mix(in srgb,var(--accent) 35%,transparent) 300deg,var(--accent) 338deg,color-mix(in srgb,var(--accent) 30%,#ffe7b0) 354deg,transparent 360deg),linear-gradient(var(--line),var(--line));animation:bbspin 7s linear infinite;animation-delay:var(--bbd,0s);will-change:transform}.item.bbv:hover::before{animation-duration:3.5s}.item.bbv::after{content:"";position:absolute;inset:1.5px;z-index:1;border-radius:13.5px;background:var(--surface);pointer-events:none}.item:nth-child(4n+2){--bbd:-1.75s}.item:nth-child(4n+3){--bbd:-3.5s}.item:nth-child(4n){--bbd:-5.25s}@keyframes bbspin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.item.bbv::before{animation:none;background:var(--line)}}
 </style>
 
 <header class="top" dir="rtl">
