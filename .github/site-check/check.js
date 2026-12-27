@@ -47,7 +47,7 @@ const get = async (ctx, u) => {
 
   // 2) piece list from the live page
   const home = await ctx.newPage();
-  await home.goto(BASE + '/', { waitUntil: 'load' });
+  await home.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await home.waitForFunction(() => typeof ITEMS !== 'undefined', null, { timeout: 20000 }).catch(() => {});
   const ids = await home.evaluate(() => (typeof ITEMS === 'undefined' ? [] : ITEMS.filter(i => !i.hid).map(i => i.id))).catch(() => []);
   await home.close();
@@ -64,7 +64,7 @@ const get = async (ctx, u) => {
       p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) { if (r.status() >= 500) five.push(r.url()); else errs.push('http ' + r.status() + ' ' + r.url().replace(BASE, '')); } });
       await p.addInitScript(l => localStorage.setItem('rax3d_lang', l), lang);
       try {
-        await p.goto(BASE + '/?p=' + id, { waitUntil: 'load', timeout: 30000 });
+        await p.goto(BASE + '/?p=' + id, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await p.waitForSelector('body.rdy h1', { timeout: 10000 });
         const r = await p.evaluate(l => {
           const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
