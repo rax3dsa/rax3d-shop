@@ -1,7 +1,8 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v501', M = 'rax3d-models-v118', MAX_MODELS = 8;
+const C = 'rax3d-shop-v502', M = 'rax3d-models-v118', MAX_MODELS = 8;
+// v502: wholesale orders can be paid online or on delivery (same buttons as any order); the 25% deposit applies only when sent by message.
 // v501: new banner video in slot 1, older videos shift down (h1 to h2, h2 to h3), the oldest is removed.
 // v500: piece cards get a slow gold light around their border (Border Beam), only while on screen; off for reduced motion.
 // v498: the static pages (piece, category and English pages) carry the same Saudi Business Center seal styling as index.html again, so their CSS matches the home page.
