@@ -24,8 +24,8 @@ async function prices() {
   return { P, W };
 }
 const HKSZP = { m: [14, 11], s: [13, 10] };   // ميدالية النادي: سعر المقاس الوسط والصغير (نفس HKSZP في app.js: غيّرهما معًا)
-// heavy wholesale (owner 12-29): a wholesale line on a piece of 100 g or more per piece is paid online only, with a deposit of 25% or more (same rule as HW in app.js)
-const heavyW = ({ P, W }, id, q) => +W[id] >= 100 && q >= 6 && !!P[id] && P[id][1] < P[id][0];
+// heavy wholesale (owner 12-29): a wholesale line on a piece of 50 g or more per piece is paid online only, with a deposit of 25% or more (same rule as HW in app.js)
+const heavyW = ({ P, W }, id, q) => +W[id] >= 50 && q >= (+W[id] >= 100 ? 6 : 12) && !!P[id] && P[id][1] < P[id][0];   // 50 g = deposit threshold; 6/12 = the wholesale quantity rule (100 g), unchanged
 const unit = ({ P, W }, id, q, single, hs) => { const A = id === 'hilalkc' && HKSZP[hs] ? HKSZP[hs] : P[id]; return A ? (!single && q >= (W[id] >= 100 ? 6 : 12) ? A[1] : A[0]) : 0 };   // سطر قطع الرف (ريمدي) بلا جملة
 
 // extra recipients for the NEW ORDER emails (the owner's partner Ahmed): set ORDERS_MAIL_EXTRA in the Cloudflare dashboard as a comma list (kept out of this public repo; keep_vars protects it)
