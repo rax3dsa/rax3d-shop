@@ -1,7 +1,7 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v506', M = 'rax3d-models-v119', MAX_MODELS = 8;
+const C = 'rax3d-shop-v507', M = 'rax3d-models-v119', MAX_MODELS = 8;
 // v506: PS5 WASTED covers (digital and disc): the customer can write his own text (up to 6 letters or digits) instead of WASTED and pick the frame colour behind the letters; the letters keep the colour picked above.
 // v505: Al Qadsiah keychain: the name now follows the middle of the slanted band, so the last letters of a long name no longer run off its edge.
 // v504: club keychain: the name takes up to 10 English letters (the letters shrink to stay inside the shape) and the birth date takes any mix of day, month and year.
