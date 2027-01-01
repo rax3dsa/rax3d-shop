@@ -1,8 +1,9 @@
 // RAX3D shop: network first (always fresh), falls back to cache when offline.
 // v38: points.json is network-only (never cached), old caches are deleted on activate,
 // and 3D models (models/) are capped to the last 8 used so phones don't fill up.
-const C = 'rax3d-shop-v510', M = 'rax3d-models-v119', MAX_MODELS = 8;
-// v510: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+const C = 'rax3d-shop-v511', M = 'rax3d-models-v119', MAX_MODELS = 8;
+// v511: an approximate xBloom Studio machine in the 3D preview of the coffee pieces shows each part in its own spot on it (toggle in the view panel).
+// v510: Blue is now shown as «أزرق غامق» (Dark Blue); same swatch and photos, stock and the worker keep the key «أزرق».
 // v509: purple (بنفسجي) back in every colour picker.
 // v506: PS5 WASTED covers (digital and disc): the customer can write his own text (up to 6 letters or digits) instead of WASTED and pick the frame colour behind the letters; the letters keep the colour picked above.
 // v505: Al Qadsiah keychain: the name now follows the middle of the slanted band, so the last letters of a long name no longer run off its edge.
