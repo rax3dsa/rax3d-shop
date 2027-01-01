@@ -2,7 +2,7 @@
 (function () {
   if (!window.THREE) return;
   var HEXL = ['', '#f3f1ec', '#242424', '#8f969a', '#cc2f2f', '#ee7a1f', '#f2c22c', '#2f9a57', '#2a5cc8', '#7a4cc2', '#ee6f9e', '#c79a32', '#6e4a2e'];
-  var SW = [["أبيض","#f3f1ec"],["أسود","#242424"],["أحمر","#cc2f2f"],["برتقالي","#ee7a1f"],["أصفر","#f2c22c"],["أخضر فاتح","#2f9a57"],["أزرق","#2a5cc8"],["بنفسجي","#7a4cc2"],["وردي","#ee6f9e"],["ذهبي","#c79a32"],["رمادي","#8f969a"],["بني","#6e4a2e"]];
+  var SW = [["أبيض","#f3f1ec"],["أسود","#242424"],["أحمر","#cc2f2f"],["برتقالي","#ee7a1f"],["أصفر","#f2c22c"],["أخضر فاتح","#2f9a57"],["أزرق غامق","#2a5cc8"],["بنفسجي","#7a4cc2"],["وردي","#ee6f9e"],["ذهبي","#c79a32"],["رمادي","#8f969a"],["بني","#6e4a2e"]];
   var DEF = { lamp: 1, crown: 11, fish: 11, drip: 2, snoopy: 2, pcorn: 1, cubea: 2, wilson: 1, gmug: 1 };
   var UP = { snoopy: 1 };
   var AZ = { crown: 1.2 };         // y rotation (rad) so each piece first shows its best side
