@@ -91,13 +91,18 @@ async function ghSave(env, path, data, msg) {
   }
   return false;
 }
-// reserve the next invoice number the same way the app does (optimistic write with the file sha)
+// reserve the next invoice number the same way the app does (optimistic write with the file sha).
+// 12-29: a number that already went to a store customer (online/ORD-n.json exists) is skipped, never reused.
+// Deleting the last invoice in the app hands its number back to counter.json, and ORD-19 then went to two different orders.
 async function reserveNumber(env) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0, skip = 0; i < 6; i++) {
     const c = await ghRead(env, 'counter.json'); const num = Number(c?.data?.next);
     if (!c || !Number.isInteger(num) || num < 1) throw new Error('counter');
     const r = await gh(env, 'PUT', 'counter.json', { message: 'رقم الفاتورة القادم ' + (num + 1), content: b64e(JSON.stringify({ next: num + 1 })), sha: c.sha });
-    if (r.ok) return num;
+    if (r.ok) {
+      if (skip < 20 && await ghRead(env, 'online/ORD-' + num + '.json').catch(() => null)) { skip++; i--; continue }
+      return num;
+    }
     if (r.status !== 409 && r.status !== 422) throw new Error('gh ' + r.status);
     await sleep(500 + Math.random() * 700);
   }
